@@ -1,0 +1,11 @@
+/** 재무·세금 모듈 공개 API — 팀원 모듈은 여기서 import 한다 */
+export { FinancePage, type FinancePageProps } from './FinancePage'
+export { useFinance, type UseFinanceOptions } from './hooks/useFinance'
+export { calculateFinance, netCashLabel } from './utils/financeCalculator'
+export { buildTaxFilings, toCalendarEvents } from './utils/taxDeadlineCalculator'
+export { summarizeDisposal, summarizeSubsidies } from './utils/integrationCalculator'
+export { createLocalStorageRepository, type FinanceRepository, type FinanceState } from './services/financeStorage'
+export type * from './types/finance'
+export type * from './types/tax'
+export type * from './types/scenario'
+export type * from './types/integrations'

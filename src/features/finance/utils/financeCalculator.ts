@@ -1,0 +1,171 @@
+import { ASSET_FIELDS, EXPENSE_FIELDS, isFieldApplicable } from '../data/financeFields'
+import type {
+  AssetKey,
+  BusinessProfile,
+  ExpenseShare,
+  FinanceInputs,
+  FinanceSummary,
+  LineItem,
+  LineStatus,
+  MoneyInput,
+  ResultConfidence,
+} from '../types/finance'
+import type { IntegrationData } from '../types/integrations'
+import { summarizeDisposal, summarizeSubsidies } from './integrationCalculator'
+
+export function moneyStatus(value: MoneyInput): LineStatus {
+  if (value === null) return 'empty'
+  if (value === 'unknown') return 'unknown'
+  return 'entered'
+}
+
+/** 계산용 숫자 값 (미확정·미입력은 0으로 취급하되, 별도로 미반영 항목으로 표시) */
+export function moneyValue(value: MoneyInput): number {
+  return typeof value === 'number' ? value : 0
+}
+
+function buildLine(
+  key: string,
+  label: string,
+  category: LineItem['category'],
+  value: MoneyInput,
+  applicable: boolean,
+): LineItem {
+  if (!applicable) return { key, label, category, amount: null, status: 'notApplicable', source: 'input' }
+  const status = moneyStatus(value)
+  return {
+    key,
+    label,
+    category,
+    amount: typeof value === 'number' ? value : null,
+    status,
+    source: 'input',
+  }
+}
+
+function buildAssetLine(
+  key: AssetKey,
+  label: string,
+  profile: BusinessProfile,
+  inputs: FinanceInputs,
+  integrations: IntegrationData | undefined,
+): LineItem {
+  const applicable = isFieldApplicable(key, profile)
+  const actual = inputs.actualRecovered[key]
+  if (applicable && actual !== undefined) {
+    return { key, label, category: 'asset', amount: actual, status: 'actual', source: 'actual' }
+  }
+  if (key === 'equipmentSale' && inputs.equipmentSource === 'photo') {
+    const items = integrations?.disposalItems ?? []
+    if (items.length === 0) {
+      return { key, label, category: 'asset', amount: null, status: 'empty', source: 'photo' }
+    }
+    const { total } = summarizeDisposal(items)
+    return { key, label, category: 'asset', amount: total, status: 'entered', source: 'photo' }
+  }
+  return buildLine(key, label, 'asset', inputs.assets[key], applicable)
+}
+
+const isCounted = (item: LineItem) => item.amount !== null
+const isUnresolved = (item: LineItem) => item.status === 'unknown' || item.status === 'empty'
+const sum = (items: LineItem[]) => items.reduce((acc, i) => acc + (i.amount ?? 0), 0)
+
+/**
+ * 폐업 재무 계산 (순수 함수).
+ *
+ * 회수·보유 자금 = 현금 + 보증금 + 집기 처분 + 재고 처분 + 미수금 (+ 지급 확정/수령 지원금)
+ * 지출·상환 예정액 = 대출 상환 + 철거비 + 미지급 임대료 + 직원 정산 + 위약금 + 기타 + 세금
+ * 예상 잔여 현금 = 회수·보유 자금 − 지출·상환 예정액
+ *
+ * 폐업 후 남는 대출 잔액은 현금 지출과 중복되지 않도록 별도로만 표시한다.
+ */
+export function calculateFinance(
+  profile: BusinessProfile,
+  inputs: FinanceInputs,
+  integrations?: IntegrationData,
+): FinanceSummary {
+  const assetItems = ASSET_FIELDS.map((f) => buildAssetLine(f.key, f.label, profile, inputs, integrations))
+
+  if (integrations && integrations.subsidies.length > 0) {
+    const subsidy = summarizeSubsidies(integrations.subsidies)
+    if (subsidy.received > 0) {
+      assetItems.push({
+        key: 'subsidyReceived',
+        label: '지원금 (수령 완료)',
+        category: 'asset',
+        amount: subsidy.received,
+        status: 'actual',
+        source: 'subsidy',
+      })
+    }
+    if (subsidy.approved > 0) {
+      assetItems.push({
+        key: 'subsidyApproved',
+        label: '지원금 (지급 확정)',
+        category: 'asset',
+        amount: subsidy.approved,
+        status: 'entered',
+        source: 'subsidy',
+      })
+    }
+  }
+
+  const expenseItems = EXPENSE_FIELDS.map((f) =>
+    buildLine(f.key, f.label, 'expense', inputs.expenses[f.key], isFieldApplicable(f.key, profile)),
+  )
+
+  const totalAssets = sum(assetItems.filter(isCounted))
+  const totalExpenses = sum(expenseItems.filter(isCounted))
+  const unresolvedItems = [...assetItems, ...expenseItems].filter(isUnresolved)
+
+  const taxItem = expenseItems.find((i) => i.key === 'estimatedTax')!
+  let confidence: ResultConfidence = 'complete'
+  if (isUnresolved(taxItem)) confidence = 'taxPending'
+  else if (unresolvedItems.length > 0) confidence = 'partial'
+
+  const expenseBreakdown: ExpenseShare[] = expenseItems
+    .filter((i) => (i.amount ?? 0) > 0)
+    .map((i) => ({
+      key: i.key,
+      label: i.label,
+      amount: i.amount!,
+      ratio: totalExpenses > 0 ? i.amount! / totalExpenses : 0,
+    }))
+    .sort((a, b) => b.amount - a.amount)
+
+  return {
+    totalAssets,
+    totalExpenses,
+    netCash: totalAssets - totalExpenses,
+    assetItems,
+    expenseItems,
+    unresolvedItems,
+    confidence,
+    remainingLoan: typeof inputs.remainingLoan === 'number' ? inputs.remainingLoan : null,
+    remainingLoanStatus: moneyStatus(inputs.remainingLoan),
+    largestExpense: expenseBreakdown[0] ?? null,
+    expenseBreakdown,
+  }
+}
+
+/** 결과 신뢰도에 따른 대표 금액 라벨 */
+export function netCashLabel(confidence: ResultConfidence): string {
+  switch (confidence) {
+    case 'complete':
+      return '예상 폐업 후 잔여 현금'
+    case 'taxPending':
+      return '현재 확인된 정산 잔액 (세금 차감 전)'
+    case 'partial':
+      return '현재 확인된 정산 잔액 (일부 항목 미반영)'
+  }
+}
+
+/** 입력이 하나라도 있는지 (빈 상태 판단용) */
+export function hasAnyInput(inputs: FinanceInputs): boolean {
+  const values: MoneyInput[] = [
+    ...Object.values(inputs.assets),
+    ...Object.values(inputs.expenses),
+    inputs.remainingLoan,
+  ]
+  return values.some((v) => v !== null)
+}
