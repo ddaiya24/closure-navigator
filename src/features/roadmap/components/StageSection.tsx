@@ -13,6 +13,7 @@ interface StageSectionProps {
   deadlines: ReadonlyMap<string, ItemDeadline>
   overdueIds: ReadonlySet<string>
   dueSoonIds: ReadonlySet<string>
+  today: string
   onOpenItem: (itemId: string) => void
   onChangeStatus: (item: RoadmapItem, status: ItemStatus) => void
 }
@@ -25,6 +26,7 @@ export function StageSection({
   deadlines,
   overdueIds,
   dueSoonIds,
+  today,
   onOpenItem,
   onChangeStatus,
 }: StageSectionProps) {
@@ -55,6 +57,7 @@ export function StageSection({
             status={getItemStatus(progress, item.id)}
             overdue={overdueIds.has(item.id)}
             dueSoon={dueSoonIds.has(item.id)}
+            today={today}
             checkedCount={item.detail.checklist.filter((t) => getCheckedItems(progress, item.id).includes(t)).length}
             onOpen={() => onOpenItem(item.id)}
             onChangeStatus={(status) => onChangeStatus(item, status)}

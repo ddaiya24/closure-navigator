@@ -6,12 +6,13 @@ import { Modal } from './Modal'
 interface OverdueListModalProps {
   entries: readonly DeadlineEntry[]
   stages: ReadonlyMap<string, Stage>
+  today: string
   onOpenItem: (itemId: string) => void
   onClose: () => void
 }
 
 /** 일정 변경으로 마감이 지난 항목만 모아 보여준다 */
-export function OverdueListModal({ entries, stages, onOpenItem, onClose }: OverdueListModalProps) {
+export function OverdueListModal({ entries, stages, today, onOpenItem, onClose }: OverdueListModalProps) {
   return (
     <Modal labelledBy="rm-overdue-title" variant="dialog" onClose={onClose}>
       <div className="rm-overdue">
@@ -33,7 +34,7 @@ export function OverdueListModal({ entries, stages, onOpenItem, onClose }: Overd
                   {item.title}
                 </span>
                 <span className="rm-overdue__when">
-                  {formatShortDate(deadline.date)} <span className="rm-dday rm-dday--overdue">{formatDday(daysLeft)}</span>
+                  {formatShortDate(deadline.date, today)} <span className="rm-dday rm-dday--overdue">{formatDday(daysLeft)}</span>
                 </span>
               </button>
             </li>

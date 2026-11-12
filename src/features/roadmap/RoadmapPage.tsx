@@ -64,6 +64,7 @@ function Roadmap({ diagnosis, onChangeClosureDate }: RoadmapProps) {
         overall={view.overall}
         thisWeek={view.thisWeek}
         overdueCount={view.overdue.length}
+        today={view.today}
         onChangeClosureDate={onChangeClosureDate}
       />
       {view.groups.map((group) => (
@@ -76,6 +77,7 @@ function Roadmap({ diagnosis, onChangeClosureDate }: RoadmapProps) {
           deadlines={view.deadlines}
           overdueIds={view.overdueIds}
           dueSoonIds={view.dueSoonIds}
+          today={view.today}
           onOpenItem={ui.openItem}
           onChangeStatus={ui.requestStatus}
         />
@@ -89,6 +91,7 @@ function Roadmap({ diagnosis, onChangeClosureDate }: RoadmapProps) {
           deadline={view.deadlines.get(openItem.id)}
           status={getItemStatus(progress, openItem.id)}
           overdue={view.overdueIds.has(openItem.id)}
+          today={view.today}
           checked={getCheckedItems(progress, openItem.id)}
           prerequisites={(openItem.dependsOn ?? []).flatMap((id) => {
             const prereq = view.items.find((item) => item.id === id)
@@ -105,6 +108,7 @@ function Roadmap({ diagnosis, onChangeClosureDate }: RoadmapProps) {
         <OverdueListModal
           entries={view.overdue.filter((entry) => notice.ids.includes(entry.item.id))}
           stages={stages}
+          today={view.today}
           onOpenItem={ui.openItem}
           onClose={ui.closeOverdueList}
         />

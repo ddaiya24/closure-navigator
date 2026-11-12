@@ -12,6 +12,8 @@ interface RoadmapItemRowProps {
   overdue: boolean
   /** 마감 임박: D-7 이내 (findThisWeekItems 결과) */
   dueSoon: boolean
+  /** 오늘 (YYYY-MM-DD) — 올해가 아닌 날짜에 연도를 붙이는 데 쓴다 */
+  today: string
   /** 체크한 준비물 수 / 전체 준비물 수 */
   checkedCount: number
   onOpen: () => void
@@ -24,6 +26,7 @@ export function RoadmapItemRow({
   status,
   overdue,
   dueSoon,
+  today,
   checkedCount,
   onOpen,
   onChangeStatus,
@@ -51,7 +54,7 @@ export function RoadmapItemRow({
           {deadline ? (
             <>
               {item.deadlineRule?.recommended && <span className="rm-tag">권장</span>}
-              <span className="rm-item__date">{formatShortDate(deadline.deadline.date)}</span>
+              <span className="rm-item__date">{formatShortDate(deadline.deadline.date, today)}</span>
               {status !== 'done' && status !== 'skipped' && (
                 <span className={`rm-dday ${ddayClass}`}>{formatDday(deadline.daysLeft)}</span>
               )}
@@ -59,7 +62,7 @@ export function RoadmapItemRow({
               {deadline.deadline.adjusted && (
                 <span
                   className="rm-tag rm-tag--holiday"
-                  title={`원래 마감일 ${formatShortDate(deadline.deadline.originalDate)}이 주말·공휴일이라 옮겼어요`}
+                  title={`원래 마감일 ${formatShortDate(deadline.deadline.originalDate, today)}이 주말·공휴일이라 옮겼어요`}
                 >
                   휴일 조정
                 </span>

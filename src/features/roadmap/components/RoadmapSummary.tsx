@@ -8,10 +8,11 @@ interface RoadmapSummaryProps {
   overall: ProgressRate
   thisWeek: readonly DeadlineEntry[]
   overdueCount: number
+  today: string
   onChangeClosureDate: (date: string) => void
 }
 
-export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCount, onChangeClosureDate }: RoadmapSummaryProps) {
+export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCount, today, onChangeClosureDate }: RoadmapSummaryProps) {
   return (
     <section className="rm-summary" aria-label="요약">
       <div className="rm-card rm-summary__main">
@@ -51,7 +52,7 @@ export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCount, o
                 <a className="rm-week__item" href={`#rm-item-${item.id}`}>
                   <span className="rm-dday rm-dday--soon">{formatDday(daysLeft)}</span>
                   <span className="rm-week__name">{item.title}</span>
-                  <span className="rm-week__date">{formatShortDate(deadline.date)}</span>
+                  <span className="rm-week__date">{formatShortDate(deadline.date, today)}</span>
                 </a>
               </li>
             ))}

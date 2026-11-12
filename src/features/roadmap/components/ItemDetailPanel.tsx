@@ -11,6 +11,8 @@ interface ItemDetailPanelProps {
   deadline: ItemDeadline | undefined
   status: ItemStatus
   overdue: boolean
+  /** 오늘 (YYYY-MM-DD) — 올해가 아닌 날짜에 연도를 붙이는 데 쓴다 */
+  today: string
   checked: readonly string[]
   /** 먼저 끝내야 할 항목과 그 상태 */
   prerequisites: readonly { item: RoadmapItem; status: ItemStatus }[]
@@ -26,6 +28,7 @@ export function ItemDetailPanel({
   deadline,
   status,
   overdue,
+  today,
   checked,
   prerequisites,
   onChangeStatus,
@@ -64,7 +67,7 @@ export function ItemDetailPanel({
               )}
               {deadline.deadline.adjusted && (
                 <p className="rm-muted rm-detail__note">
-                  원래 날짜 {formatShortDate(deadline.deadline.originalDate)}가 주말·공휴일이라{' '}
+                  원래 날짜 {formatShortDate(deadline.deadline.originalDate, today)}가 주말·공휴일이라{' '}
                   {item.deadlineRule?.shift === 'backward' ? '앞당겼어요' : '미뤘어요'}.
                 </p>
               )}
