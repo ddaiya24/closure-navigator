@@ -4,4 +4,26 @@
  */
 export { buildRoadmap, type RoadmapStageGroup } from './buildRoadmap'
 export { checkDependencies, type DependencyCheck } from './dependencies'
-export { getItemStatus, isFinished, setItemStatus, type ItemStatus, type RoadmapProgress } from './progress'
+export {
+  ITEM_STATUSES,
+  ITEM_STATUS_LABELS,
+  getCheckedItems,
+  getItemStatus,
+  isFinished,
+  sanitizeProgress,
+  setItemStatus,
+  toggleChecklistItem,
+  type ItemProgress,
+  type ItemStatus,
+  type RoadmapProgress,
+} from './progress'
+export {
+  THIS_WEEK_DAYS,
+  calculateOverallProgress,
+  calculateStageProgress,
+  findOverdueItems,
+  findThisWeekItems,
+  type DeadlineEntry,
+  type ProgressRate,
+  type StageProgress,
+} from './stats'

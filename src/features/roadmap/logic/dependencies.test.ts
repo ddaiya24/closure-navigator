@@ -4,10 +4,17 @@ import { ROADMAP_ITEMS } from '../data/items'
 import type { RoadmapItem } from '../data/types'
 import { buildRoadmap } from './buildRoadmap'
 import { checkDependencies } from './dependencies'
-import { setItemStatus, type RoadmapProgress } from './progress'
+import { setItemStatus, type ItemStatus, type RoadmapProgress } from './progress'
 
 const mock = createMockDiagnosis('2026-11-12')
 const roadmap = buildRoadmap(mock, ROADMAP_ITEMS).flatMap((group) => group.items)
+
+/** { 항목ID: 상태 } → 진행 상태 */
+function progressOf(statuses: Record<string, ItemStatus>): RoadmapProgress {
+  return Object.fromEntries(
+    Object.entries(statuses).map(([id, status]) => [id, { status, updatedAt: '2026-11-12', checked: [] }]),
+  )
+}
 
 const SUPPORT_WARNING = '철거 전에 지원 신청을 하지 않으면 철거비 지원을 받을 수 없어요.'
 
@@ -20,13 +27,13 @@ describe('checkDependencies', () => {
   })
 
   it('끝나지 않은 선행 항목만 blockers에 남는다', () => {
-    const progress: RoadmapProgress = { 'demolition.contract': 'done', 'demolition.apply-support': 'inProgress' }
+    const progress = progressOf({ 'demolition.contract': 'done', 'demolition.apply-support': 'doing' })
     const result = checkDependencies('demolition.proceed', progress, roadmap)
     expect(result.blockers.map((b) => b.id)).toEqual(['demolition.apply-support'])
   })
 
   it('선행 항목이 모두 done이나 skipped면 ok: true이고 문구가 없다', () => {
-    const progress: RoadmapProgress = { 'demolition.contract': 'done', 'demolition.apply-support': 'skipped' }
+    const progress = progressOf({ 'demolition.contract': 'done', 'demolition.apply-support': 'skipped' })
     expect(checkDependencies('demolition.proceed', progress, roadmap)).toEqual({ ok: true, blockers: [] })
   })
 
@@ -37,13 +44,13 @@ describe('checkDependencies', () => {
   it('조건 때문에 로드맵에 없는 선행 항목은 막지 않는다', () => {
     // 임차 중이 아니면 '점포 양도 시도하기'가 로드맵에 없다
     const notLeased = buildRoadmap({ ...mock, isLeased: false }, ROADMAP_ITEMS).flatMap((g) => g.items)
-    const progress: RoadmapProgress = { 'demolition.apply-support': 'done' }
+    const progress = progressOf({ 'demolition.apply-support': 'done' })
     expect(checkDependencies('demolition.contract', progress, notLeased).ok).toBe(true)
   })
 
   it('buildRoadmap을 거치지 않은 목록에서도 로드맵에 없는 선행 항목은 무시한다', () => {
     const withoutTransfer = ROADMAP_ITEMS.filter((item) => item.id !== 'lease.transfer-store')
-    const progress: RoadmapProgress = { 'demolition.apply-support': 'done' }
+    const progress = progressOf({ 'demolition.apply-support': 'done' })
     expect(checkDependencies('demolition.contract', progress, withoutTransfer).ok).toBe(true)
   })
 
@@ -60,9 +67,10 @@ describe('checkDependencies', () => {
   })
 
   it('진행 상태를 바꾸지 않는다', () => {
-    const progress: RoadmapProgress = { 'demolition.contract': 'todo' }
+    const progress = progressOf({ 'demolition.contract': 'todo' })
+    const snapshot = JSON.stringify(progress)
     checkDependencies('demolition.proceed', progress, roadmap)
-    expect(progress).toEqual({ 'demolition.contract': 'todo' })
+    expect(JSON.stringify(progress)).toBe(snapshot)
   })
 })
 
@@ -72,8 +80,8 @@ describe('경고일 뿐 차단이 아니다', () => {
     expect(checkDependencies('demolition.proceed', before, roadmap).ok).toBe(false)
 
     // 화면에서 경고를 보여주고, 사용자가 "그래도 완료"를 누른 경우
-    const after = setItemStatus(before, 'demolition.proceed', 'done')
-    expect(after['demolition.proceed']).toBe('done')
+    const after = setItemStatus(before, 'demolition.proceed', 'done', '2026-11-12')
+    expect(after['demolition.proceed']?.status).toBe('done')
     expect(before).toEqual({}) // 원래 진행 상태는 그대로
   })
 })

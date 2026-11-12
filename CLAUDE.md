@@ -15,7 +15,11 @@
 - `src/shared/deadline/` — 모든 기능이 함께 쓰는 마감일 계산 모듈 (공용)
 - `src/shared/routes.ts` — 기능별 페이지 주소 모음 (공용)
 - `src/features/roadmap/` — 로드맵 기능 전용
-  - `data/`, `logic/`, `components/`
+  - `data/` — 단계·항목 데이터
+  - `logic/` — 순수 함수만 (React·localStorage 의존 금지)
+  - `store/` — localStorage 저장소 (진단 저장소와 같은 방식)
+  - `hooks/` — React 훅 (store를 화면에 연결)
+  - `components/` — 화면 조각
   - `RoadmapPage.tsx` — 로드맵 페이지
   - `index.ts` — 다른 모듈에 공개하는 API
 - `src/App.tsx`, `src/main.tsx` — 단독 실행용 진입점 (통합 시 라우터로 교체 예정)
