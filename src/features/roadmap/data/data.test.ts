@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEADLINE_RULES } from '../../../shared/deadline'
 import { createMockDiagnosis } from '../../../shared/diagnosis/mockDiagnosis'
 import { ROUTES } from '../../../shared/routes'
 import { ROADMAP_ITEMS } from './items'
@@ -74,6 +75,13 @@ describe('항목 데이터', () => {
       expect(item.detail.where.trim(), item.id).not.toBe('')
       expect(item.detail.caution.trim(), item.id).not.toBe('')
       for (const link of item.detail.links) expect(link.url, item.id).toMatch(/^https:\/\//)
+    }
+  })
+
+  it('필수 기한은 공용 DEADLINE_RULES를 그대로 쓴다 (세금 신고 가이드와 같은 날짜 보장)', () => {
+    const shared = new Set<unknown>(Object.values(DEADLINE_RULES))
+    for (const item of ROADMAP_ITEMS) {
+      if (item.deadlineRule && !item.deadlineRule.recommended) expect(shared.has(item.deadlineRule), item.id).toBe(true)
     }
   })
 

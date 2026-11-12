@@ -1,3 +1,4 @@
+import { DEADLINE_RULES } from '../../../shared/deadline'
 import type { Diagnosis } from '../../../shared/diagnosis'
 import type { RoadmapItem } from './types'
 
@@ -135,12 +136,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '건물주에게 해지 통보하기',
     summary: '계약서의 해지 통보 기간 안에 계약을 끝내겠다고 알려요.',
     condition: isLeased,
-    deadlineRule: {
-      base: 'leaseEndDate',
-      kind: 'offsetMonths',
-      value: { fromDiagnosis: 'leaseNoticeMonths', sign: -1 },
-      shift: 'backward',
-    },
+    deadlineRule: DEADLINE_RULES.leaseNotice,
     detail: {
       howTo: '계약을 끝내는 날짜와 보증금 반환 요청을 함께 알려요. 문자, 이메일, 내용증명처럼 기록이 남는 방법을 쓰세요.',
       where: '건물주(임대인), 우체국 내용증명',
@@ -225,7 +221,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '해고 예고 통보하기',
     summary: '퇴직일 최소 30일 전에 해고 날짜와 사유를 서면으로 알려요.',
     condition: hasEmployees,
-    deadlineRule: { base: 'retireDate', kind: 'offsetDays', value: -30, shift: 'backward' },
+    deadlineRule: DEADLINE_RULES.dismissalNotice,
     detail: {
       howTo: '해고 날짜와 사유(폐업)를 적은 서면을 직원에게 전달하고, 받았다는 확인을 남겨요.',
       where: '사업장 (직원에게 직접 전달)',
@@ -241,7 +237,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '퇴직금·잔여 임금 지급하기',
     summary: '퇴직일부터 14일 안에 임금, 퇴직금, 남은 연차수당을 모두 지급해요.',
     condition: hasEmployees,
-    deadlineRule: { base: 'retireDate', kind: 'offsetDays', value: 14, shift: 'backward' },
+    deadlineRule: DEADLINE_RULES.finalPay,
     detail: {
       howTo: '마지막 달 임금, 쓰지 않은 연차수당, 퇴직금을 계산해 지급하고 퇴직소득세를 원천징수해요.',
       where: '사업장, 거래 은행',
@@ -258,7 +254,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '4대보험 자격상실 신고하기',
     summary: '직원의 국민연금·건강보험·고용보험·산재보험 자격상실을 신고해요.',
     condition: hasEmployees,
-    deadlineRule: { base: 'retireDate', kind: 'offsetDays', value: 14, shift: 'forward' },
+    deadlineRule: DEADLINE_RULES.insuranceLoss,
     detail: {
       howTo: '4대사회보험 정보연계센터에서 네 가지 보험을 한 번에 신고해요. 고용보험 상실 사유는 "폐업"으로 적어야 직원이 실업급여를 받을 수 있어요.',
       where: '4대사회보험 정보연계센터(온라인), 각 공단 지사',
@@ -274,7 +270,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '4대보험 사업장 탈퇴 신고하기',
     summary: '직원 상실 신고가 끝나면 사업장 자체를 4대보험에서 탈퇴해요.',
     condition: hasEmployees,
-    deadlineRule: { base: 'closureDate', kind: 'offsetDays', value: 14, shift: 'forward' },
+    deadlineRule: DEADLINE_RULES.insuranceWorkplaceWithdraw,
     dependsOn: ['staff.insurance-loss'],
     dependencyWarning: '직원의 자격상실 신고를 먼저 해야 사업장 탈퇴를 처리할 수 있어요.',
     detail: {
@@ -292,7 +288,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '원천세 신고·납부하기',
     summary: '마지막 급여와 퇴직금에서 뗀 소득세를 다음 달 10일까지 신고해요.',
     condition: hasEmployees,
-    deadlineRule: { base: 'retireDate', kind: 'nextMonthDay', value: 10, shift: 'forward' },
+    deadlineRule: DEADLINE_RULES.withholdingTax,
     detail: {
       howTo: '홈택스에서 원천징수이행상황신고서를 내고 원천징수한 소득세와 지방소득세를 납부해요.',
       where: '홈택스, 위택스(지방소득세)',
@@ -647,7 +643,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     stageId: 'report',
     title: '사업자 폐업신고하기',
     summary: '폐업일에 세무서에 폐업을 신고해요.',
-    deadlineRule: { base: 'closureDate', kind: 'offsetDays', value: 0, shift: 'forward' },
+    deadlineRule: DEADLINE_RULES.businessClosure,
     detail: {
       howTo: '홈택스에서 온라인으로 신청하거나 세무서 민원실에 폐업신고서를 내요. 허가·신고 업종이면 영업 폐업신고서를 함께 낼 수 있어요.',
       where: '홈택스, 관할 세무서 민원실',
@@ -698,7 +694,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '부가가치세 확정신고하기',
     summary: '폐업한 달의 다음 달 25일까지 마지막 부가세를 신고·납부해요.',
     condition: (d) => d.taxType !== 'exempt',
-    deadlineRule: { base: 'closureDate', kind: 'nextMonthDay', value: 25, shift: 'forward' },
+    deadlineRule: DEADLINE_RULES.vatFinal,
     detail: {
       howTo: '홈택스에서 폐업 확정신고를 해요. 마지막 과세기간 시작일부터 폐업일까지의 매출과 매입을 신고해요.',
       where: '홈택스, 관할 세무서',
@@ -731,7 +727,7 @@ export const ROADMAP_ITEMS: readonly RoadmapItem[] = [
     title: '종합소득세 신고하기',
     summary: '폐업한 해의 사업소득을 다음 해 5월 31일까지 신고해요.',
     condition: (d) => d.businessType === 'individual',
-    deadlineRule: { base: 'closureDate', kind: 'nextYearMay', value: 31, shift: 'forward' },
+    deadlineRule: DEADLINE_RULES.incomeTax,
     detail: {
       howTo: '홈택스에서 폐업한 해의 사업소득과 다른 소득을 합쳐 신고하고 지방소득세도 함께 신고해요.',
       where: '홈택스, 관할 세무서',
