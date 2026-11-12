@@ -1,0 +1,40 @@
+# 폐업 내비게이터 — 폐업 로드맵 기능
+
+팀 저장소: https://github.com/ddaiya24/closure-navigator
+이 작업 공간의 `feature/roadmap` 브랜치는 **폐업 로드맵** 기능을 담당한다.
+다른 기능(지원제도 매칭, 재무·세금 시뮬레이터, 세금 신고 가이드, 사진 기반 처분 물품 정리, 캘린더)은
+팀원들이 각자 브랜치에서 개발하며, 나중에 GitHub에서 합친다.
+
+## 스택 (팀 공통 — `feature/finance-tax` 브랜치와 동일하게 유지)
+- Vite + React + TypeScript + Tailwind CSS
+- 테스트: Vitest (`npm test`), 린트: oxlint (`npm run lint`)
+- 코드 스타일: 작은따옴표, 세미콜론 없음, import는 상대 경로
+
+## 폴더 구조
+- `src/shared/diagnosis/` — 모든 기능이 함께 쓰는 진단 정보 (공용)
+- `src/shared/deadline/` — 모든 기능이 함께 쓰는 마감일 계산 모듈 (공용)
+- `src/shared/routes.ts` — 기능별 페이지 주소 모음 (공용)
+- `src/features/roadmap/` — 로드맵 기능 전용
+  - `data/`, `logic/`, `components/`
+  - `RoadmapPage.tsx` — 로드맵 페이지
+  - `index.ts` — 다른 모듈에 공개하는 API
+- `src/App.tsx`, `src/main.tsx` — 단독 실행용 진입점 (통합 시 라우터로 교체 예정)
+
+## 작업 규칙
+1. 로드맵 작업은 `src/features/roadmap` 안에서만 한다.
+   (Vite 구조라 Next.js의 `src/app/roadmap` 대신 `RoadmapPage.tsx`가 이 폴더에 있다.)
+2. `src/shared`를 수정하면 `SHARED_CHANGES.md`에 날짜와 변경 내용을 기록한다.
+3. 다른 기능의 폴더(`src/features/finance`, `calendar/` 등)는 수정하지 않는다.
+4. 계산 로직은 UI와 분리해서 순수 함수로 작성하고 테스트를 붙인다.
+   (로직은 `src/features/roadmap/logic/`에 두고, 같은 위치에 `*.test.ts`를 둔다.)
+5. 사용자에게 보이는 문구는 한국어로 쓴다.
+
+## 참고
+- 루트 설정 파일(`package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json`, `src/main.tsx`)은
+  `feature/finance-tax`와 같은 내용으로 맞춰 두었다. 바꾸면 브랜치를 합칠 때 충돌이 나므로,
+  꼭 바꿔야 하면 `SHARED_CHANGES.md`에 기록하고 팀원과 먼저 상의한다.
+
+## 명령어
+- `npm run dev` — 개발 서버
+- `npm run build` — 타입 검사 + 프로덕션 빌드
+- `npm test` — 테스트 1회 실행 (`npm run test:watch`로 감시 모드)
