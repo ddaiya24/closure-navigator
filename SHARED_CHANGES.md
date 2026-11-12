@@ -2,6 +2,23 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-12 · feature/roadmap — 특일정보 API 공휴일 데이터
+- `deadline/holidays.json` 추가: 한국천문연구원 특일 정보 API(getRestDeInfo)로 받은 공휴일 `'YYYY-MM-DD'` 배열
+  - 갱신: `node scripts/fetch-holidays.mjs [연도...]` (자세한 방법은 `src/features/roadmap/README.md`)
+  - 인증키는 `.env.local`의 `HOLIDAY_API_KEY` (커밋 금지, `.env.example` 참고)
+- `getHolidays()` 동작 변경
+  - `holidays.json`에 있는 연도는 그 데이터만 쓰고, 없는 연도는 기존 기본 목록을 쓴다 (연도 단위로 선택, 섞지 않음)
+  - 노동절(5/1)이 빠진 연도는 신고기한 계산을 위해 채워 넣는다 (2026년부터는 API에 포함)
+  - JSON이 비어 있어도 기본 목록으로 정상 동작한다
+- 2026~2027년 API 데이터(46일)를 받아 커밋했다. 직접 계산했던 기본 목록과 달라서 기본 목록을 API에 맞게 고쳤다
+  - **제헌절(7/17)이 공휴일**로 추가됨 (2027-07-19 대체공휴일 포함)
+  - **노동절(5/1)이 공휴일**로 바뀜 (2027-05-03 대체공휴일 포함)
+  - 2027년 설 연휴를 2/6~2/8 + 대체공휴일 2/9로 바로잡음 (전에는 2/5~2/8로 잘못 계산)
+- `mergeHolidaySources(apiDates, defaults)` 추가 (위 규칙을 담은 순수 함수)
+- `setHolidays()`를 인자 없이 부르면 기본 목록이 아니라 처음 상태(JSON + 기본 목록)로 되돌린다
+- 루트 변경: `scripts/fetch-holidays.mjs`, `.env.example` 추가, `.gitignore`에 `!.env.example` 추가
+  (`package.json`은 바꾸지 않음)
+
 ## 2026-11-12 · feature/roadmap — 마감일 계산 모듈
 > **마감일 계산은 반드시 `src/shared/deadline`의 함수로만 한다.** (로드맵과 세금 신고 가이드가 같은 날짜를 보여주기 위해)
 - `deadline/calculate.ts` 추가

@@ -109,8 +109,12 @@ describe('공휴일과 주말이 이어질 때', () => {
     expect(adjustToBusinessDay('2026-09-24', 'forward', holidays)).toBe('2026-09-28')
   })
 
-  it('설 연휴(금~일)와 대체공휴일(월) 전으로 당기면 목요일이 된다', () => {
-    expect(adjustToBusinessDay('2027-02-08', 'backward', holidays)).toBe('2027-02-04')
+  it('설 연휴(토~월)와 대체공휴일(화)에서 앞당기면 금요일이 된다', () => {
+    expect(adjustToBusinessDay('2027-02-09', 'backward', holidays)).toBe('2027-02-05')
+  })
+
+  it('제헌절(금)과 주말을 지나 월요일로 미뤄진다', () => {
+    expect(adjustToBusinessDay('2026-07-17', 'forward', holidays)).toBe('2026-07-20')
   })
 })
 
