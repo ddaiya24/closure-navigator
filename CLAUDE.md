@@ -29,6 +29,8 @@
    (Vite 구조라 Next.js의 `src/app/roadmap` 대신 `RoadmapPage.tsx`가 이 폴더에 있다.)
 2. `src/shared`를 수정하면 `SHARED_CHANGES.md`에 날짜와 변경 내용을 기록한다.
 3. 다른 기능의 폴더(`src/features/finance`, `calendar/` 등)는 수정하지 않는다.
+   다른 기능이 로드맵을 쓸 때는 `src/features/roadmap/index.ts`(공개 API)만 거치게 한다.
+   공개 API를 바꾸면 `src/features/roadmap/README.md`의 "다른 기능에서 로드맵 쓰기"도 함께 고친다.
 4. 계산 로직은 UI와 분리해서 순수 함수로 작성하고 테스트를 붙인다.
    (로직은 `src/features/roadmap/logic/`에 두고, 같은 위치에 `*.test.ts`를 둔다.)
 5. 사용자에게 보이는 문구는 한국어로 쓴다.

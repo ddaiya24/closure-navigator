@@ -10,13 +10,29 @@ import { useRoadmapInteractions } from './hooks/useRoadmapInteractions'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { useRoadmapView } from './hooks/useRoadmapView'
 import { useScheduleChangeNotice } from './hooks/useScheduleChangeNotice'
+import type { RoadmapItem } from './data/types'
 import { getCheckedItems, getItemStatus } from './logic/progress'
 import './roadmap.css'
 
 /** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
 const loadMock = import.meta.env.DEV ? () => saveDiagnosis(createMockDiagnosis()) : undefined
 
-export function RoadmapPage() {
+export interface RoadmapPageProps {
+  /**
+   * 다른 기능 화면으로 이동하는 함수 (라우터를 붙일 때 연결한다).
+   * 예: <RoadmapPage onNavigate={(path) => navigate(path)} />
+   * 없으면 이동 버튼을 눌렀을 때 '아직 연결되지 않은 기능이에요' 안내를 보여준다.
+   */
+  onNavigate?: (path: string) => void
+  /**
+   * 다른 기능(예: 지원제도 매칭)이 로드맵에 끼워 넣는 항목.
+   * 기본 항목과 똑같이 진단 조건·단계 순서·의존 관계 검사를 받는다. ID가 겹치면 기본 항목이 우선한다.
+   * 렌더링마다 새 배열을 만들지 말고 모듈 상수나 useMemo로 넘긴다.
+   */
+  extraItems?: readonly RoadmapItem[]
+}
+
+export function RoadmapPage({ onNavigate, extraItems }: RoadmapPageProps = {}) {
   const { diagnosis, update } = useDiagnosis()
 
   return (
@@ -27,7 +43,12 @@ export function RoadmapPage() {
           <p className="rm-header__lead">폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요.</p>
         </header>
         {diagnosis ? (
-          <Roadmap diagnosis={diagnosis} onChangeClosureDate={(closureDate) => update({ closureDate })} />
+          <Roadmap
+            diagnosis={diagnosis}
+            extraItems={extraItems}
+            onNavigate={onNavigate}
+            onChangeClosureDate={(closureDate) => update({ closureDate })}
+          />
         ) : (
           <DiagnosisMissing onLoadMock={loadMock} />
         )}
@@ -43,11 +64,13 @@ interface RoadmapProps {
   diagnosis: Diagnosis
   /** 폐업 예정일 변경 (updateDiagnosis로만 저장) */
   onChangeClosureDate: (date: string) => void
+  onNavigate?: (path: string) => void
+  extraItems?: readonly RoadmapItem[]
 }
 
-function Roadmap({ diagnosis, onChangeClosureDate }: RoadmapProps) {
+function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems }: RoadmapProps) {
   const { progress, setStatus, toggleCheck } = useRoadmapProgress()
-  const view = useRoadmapView(diagnosis, progress)
+  const view = useRoadmapView(diagnosis, progress, extraItems)
   const ui = useRoadmapInteractions(view.items, progress, setStatus)
   const notice = useScheduleChangeNotice(diagnosis, view.groups, progress, view.overdueIds)
   const stages = new Map(view.groups.map((group) => [group.stage.id as string, group.stage]))
@@ -100,6 +123,7 @@ function Roadmap({ diagnosis, onChangeClosureDate }: RoadmapProps) {
           onChangeStatus={(status) => ui.requestStatus(openItem, status)}
           onToggleCheck={(text) => toggleCheck(openItem.id, text)}
           onOpenItem={ui.openItem}
+          onNavigate={onNavigate}
           onClose={ui.closeItem}
         />
       )}

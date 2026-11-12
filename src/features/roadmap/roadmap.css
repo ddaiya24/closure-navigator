@@ -1032,3 +1032,9 @@ html:has(.rm-modal[open]) {
   font-size: 15px;
   color: var(--rm-muted);
 }
+
+/* ───────── 다른 기능으로 이동 ───────── */
+
+.rm-detail__link-feature .rm-button {
+  justify-self: start;
+}

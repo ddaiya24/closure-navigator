@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import type { RoadmapItem, Stage } from '../data/types'
 import type { ItemDeadline } from '../hooks/useRoadmapView'
 import { formatDday, formatLongDate, formatShortDate } from '../logic/format'
+import { getLinkedFeatureTarget } from '../logic/linkedFeature'
 import { ITEM_STATUS_LABELS, type ItemStatus } from '../logic/progress'
 import { Modal } from './Modal'
 import { StatusSelect } from './StatusSelect'
@@ -19,6 +21,8 @@ interface ItemDetailPanelProps {
   onChangeStatus: (status: ItemStatus) => void
   onToggleCheck: (text: string) => void
   onOpenItem: (itemId: string) => void
+  /** 다른 기능으로 이동. 없으면 '아직 연결되지 않은 기능' 안내를 보여준다 */
+  onNavigate?: (path: string) => void
   onClose: () => void
 }
 
@@ -34,8 +38,11 @@ export function ItemDetailPanel({
   onChangeStatus,
   onToggleCheck,
   onOpenItem,
+  onNavigate,
   onClose,
 }: ItemDetailPanelProps) {
+  const [notConnected, setNotConnected] = useState(false)
+  const target = item.linkedFeature ? getLinkedFeatureTarget(item.linkedFeature) : null
   const titleId = `rm-detail-title-${item.id}`
   const { detail } = item
   const checkedCount = detail.checklist.filter((text) => checked.includes(text)).length
@@ -88,6 +95,23 @@ export function ItemDetailPanel({
             onChange={onChangeStatus}
           />
         </div>
+
+        {target && (
+          <section className="rm-detail__section rm-detail__link-feature">
+            <button
+              type="button"
+              className="rm-button"
+              onClick={() => (onNavigate ? onNavigate(target.path) : setNotConnected(true))}
+            >
+              {target.buttonLabel} →
+            </button>
+            {notConnected && (
+              <p className="rm-muted" role="status">
+                아직 연결되지 않은 기능이에요. {target.name} 기능이 합쳐지면 이 버튼으로 바로 이동할 수 있어요.
+              </p>
+            )}
+          </section>
+        )}
 
         {prerequisites.length > 0 && (
           <section className="rm-detail__section">

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { calculateDeadline, daysBetween, getHolidays, todayString, type DeadlineResult } from '../../../shared/deadline'
 import type { Diagnosis } from '../../../shared/diagnosis'
 import { ROADMAP_ITEMS } from '../data/items'
-import type { StageId } from '../data/types'
+import type { RoadmapItem, StageId } from '../data/types'
 import { buildRoadmap } from '../logic/buildRoadmap'
 import type { RoadmapProgress } from '../logic/progress'
 import {
@@ -13,6 +13,8 @@ import {
   type StageProgress,
 } from '../logic/stats'
 
+const NO_EXTRA_ITEMS: readonly RoadmapItem[] = []
+
 export interface ItemDeadline {
   deadline: DeadlineResult
   daysLeft: number
@@ -22,11 +24,16 @@ export interface ItemDeadline {
  * 진단 정보와 진행 상태로 화면에 필요한 값을 모은다.
  * 계산은 모두 logic/·shared/deadline의 함수에 맡기고, 여기서는 연결만 한다.
  */
-export function useRoadmapView(diagnosis: Diagnosis, progress: RoadmapProgress) {
+export function useRoadmapView(
+  diagnosis: Diagnosis,
+  progress: RoadmapProgress,
+  /** 다른 기능이 끼워 넣는 항목 (바뀔 때만 새 배열을 넘겨야 다시 계산하지 않는다) */
+  extraItems: readonly RoadmapItem[] = NO_EXTRA_ITEMS,
+) {
   const today = todayString()
   const holidays = getHolidays()
 
-  const groups = useMemo(() => buildRoadmap(diagnosis, ROADMAP_ITEMS), [diagnosis])
+  const groups = useMemo(() => buildRoadmap(diagnosis, ROADMAP_ITEMS, extraItems), [diagnosis, extraItems])
   const items = useMemo(() => groups.flatMap((group) => group.items), [groups])
 
   /** 항목별 마감일 (마감일이 없거나 계산할 수 없으면 없음) */

@@ -8,6 +8,55 @@
 
 마감일 계산과 공휴일은 공용 모듈 `src/shared/deadline`을 쓴다.
 
+## 다른 기능에서 로드맵 쓰기
+
+다른 기능은 **`src/features/roadmap/index.ts`를 통해서만** 로드맵을 쓴다. 그 안쪽 파일은 직접 import 하지 않는다.
+
+| 내보내는 것 | 용도 |
+|---|---|
+| `RoadmapPage` | 로드맵 화면. props: `onNavigate?`, `extraItems?` |
+| `RoadmapItem`, `Stage`, `StageId` 등 타입 | 항목을 만들 때 |
+| `ROADMAP_ITEM_IDS`, `RoadmapItemId` | 기본 항목 ID 목록 (오타를 타입 검사에서 잡는다) |
+| `buildRoadmap`, `buildDefaultRoadmap` | 화면 없이 진단 정보로 로드맵 계산 |
+
+### 라우터 연결
+
+라우터가 아직 없어서 `RoadmapPage`가 이동 함수를 prop으로 받는다. 라우터를 붙일 때 이것만 연결하면 된다.
+
+```tsx
+<RoadmapPage onNavigate={(path) => navigate(path)} />
+```
+
+- 항목 상세의 "○○로 이동" 버튼이 `onNavigate(path)`를 부른다. 주소는 `src/shared/routes.ts` 값이다.
+- `onNavigate`가 없으면 버튼을 눌렀을 때 "아직 연결되지 않은 기능이에요" 안내를 보여 준다.
+
+### 로드맵에 항목 끼워 넣기 (예: 지원제도 매칭)
+
+```tsx
+import { RoadmapPage, buildDefaultRoadmap, type RoadmapItem } from '../roadmap'
+
+// 렌더링마다 새로 만들지 않도록 모듈 상수나 useMemo로 만든다
+const SUPPORT_ITEMS: RoadmapItem[] = [
+  {
+    id: 'decide.hope-return',          // '단계ID.이름' 형식, 한 번 정하면 바꾸지 않는다
+    stageId: 'decide',
+    title: '희망리턴패키지 신청하기',
+    summary: '…',
+    condition: (d) => d.businessType === 'individual',
+    dependsOn: ['decide.check-finances'], // 기본 항목 ID(ROADMAP_ITEM_IDS)를 가리킬 수 있다
+    detail: { howTo: '…', where: '…', links: [], checklist: [], caution: '…' },
+    source: 'supportMatching',
+  },
+]
+
+<RoadmapPage extraItems={SUPPORT_ITEMS} />          // 화면에 함께 표시
+buildDefaultRoadmap(diagnosis, SUPPORT_ITEMS)       // 계산만 할 때
+```
+
+- 추가 항목도 기본 항목과 똑같이 진단 조건, 단계 순서, 의존 관계 검사를 받는다.
+- ID가 기본 항목과 겹치면 기본 항목을 쓰고 콘솔에 경고를 남긴다.
+- 마감일은 `src/shared/deadline`의 `DEADLINE_RULES`나 `DeadlineRule`로 적는다.
+
 ## 공휴일 데이터 갱신 (한국천문연구원 특일 정보 API)
 
 이 프로젝트는 서버가 없어서 화면에서 API를 직접 부르면 인증키가 노출된다.
