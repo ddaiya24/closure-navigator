@@ -126,7 +126,7 @@ describe('핵심 항목 규칙', () => {
 
   it('진단 정보에 따라 직원·구청 신고 항목이 보이거나 숨겨진다', () => {
     const mock = createMockDiagnosis('2026-11-12')
-    const noStaff = { ...mock, employeeCount: 0, isLicensedIndustry: false }
+    const noStaff = { ...mock, employeeCount: 0, hasEmployees: false, isLicensedIndustry: false }
     const staffNotice = get('staff.dismissal-notice').condition!
     const licenseClosure = get('report.license-closure').condition!
     expect(staffNotice(mock)).toBe(true)

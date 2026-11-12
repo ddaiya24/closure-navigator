@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { createMockDiagnosis, saveDiagnosis, useDiagnosis, type Diagnosis } from '../../shared/diagnosis'
 import { DependencyWarningModal } from './components/DependencyWarningModal'
-import { DiagnosisMissing } from './components/DiagnosisMissing'
+import { DiagnosisForm } from './components/DiagnosisForm'
 import { ItemDetailPanel } from './components/ItemDetailPanel'
 import { OverdueListModal } from './components/OverdueListModal'
 import { RoadmapSummary } from './components/RoadmapSummary'
@@ -34,23 +35,52 @@ export interface RoadmapPageProps {
 
 export function RoadmapPage({ onNavigate, extraItems }: RoadmapPageProps = {}) {
   const { diagnosis, update } = useDiagnosis()
+  const [editing, setEditing] = useState(false)
+  const showForm = !diagnosis || editing
 
   return (
     <main className="rm-page">
       <div className="rm-container">
         <header className="rm-header">
-          <h1 className="rm-header__title">폐업 로드맵</h1>
-          <p className="rm-header__lead">폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요.</p>
+          <div className="rm-header__text">
+            <h1 className="rm-header__title">폐업 로드맵</h1>
+            <p className="rm-header__lead">폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요.</p>
+          </div>
+          {diagnosis && !editing && (
+            <button type="button" className="rm-small-button" onClick={() => setEditing(true)}>
+              진단 정보 수정
+            </button>
+          )}
         </header>
-        {diagnosis ? (
-          <Roadmap
-            diagnosis={diagnosis}
-            extraItems={extraItems}
-            onNavigate={onNavigate}
-            onChangeClosureDate={(closureDate) => update({ closureDate })}
+
+        {!diagnosis && loadMock && (
+          <p className="rm-dev">
+            <button type="button" className="rm-small-button" onClick={loadMock}>
+              mockDiagnosis 불러오기
+            </button>
+            <span className="rm-tag">개발용</span>
+          </p>
+        )}
+
+        {showForm && (
+          <DiagnosisForm
+            key={editing ? 'edit' : 'new'}
+            initial={diagnosis}
+            onSaved={() => setEditing(false)}
+            onCancel={diagnosis ? () => setEditing(false) : undefined}
           />
-        ) : (
-          <DiagnosisMissing onLoadMock={loadMock} />
+        )}
+
+        {/* 수정 중에도 로드맵을 숨겨 둔 채 유지한다: 폐업일 변경 알림이 이전 값을 기억해야 하기 때문 */}
+        {diagnosis && (
+          <div className="rm-roadmap" hidden={editing}>
+            <Roadmap
+              diagnosis={diagnosis}
+              extraItems={extraItems}
+              onNavigate={onNavigate}
+              onChangeClosureDate={(closureDate) => update({ closureDate })}
+            />
+          </div>
         )}
         <p className="rm-footnote">
           마감일은 법령과 공휴일 기준으로 계산한 안내예요. 최종 기한은 홈택스·관할 기관에서 확인해 주세요.

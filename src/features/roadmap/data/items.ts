@@ -1,5 +1,5 @@
 import { DEADLINE_RULES } from '../../../shared/deadline'
-import type { Diagnosis } from '../../../shared/diagnosis'
+import { hasEmployees, hasPhysicalStore, type Diagnosis } from '../../../shared/diagnosis'
 import type { RoadmapItem } from './types'
 
 /*
@@ -12,9 +12,8 @@ import type { RoadmapItem } from './types'
 
 /* ───────── 조건 ───────── */
 
-const hasEmployees = (d: Diagnosis) => d.employeeCount > 0
-/** 오프라인 점포가 있는 경우 (임차 중이거나 온라인판매가 아닌 업종) */
-const hasStore = (d: Diagnosis) => d.isLeased || d.industry !== 'online'
+/** 오프라인 점포가 있는 경우 (공용 hasPhysicalStore: 사업장 형태, 없으면 임차 여부·업종으로 판단) */
+const hasStore = hasPhysicalStore
 const isLeased = (d: Diagnosis) => d.isLeased
 
 /* ───────── 자주 쓰는 링크 ───────── */

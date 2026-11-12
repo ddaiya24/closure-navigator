@@ -1,0 +1,334 @@
+/*
+ * 상황 진단 입력 폼 스타일 (rm-df- 접두사).
+ * 로드맵 화면 안에서는 로드맵 색(--rm-*)을 따르고, 다른 곳으로 옮겨도 기본 색으로 보이도록 대체값을 둔다.
+ */
+
+.rm-df {
+  --rm-df-surface: var(--rm-surface, #ffffff);
+  --rm-df-bg: var(--rm-bg, #f4f6f3);
+  --rm-df-ink: var(--rm-ink, #1c2420);
+  --rm-df-muted: var(--rm-muted, #5a6660);
+  --rm-df-line: var(--rm-line, #dbe1dc);
+  --rm-df-accent: var(--rm-accent, #1f6f5c);
+  --rm-df-accent-soft: var(--rm-accent-soft, #e2f0eb);
+  --rm-df-danger: var(--rm-danger, #c0321f);
+  --rm-df-warn-soft: var(--rm-warn-soft, #fff1d6);
+  --rm-df-warn: var(--rm-warn, #9a5b00);
+
+  display: grid;
+  gap: 20px;
+  padding: 24px 20px;
+  border: 1px solid var(--rm-df-line);
+  border-radius: 14px;
+  background: var(--rm-df-surface);
+  color: var(--rm-df-ink);
+  font-size: 18px;
+  line-height: 1.6;
+  word-break: keep-all;
+  scroll-margin-top: 16px;
+}
+
+/* ───────── 머리말과 단계 표시 ───────── */
+
+.rm-df__head {
+  display: grid;
+  gap: 10px;
+}
+
+.rm-df__title {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.rm-df__lead {
+  margin: 0;
+  color: var(--rm-df-muted);
+}
+
+.rm-df__lead strong {
+  color: var(--rm-df-danger);
+}
+
+.rm-df__steps {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+
+.rm-df__step {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 4px solid var(--rm-df-line);
+  text-align: center;
+  color: var(--rm-df-muted);
+}
+
+.rm-df__step--done {
+  border-top-color: var(--rm-df-accent);
+}
+
+.rm-df__step--current {
+  border-top-color: var(--rm-df-accent);
+  color: var(--rm-df-ink);
+  font-weight: 700;
+}
+
+.rm-df__step-num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--rm-df-bg);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rm-df__step--current .rm-df__step-num,
+.rm-df__step--done .rm-df__step-num {
+  background: var(--rm-df-accent);
+  color: var(--rm-df-surface);
+}
+
+.rm-df__step-title {
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+.rm-df__progress-text {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--rm-df-accent);
+}
+
+/* 좁은 화면: 단계 이름은 숨기고 번호만 (아래 진행 문구에 현재 단계 이름이 나온다) */
+@media (max-width: 479px) {
+  .rm-df__step-title {
+    display: none;
+  }
+}
+
+/* ───────── 입력 칸 ───────── */
+
+.rm-df__body {
+  display: grid;
+  gap: 22px;
+}
+
+.rm-df__field {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.rm-df__label {
+  padding: 0;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.rm-df__required {
+  color: var(--rm-df-danger);
+}
+
+.rm-df__hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--rm-df-muted);
+}
+
+.rm-df__error {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--rm-df-danger);
+}
+
+.rm-df__notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--rm-df-warn-soft);
+  color: var(--rm-df-warn);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.rm-df__input {
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px solid var(--rm-df-line);
+  border-radius: 10px;
+  background: var(--rm-df-surface);
+  color: var(--rm-df-ink);
+  font: inherit;
+  font-size: 18px;
+}
+
+.rm-df__input:disabled {
+  background: var(--rm-df-bg);
+  color: var(--rm-df-muted);
+}
+
+.rm-df__input[aria-invalid='true'] {
+  border-color: var(--rm-df-danger);
+}
+
+.rm-df__input--number {
+  max-width: 160px;
+}
+
+.rm-df__input--unit {
+  width: auto;
+}
+
+.rm-df__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.rm-df__row--inline,
+.rm-df__field .rm-df__row:has(.rm-df__input--unit) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+@media (max-width: 479px) {
+  .rm-df__row:not(.rm-df__row--inline):not(:has(.rm-df__input--unit)) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* 선택지 (라디오) */
+.rm-df__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rm-df__choice,
+.rm-df__chip {
+  position: relative;
+}
+
+.rm-df__choice input,
+.rm-df__chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.rm-df__choice span,
+.rm-df__chip span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 8px 16px;
+  border: 2px solid var(--rm-df-line);
+  border-radius: 10px;
+  background: var(--rm-df-surface);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rm-df__choice input:checked + span,
+.rm-df__chip input:checked + span {
+  border-color: var(--rm-df-accent);
+  background: var(--rm-df-accent-soft);
+  color: var(--rm-df-accent);
+}
+
+.rm-df__chip input:checked + span::before {
+  content: '✓ ';
+  white-space: pre;
+}
+
+.rm-df__choice input:focus-visible + span,
+.rm-df__chip input:focus-visible + span,
+.rm-df__input:focus-visible,
+.rm-df__check input:focus-visible,
+.rm-df__button:focus-visible {
+  outline: 3px solid var(--rm-df-accent);
+  outline-offset: 2px;
+}
+
+.rm-df__field[aria-invalid='true'] .rm-df__choice span {
+  border-color: var(--rm-df-danger);
+}
+
+.rm-df__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rm-df__check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rm-df__check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--rm-df-accent);
+}
+
+/* ───────── 버튼 ───────── */
+
+.rm-df__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--rm-df-line);
+}
+
+.rm-df__spacer {
+  flex: 1;
+}
+
+.rm-df__button {
+  min-height: 52px;
+  min-width: 96px;
+  padding: 10px 22px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rm-df__button--primary {
+  background: var(--rm-df-accent);
+  color: var(--rm-df-surface);
+}
+
+.rm-df__button--secondary {
+  background: var(--rm-df-surface);
+  color: var(--rm-df-ink);
+  box-shadow: inset 0 0 0 2px var(--rm-df-line);
+}
+
+.rm-df__button--ghost {
+  background: transparent;
+  color: var(--rm-df-muted);
+}

@@ -2,6 +2,26 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-12 · feature/roadmap — 상황 진단 입력 폼용 진단 필드 추가
+> 기존 필드 이름·의미는 바꾸지 않았다. 새 필드는 모두 선택(optional)이라 예전 저장값도 그대로 읽힌다.
+> 공통 필드명은 팀 통합 때 따로 정할 예정.
+- `diagnosis/types.ts`
+  - `Industry`에 `'service'`(서비스) 값 추가
+  - 새 타입: `Answer`(`'yes' | 'no' | 'unknown'`), `StoreType`, `ClosureStatus`, `BusinessLoan`, `ContractKind`,
+    `EnrollmentAnswers`, `BusinessLocation`
+  - `Diagnosis`에 선택 필드 추가: `businessName`, `location`, `openingDate`, `storeType`, `closureStatus`,
+    `closureDateUndecided`, `storeAreaM2`, `hasEmployees`, `businessLoan`, `contractsToClose`, `enrollmentAnswers`,
+    `selfEmployedInsuranceMonths`
+  - **'모름'은 `enrollmentAnswers`에만 저장된다.** `enrolledPrograms`(boolean)는 '예'일 때만 true로 함께 채운다
+  - 무점포면 `isLeased: false`, 직원 수 미입력이면 `employeeCount: 0` + `hasEmployees: true`
+  - 개업일이 있으면 `operatingYears`는 개업일로 계산한 값
+- `diagnosis/helpers.ts` 추가: `hasEmployees(d)`, `hasPhysicalStore(d)` — 새 필드를 먼저 보고, 없으면 기존 필드로 판단.
+  **직원·점포 여부는 필드를 직접 읽지 말고 이 함수를 쓴다**
+- `diagnosis/labels.ts`: 새 라벨 `ANSWER_LABELS`, `STORE_TYPE_LABELS`, `CLOSURE_STATUS_LABELS`, `LEASE_LABELS`,
+  `EMPLOYEE_LABELS`, `BUSINESS_LOAN_LABELS`, `CONTRACT_LABELS`, `TAX_TYPE_UNKNOWN_LABEL`, `SIDO_NAMES`, 업종 '서비스'
+- `diagnosis/industry.ts`: 서비스 업종의 허가·신고 업종 기본값은 false
+- `diagnosis/mockDiagnosis.ts`: 예시 데이터에 새 필드 값 추가
+
 ## 2026-11-12 · feature/roadmap — 특일정보 API 공휴일 데이터
 - `deadline/holidays.json` 추가: 한국천문연구원 특일 정보 API(getRestDeInfo)로 받은 공휴일 `'YYYY-MM-DD'` 배열
   - 갱신: `node scripts/fetch-holidays.mjs [연도...]` (자세한 방법은 `src/features/roadmap/README.md`)

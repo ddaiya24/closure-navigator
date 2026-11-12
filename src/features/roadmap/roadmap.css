@@ -131,8 +131,34 @@
 /* ───────── 머리말 ───────── */
 
 .rm-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.rm-header__text {
   display: grid;
   gap: 4px;
+  min-width: 0;
+}
+
+/* 로드맵 본문 묶음 (수정 중에는 hidden으로 숨김) */
+.rm-roadmap {
+  display: grid;
+  gap: 20px;
+}
+
+.rm-roadmap[hidden] {
+  display: none;
+}
+
+.rm-dev {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .rm-header__title {
@@ -149,25 +175,6 @@
 .rm-footnote {
   margin: 0;
   font-size: 14px;
-  color: var(--rm-muted);
-}
-
-/* ───────── 진단 없음 ───────── */
-
-.rm-empty {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-  padding: 28px 24px;
-}
-
-.rm-empty__title {
-  margin: 0;
-  font-size: 24px;
-}
-
-.rm-empty__text {
-  margin: 0;
   color: var(--rm-muted);
 }
 

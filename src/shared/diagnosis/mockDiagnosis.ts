@@ -22,6 +22,15 @@ export function createMockDiagnosis(today: string = todayString()): Diagnosis {
     employeeCount: 2,
     enrolledPrograms: { yellowUmbrella: true, selfEmployedInsurance: false },
     afterPlan: 'reemployment',
+    businessName: '예시식당',
+    location: { sido: '서울특별시', sigungu: '마포구' },
+    storeType: 'store',
+    closureStatus: 'decided',
+    storeAreaM2: 66,
+    hasEmployees: true,
+    businessLoan: 'policy',
+    contractsToClose: ['cardTerminal', 'deliveryApp', 'telecom'],
+    enrollmentAnswers: { yellowUmbrella: 'yes', selfEmployedInsurance: 'no' },
   }
 }
 

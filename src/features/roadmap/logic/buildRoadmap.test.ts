@@ -38,8 +38,8 @@ afterEach(() => {
 
 describe('조건 필터링', () => {
   it('직원이 0명이면 직원 단계와 원천세 신고가 없다', () => {
-    const result = ids({ ...mock, employeeCount: 0 })
-    expect(stageIds({ ...mock, employeeCount: 0 })).not.toContain('staff')
+    const result = ids({ ...mock, employeeCount: 0, hasEmployees: false })
+    expect(stageIds({ ...mock, employeeCount: 0, hasEmployees: false })).not.toContain('staff')
     expect(result).not.toContain('staff.withholding')
     expect(result.some((id) => id.startsWith('staff.'))).toBe(false)
   })
@@ -81,7 +81,7 @@ describe('mockDiagnosis 로드맵', () => {
 
   it('입력 데이터를 바꾸지 않는다', () => {
     const before = JSON.stringify(ROADMAP_ITEMS)
-    buildRoadmap({ ...mock, isLeased: false, employeeCount: 0 }, ROADMAP_ITEMS)
+    buildRoadmap({ ...mock, isLeased: false, employeeCount: 0, hasEmployees: false }, ROADMAP_ITEMS)
     expect(JSON.stringify(ROADMAP_ITEMS)).toBe(before)
   })
 })
@@ -99,7 +99,7 @@ describe('extraItems', () => {
   })
 
   it('항목이 없던 단계도 extraItems로 생긴다', () => {
-    const noStaff = { ...mock, employeeCount: 0 }
+    const noStaff = { ...mock, employeeCount: 0, hasEmployees: false }
     const extra = extraItem({ id: 'staff.test-subsidy', stageId: 'staff' })
     expect(stageIds(noStaff, [extra])).toContain('staff')
   })

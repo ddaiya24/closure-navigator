@@ -5,7 +5,7 @@
  */
 
 /** 업종 */
-export type Industry = 'restaurant' | 'beauty' | 'retail' | 'online' | 'other'
+export type Industry = 'restaurant' | 'beauty' | 'retail' | 'online' | 'service' | 'other'
 
 /** 사업자 유형 (개인/법인) */
 export type BusinessType = 'individual' | 'corporation'
@@ -22,6 +22,35 @@ export interface EnrolledPrograms {
   yellowUmbrella: boolean
   /** 자영업자 고용보험 */
   selfEmployedInsurance: boolean
+}
+
+/** 예 / 아니오 / 모름. '모름'은 '아니오'와 다르다 (지원제도 매칭에서 '확인 필요'로 쓴다) */
+export type Answer = 'yes' | 'no' | 'unknown'
+
+/** 사업장 형태 (점포 / 무점포·온라인) */
+export type StoreType = 'store' | 'nonStore'
+
+/** 현재 상태 (폐업 고민 중 / 폐업 결정함 / 이미 폐업 신고함) */
+export type ClosureStatus = 'considering' | 'decided' | 'reported'
+
+/** 사업용 대출 (없음 / 정책자금 / 은행 / 모름) */
+export type BusinessLoan = 'none' | 'policy' | 'bank' | 'unknown'
+
+/** 정리할 계약 종류 */
+export type ContractKind = 'cardTerminal' | 'rental' | 'deliveryApp' | 'telecom' | 'insurance' | 'franchise' | 'other'
+
+/** 가입 여부 응답 (예/아니오/모름). 답하지 않은 항목은 없다 */
+export interface EnrollmentAnswers {
+  yellowUmbrella?: Answer
+  selfEmployedInsurance?: Answer
+}
+
+/** 사업장 소재지 */
+export interface BusinessLocation {
+  /** 시·도 (예: '서울특별시') */
+  sido?: string
+  /** 시·군·구 (예: '마포구') */
+  sigungu?: string
 }
 
 /** 계약서에 해지 통보 기간이 없을 때 쓰는 기본값 (개월) */
@@ -54,4 +83,31 @@ export interface Diagnosis {
   enrolledPrograms: EnrolledPrograms
   /** 폐업 이후 계획 */
   afterPlan: AfterPlan
+
+  /* ───── 2026-11-12 추가 (상황 진단 입력 폼). 모두 선택 필드라 예전 저장값도 그대로 읽힌다 ───── */
+
+  /** 상호명 */
+  businessName?: string
+  /** 사업장 소재지 */
+  location?: BusinessLocation
+  /** 개업일 (YYYY-MM-DD). 있으면 operatingYears는 이 값으로 계산한다 */
+  openingDate?: string
+  /** 사업장 형태. 없으면 점포로 본다 (예전 데이터 호환) */
+  storeType?: StoreType
+  /** 현재 상태 */
+  closureStatus?: ClosureStatus
+  /** 폐업 예정일이 아직 미정이라 closureDate에 임시 날짜를 넣었는지 */
+  closureDateUndecided?: boolean
+  /** 매장 전용면적 (㎡). 임차 중일 때만 */
+  storeAreaM2?: number
+  /** 직원 유무. 없으면 employeeCount > 0으로 판단한다 (예전 데이터 호환) — hasEmployees(d) 사용 */
+  hasEmployees?: boolean
+  /** 사업용 대출 */
+  businessLoan?: BusinessLoan
+  /** 정리할 계약 */
+  contractsToClose?: ContractKind[]
+  /** 가입 여부 응답 (모름 포함). enrolledPrograms는 '예'일 때만 true로 함께 채운다 */
+  enrollmentAnswers?: EnrollmentAnswers
+  /** 자영업자 고용보험 가입 기간 (개월). 가입 '예'일 때만 */
+  selfEmployedInsuranceMonths?: number
 }
