@@ -51,3 +51,11 @@ export function addMonths(date: string, months: number): string {
 export function daysBetween(from: string, to: string): number {
   return Math.round((parse(to).getTime() - parse(from).getTime()) / MS_PER_DAY)
 }
+
+/** 사용자 기기 시간대 기준 오늘 날짜 (YYYY-MM-DD) */
+export function todayString(now: Date = new Date()): string {
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  return `${y}-${m}-${d}`
+}

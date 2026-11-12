@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, addMonths, daysBetween, endOfMonth } from './date'
+import { addDays, addMonths, daysBetween, endOfMonth, todayString } from './date'
 
 describe('addDays', () => {
   it('월·연도를 넘겨 더한다', () => {
@@ -33,5 +33,11 @@ describe('daysBetween', () => {
   it('남은 일수를 계산한다', () => {
     expect(daysBetween('2026-11-12', '2026-12-25')).toBe(43)
     expect(daysBetween('2026-12-25', '2026-11-12')).toBe(-43)
+  })
+})
+
+describe('todayString', () => {
+  it('기기 시간대 기준 날짜를 YYYY-MM-DD로 만든다', () => {
+    expect(todayString(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05')
   })
 })

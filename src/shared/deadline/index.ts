@@ -1,1 +1,1 @@
-export { addDays, addMonths, daysBetween, endOfMonth } from './date'
+export { addDays, addMonths, daysBetween, endOfMonth, todayString } from './date'
