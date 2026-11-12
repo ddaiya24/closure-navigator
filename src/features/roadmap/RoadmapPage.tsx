@@ -1,12 +1,13 @@
 import { createMockDiagnosis, saveDiagnosis, useDiagnosis, type Diagnosis } from '../../shared/diagnosis'
+import { DependencyWarningModal } from './components/DependencyWarningModal'
 import { DiagnosisMissing } from './components/DiagnosisMissing'
+import { ItemDetailPanel } from './components/ItemDetailPanel'
 import { RoadmapSummary } from './components/RoadmapSummary'
 import { StageSection } from './components/StageSection'
-import type { RoadmapItem } from './data/types'
+import { useRoadmapInteractions } from './hooks/useRoadmapInteractions'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { useRoadmapView } from './hooks/useRoadmapView'
-import { checkDependencies } from './logic/dependencies'
-import type { ItemStatus } from './logic/progress'
+import { getCheckedItems, getItemStatus } from './logic/progress'
 import './roadmap.css'
 
 /** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
@@ -32,17 +33,11 @@ export function RoadmapPage() {
 }
 
 function Roadmap({ diagnosis }: { diagnosis: Diagnosis }) {
-  const { progress, setStatus } = useRoadmapProgress()
+  const { progress, setStatus, toggleCheck } = useRoadmapProgress()
   const view = useRoadmapView(diagnosis, progress)
+  const ui = useRoadmapInteractions(view.items, progress, setStatus)
 
-  /** 완료로 바꿀 때 선행 항목이 남아 있으면 경고하고, 사용자가 확인하면 그대로 완료 처리한다 */
-  const changeStatus = (item: RoadmapItem, status: ItemStatus) => {
-    if (status === 'done') {
-      const check = checkDependencies(item.id, progress, view.items)
-      if (!check.ok && !window.confirm(`${check.message}\n\n그래도 완료로 표시할까요?`)) return
-    }
-    setStatus(item.id, status)
-  }
+  const openItem = ui.openItemId ? view.items.find((item) => item.id === ui.openItemId) : undefined
 
   return (
     <>
@@ -62,9 +57,41 @@ function Roadmap({ diagnosis }: { diagnosis: Diagnosis }) {
           deadlines={view.deadlines}
           overdueIds={view.overdueIds}
           dueSoonIds={view.dueSoonIds}
-          onChangeStatus={changeStatus}
+          onOpenItem={ui.openItem}
+          onChangeStatus={ui.requestStatus}
         />
       ))}
+
+      {openItem && (
+        <ItemDetailPanel
+          key={openItem.id}
+          item={openItem}
+          stage={view.groups.find((group) => group.stage.id === openItem.stageId)?.stage}
+          deadline={view.deadlines.get(openItem.id)}
+          status={getItemStatus(progress, openItem.id)}
+          overdue={view.overdueIds.has(openItem.id)}
+          checked={getCheckedItems(progress, openItem.id)}
+          prerequisites={(openItem.dependsOn ?? []).flatMap((id) => {
+            const prereq = view.items.find((item) => item.id === id)
+            return prereq ? [{ item: prereq, status: getItemStatus(progress, id) }] : []
+          })}
+          onChangeStatus={(status) => ui.requestStatus(openItem, status)}
+          onToggleCheck={(text) => toggleCheck(openItem.id, text)}
+          onOpenItem={ui.openItem}
+          onClose={ui.closeItem}
+        />
+      )}
+
+      {ui.pendingDone?.check.message && (
+        <DependencyWarningModal
+          item={ui.pendingDone.item}
+          message={ui.pendingDone.check.message}
+          blockers={ui.pendingDone.check.blockers}
+          onShowBlocker={ui.showBlocker}
+          onConfirm={ui.confirmDone}
+          onClose={ui.cancelDone}
+        />
+      )}
     </>
   )
 }

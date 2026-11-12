@@ -1,6 +1,6 @@
 import type { RoadmapItem, Stage } from '../data/types'
 import type { ItemDeadline } from '../hooks/useRoadmapView'
-import { getItemStatus, type ItemStatus, type RoadmapProgress } from '../logic/progress'
+import { getCheckedItems, getItemStatus, type ItemStatus, type RoadmapProgress } from '../logic/progress'
 import type { ProgressRate } from '../logic/stats'
 import { ProgressBar } from './ProgressBar'
 import { RoadmapItemRow } from './RoadmapItemRow'
@@ -13,6 +13,7 @@ interface StageSectionProps {
   deadlines: ReadonlyMap<string, ItemDeadline>
   overdueIds: ReadonlySet<string>
   dueSoonIds: ReadonlySet<string>
+  onOpenItem: (itemId: string) => void
   onChangeStatus: (item: RoadmapItem, status: ItemStatus) => void
 }
 
@@ -24,6 +25,7 @@ export function StageSection({
   deadlines,
   overdueIds,
   dueSoonIds,
+  onOpenItem,
   onChangeStatus,
 }: StageSectionProps) {
   const headingId = `rm-stage-${stage.id}`
@@ -53,6 +55,8 @@ export function StageSection({
             status={getItemStatus(progress, item.id)}
             overdue={overdueIds.has(item.id)}
             dueSoon={dueSoonIds.has(item.id)}
+            checkedCount={item.detail.checklist.filter((t) => getCheckedItems(progress, item.id).includes(t)).length}
+            onOpen={() => onOpenItem(item.id)}
             onChangeStatus={(status) => onChangeStatus(item, status)}
           />
         ))}

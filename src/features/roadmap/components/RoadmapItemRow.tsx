@@ -12,21 +12,39 @@ interface RoadmapItemRowProps {
   overdue: boolean
   /** 마감 임박: D-7 이내 (findThisWeekItems 결과) */
   dueSoon: boolean
+  /** 체크한 준비물 수 / 전체 준비물 수 */
+  checkedCount: number
+  onOpen: () => void
   onChangeStatus: (status: ItemStatus) => void
 }
 
-export function RoadmapItemRow({ item, deadline, status, overdue, dueSoon, onChangeStatus }: RoadmapItemRowProps) {
-  const selectId = `rm-status-${item.id}`
+export function RoadmapItemRow({
+  item,
+  deadline,
+  status,
+  overdue,
+  dueSoon,
+  checkedCount,
+  onOpen,
+  onChangeStatus,
+}: RoadmapItemRowProps) {
   const ddayClass = overdue ? 'rm-dday--overdue' : dueSoon ? 'rm-dday--soon' : ''
+  const checklistTotal = item.detail.checklist.length
 
   return (
     <li id={`rm-item-${item.id}`} className={`rm-item rm-item--${status} ${overdue ? 'rm-item--overdue' : ''}`}>
-      <div className="rm-item__body">
-        <label className="rm-item__title" htmlFor={selectId}>
-          {item.title}
-        </label>
-        <p className="rm-item__summary">{item.summary}</p>
-      </div>
+      <button type="button" className="rm-item__body" onClick={onOpen} aria-haspopup="dialog">
+        <span className="rm-item__title">{item.title}</span>
+        <span className="rm-item__summary">{item.summary}</span>
+        <span className="rm-item__more">
+          자세히 보기
+          {checklistTotal > 0 && (
+            <span className="rm-item__checks">
+              준비물 {checkedCount}/{checklistTotal}
+            </span>
+          )}
+        </span>
+      </button>
 
       <div className="rm-item__meta">
         <div className="rm-item__deadline">
@@ -51,7 +69,12 @@ export function RoadmapItemRow({ item, deadline, status, overdue, dueSoon, onCha
             <span className="rm-muted">기한 없음</span>
           )}
         </div>
-        <StatusSelect id={selectId} value={status} onChange={onChangeStatus} />
+        <StatusSelect
+          id={`rm-status-${item.id}`}
+          label={`${item.title} 진행 상태`}
+          value={status}
+          onChange={onChangeStatus}
+        />
       </div>
     </li>
   )
