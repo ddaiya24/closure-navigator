@@ -1,0 +1,58 @@
+import type { RoadmapItem } from '../data/types'
+import type { ItemDeadline } from '../hooks/useRoadmapView'
+import { formatDday, formatShortDate } from '../logic/format'
+import type { ItemStatus } from '../logic/progress'
+import { StatusSelect } from './StatusSelect'
+
+interface RoadmapItemRowProps {
+  item: RoadmapItem
+  deadline: ItemDeadline | undefined
+  status: ItemStatus
+  /** 마감이 지났는데 끝나지 않음 (findOverdueItems 결과) */
+  overdue: boolean
+  /** 마감 임박: D-7 이내 (findThisWeekItems 결과) */
+  dueSoon: boolean
+  onChangeStatus: (status: ItemStatus) => void
+}
+
+export function RoadmapItemRow({ item, deadline, status, overdue, dueSoon, onChangeStatus }: RoadmapItemRowProps) {
+  const selectId = `rm-status-${item.id}`
+  const ddayClass = overdue ? 'rm-dday--overdue' : dueSoon ? 'rm-dday--soon' : ''
+
+  return (
+    <li id={`rm-item-${item.id}`} className={`rm-item rm-item--${status} ${overdue ? 'rm-item--overdue' : ''}`}>
+      <div className="rm-item__body">
+        <label className="rm-item__title" htmlFor={selectId}>
+          {item.title}
+        </label>
+        <p className="rm-item__summary">{item.summary}</p>
+      </div>
+
+      <div className="rm-item__meta">
+        <div className="rm-item__deadline">
+          {deadline ? (
+            <>
+              {item.deadlineRule?.recommended && <span className="rm-tag">권장</span>}
+              <span className="rm-item__date">{formatShortDate(deadline.deadline.date)}</span>
+              {status !== 'done' && status !== 'skipped' && (
+                <span className={`rm-dday ${ddayClass}`}>{formatDday(deadline.daysLeft)}</span>
+              )}
+              {overdue && <span className="rm-tag rm-tag--danger">마감 지남</span>}
+              {deadline.deadline.adjusted && (
+                <span
+                  className="rm-tag rm-tag--holiday"
+                  title={`원래 마감일 ${formatShortDate(deadline.deadline.originalDate)}이 주말·공휴일이라 옮겼어요`}
+                >
+                  휴일 조정
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="rm-muted">기한 없음</span>
+          )}
+        </div>
+        <StatusSelect id={selectId} value={status} onChange={onChangeStatus} />
+      </div>
+    </li>
+  )
+}
