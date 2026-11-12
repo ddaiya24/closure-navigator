@@ -2,6 +2,15 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-12 · feature/roadmap — 마감일 규칙 타입
+- `deadline/types.ts` 추가: `DeadlineRule` 타입 (계산 함수는 다음 단계에서 추가)
+  - `base`: `'closureDate' | 'retireDate' | 'leaseEndDate'` (퇴직일은 폐업 예정일과 같다고 본다)
+  - `kind`: `'offsetDays' | 'offsetMonths' | 'nextMonthDay' | 'nextYearMay'`
+  - `value`: 숫자, 또는 진단 정보에서 읽는 값 `{ fromDiagnosis: 'leaseNoticeMonths', sign: -1 }`
+  - `shift`: 휴일이면 `'forward'`(다음 영업일, 법정 신고 마감) / `'backward'`(직전 영업일, "○일 전까지" 할 일)
+  - `recommended?`: true면 법정 기한이 아닌 권장 시점
+- `deadline/index.ts`에서 위 타입들을 export
+
 ## 2026-11-12 · feature/roadmap — 공용 진단 데이터 타입과 저장소
 - `diagnosis/types.ts`: `Diagnosis` 타입 재정의 (**기존 필드 변경 주의**)
   - 추가: `isLicensedIndustry`, `businessNumber?`, `leaseEndDate?`, `leaseNoticeMonths`(기본 2), `operatingYears`,
