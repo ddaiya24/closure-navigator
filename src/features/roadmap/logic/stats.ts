@@ -88,6 +88,23 @@ export function findThisWeekItems(
 }
 
 /**
+ * 일정 변경으로 새로 마감이 지난 항목: 바꾸기 전 진단으로는 마감 전이었는데,
+ * 바꾼 뒤 진단으로는 마감이 지난 항목 (바꾼 뒤 기준, 오래 지난 순).
+ * 원래부터 지나 있던 항목은 넣지 않는다.
+ */
+export function findNewlyOverdue(
+  groups: readonly RoadmapStageGroup[],
+  progress: RoadmapProgress,
+  previous: Diagnosis,
+  next: Diagnosis,
+  holidays: ReadonlySet<string>,
+  today: string,
+): DeadlineEntry[] {
+  const before = new Set(findOverdueItems(groups, progress, previous, holidays, today).map((entry) => entry.item.id))
+  return findOverdueItems(groups, progress, next, holidays, today).filter((entry) => !before.has(entry.item.id))
+}
+
+/**
  * 마감 지남: 마감일이 오늘보다 앞인데 완료하지 않은 항목 (오래 지난 순).
  * '해당 없음'(skipped)으로 표시한 항목은 할 필요가 없으므로 넣지 않는다.
  */

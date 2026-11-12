@@ -2,11 +2,14 @@ import { createMockDiagnosis, saveDiagnosis, useDiagnosis, type Diagnosis } from
 import { DependencyWarningModal } from './components/DependencyWarningModal'
 import { DiagnosisMissing } from './components/DiagnosisMissing'
 import { ItemDetailPanel } from './components/ItemDetailPanel'
+import { OverdueListModal } from './components/OverdueListModal'
 import { RoadmapSummary } from './components/RoadmapSummary'
+import { ScheduleChangeNotice } from './components/ScheduleChangeNotice'
 import { StageSection } from './components/StageSection'
 import { useRoadmapInteractions } from './hooks/useRoadmapInteractions'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { useRoadmapView } from './hooks/useRoadmapView'
+import { useScheduleChangeNotice } from './hooks/useScheduleChangeNotice'
 import { getCheckedItems, getItemStatus } from './logic/progress'
 import './roadmap.css'
 
@@ -14,7 +17,7 @@ import './roadmap.css'
 const loadMock = import.meta.env.DEV ? () => saveDiagnosis(createMockDiagnosis()) : undefined
 
 export function RoadmapPage() {
-  const { diagnosis } = useDiagnosis()
+  const { diagnosis, update } = useDiagnosis()
 
   return (
     <main className="rm-page">
@@ -23,7 +26,11 @@ export function RoadmapPage() {
           <h1 className="rm-header__title">폐업 로드맵</h1>
           <p className="rm-header__lead">폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요.</p>
         </header>
-        {diagnosis ? <Roadmap diagnosis={diagnosis} /> : <DiagnosisMissing onLoadMock={loadMock} />}
+        {diagnosis ? (
+          <Roadmap diagnosis={diagnosis} onChangeClosureDate={(closureDate) => update({ closureDate })} />
+        ) : (
+          <DiagnosisMissing onLoadMock={loadMock} />
+        )}
         <p className="rm-footnote">
           마감일은 법령과 공휴일 기준으로 계산한 안내예요. 최종 기한은 홈택스·관할 기관에서 확인해 주세요.
         </p>
@@ -32,20 +39,32 @@ export function RoadmapPage() {
   )
 }
 
-function Roadmap({ diagnosis }: { diagnosis: Diagnosis }) {
+interface RoadmapProps {
+  diagnosis: Diagnosis
+  /** 폐업 예정일 변경 (updateDiagnosis로만 저장) */
+  onChangeClosureDate: (date: string) => void
+}
+
+function Roadmap({ diagnosis, onChangeClosureDate }: RoadmapProps) {
   const { progress, setStatus, toggleCheck } = useRoadmapProgress()
   const view = useRoadmapView(diagnosis, progress)
   const ui = useRoadmapInteractions(view.items, progress, setStatus)
+  const notice = useScheduleChangeNotice(diagnosis, view.groups, progress, view.overdueIds)
+  const stages = new Map(view.groups.map((group) => [group.stage.id as string, group.stage]))
 
   const openItem = ui.openItemId ? view.items.find((item) => item.id === ui.openItemId) : undefined
 
   return (
     <>
+      {notice.ids.length > 0 && (
+        <ScheduleChangeNotice count={notice.ids.length} onShow={ui.showOverdueList} onDismiss={notice.dismiss} />
+      )}
       <RoadmapSummary
         closureDate={diagnosis.closureDate}
         overall={view.overall}
         thisWeek={view.thisWeek}
         overdueCount={view.overdue.length}
+        onChangeClosureDate={onChangeClosureDate}
       />
       {view.groups.map((group) => (
         <StageSection
@@ -79,6 +98,15 @@ function Roadmap({ diagnosis }: { diagnosis: Diagnosis }) {
           onToggleCheck={(text) => toggleCheck(openItem.id, text)}
           onOpenItem={ui.openItem}
           onClose={ui.closeItem}
+        />
+      )}
+
+      {ui.overdueListOpen && notice.ids.length > 0 && (
+        <OverdueListModal
+          entries={view.overdue.filter((entry) => notice.ids.includes(entry.item.id))}
+          stages={stages}
+          onOpenItem={ui.openItem}
+          onClose={ui.closeOverdueList}
         />
       )}
 

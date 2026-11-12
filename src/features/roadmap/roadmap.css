@@ -222,7 +222,7 @@
 }
 
 .rm-summary__date {
-  margin: -12px 0 0;
+  margin: 0;
   font-size: 26px;
   font-weight: 700;
 }
@@ -866,4 +866,169 @@ html:has(.rm-modal[open]) {
 
 .rm-warning__actions .rm-button {
   justify-content: center;
+}
+
+/* ───────── 폐업 예정일 변경 ───────── */
+
+.rm-closure {
+  display: grid;
+  gap: 6px;
+}
+
+.rm-closure__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.rm-closure__error {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--rm-danger);
+}
+
+.rm-date-input {
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 2px solid var(--rm-line);
+  border-radius: 10px;
+  background: var(--rm-surface);
+  color: var(--rm-ink);
+  font: inherit;
+  font-size: 18px;
+}
+
+.rm-date-input:focus-visible,
+.rm-small-button:focus-visible,
+.rm-notice__main:focus-visible,
+.rm-overdue__item:focus-visible {
+  outline: 3px solid var(--rm-accent);
+  outline-offset: 2px;
+}
+
+.rm-small-button {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--rm-line);
+  border-radius: 10px;
+  background: var(--rm-surface);
+  color: var(--rm-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rm-small-button--primary {
+  border-color: var(--rm-accent);
+  background: var(--rm-accent);
+  color: var(--rm-surface);
+}
+
+/* ───────── 일정 변경 알림 ───────── */
+
+.rm-notice {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 8px;
+  border: 2px solid var(--rm-danger);
+  border-radius: var(--rm-radius);
+  background: var(--rm-danger-soft);
+}
+
+.rm-notice__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--rm-danger);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rm-notice__text {
+  font-weight: 700;
+}
+
+.rm-notice__action {
+  font-weight: 700;
+  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.rm-notice__close {
+  background: transparent;
+  color: var(--rm-danger);
+}
+
+/* ───────── 마감 지난 항목 모아 보기 ───────── */
+
+.rm-overdue {
+  display: grid;
+  gap: 12px;
+  padding: 20px 20px 24px;
+  max-height: 80dvh;
+  overflow-y: auto;
+}
+
+.rm-overdue__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.rm-overdue__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.rm-overdue__item {
+  width: 100%;
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--rm-line);
+  border-left: 4px solid var(--rm-danger);
+  border-radius: 10px;
+  background: var(--rm-surface);
+  color: var(--rm-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rm-overdue__item:hover {
+  background: var(--rm-bg);
+}
+
+.rm-overdue__name {
+  display: grid;
+  font-weight: 700;
+}
+
+.rm-overdue__stage {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rm-muted);
+}
+
+.rm-overdue__when {
+  font-size: 15px;
+  color: var(--rm-muted);
 }

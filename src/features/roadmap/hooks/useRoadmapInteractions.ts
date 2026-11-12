@@ -20,6 +20,7 @@ export function useRoadmapInteractions(
 ) {
   const [openItemId, setOpenItemId] = useState<string | null>(null)
   const [pendingDone, setPendingDone] = useState<PendingDone | null>(null)
+  const [overdueListOpen, setOverdueListOpen] = useState(false)
 
   const requestStatus = (item: RoadmapItem, status: ItemStatus) => {
     if (status === 'done') {
@@ -34,9 +35,16 @@ export function useRoadmapInteractions(
 
   return {
     openItemId,
-    openItem: (itemId: string) => setOpenItemId(itemId),
+    /** 상세 패널을 연다 (모아 보기 창이 열려 있으면 닫는다) */
+    openItem: (itemId: string) => {
+      setOverdueListOpen(false)
+      setOpenItemId(itemId)
+    },
     closeItem: () => setOpenItemId(null),
     pendingDone,
+    overdueListOpen,
+    showOverdueList: () => setOverdueListOpen(true),
+    closeOverdueList: () => setOverdueListOpen(false),
     requestStatus,
     /** '그래도 완료 처리' */
     confirmDone: () => {

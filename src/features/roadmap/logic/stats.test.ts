@@ -10,6 +10,7 @@ import type { ItemStatus, RoadmapProgress } from './progress'
 import {
   calculateOverallProgress,
   calculateStageProgress,
+  findNewlyOverdue,
   findOverdueItems,
   findThisWeekItems,
 } from './stats'
@@ -141,5 +142,38 @@ describe('실제 로드맵 데이터', () => {
     expect(overdue.length).toBeGreaterThan(0)
     expect(thisWeek.every((e) => e.daysLeft >= 0 && e.daysLeft <= 7)).toBe(true)
     expect(overdue.every((e) => e.daysLeft < 0)).toBe(true)
+  })
+})
+
+describe('폐업일 변경', () => {
+  const groups = [
+    group('decide', [
+      item('already', 'decide', -30), // 2/12 기준 1/13 → 이미 지남
+      item('soon', 'decide', -5), // 2/12 기준 2/7 → 지남 (오늘 2/10)
+      item('future', 'decide', 0), // 폐업일 당일
+      item('done', 'decide', -1),
+    ]),
+  ]
+  const progress = progressOf({ 'decide.done': 'done' })
+  const before = { ...diagnosis, closureDate: '2027-03-31' } // 3/1, 3/26, 3/31 → 모두 마감 전 / already만 3/1
+  const after = { ...diagnosis, closureDate: '2027-02-12' }
+
+  it('폐업일이 바뀌면 같은 항목의 마감일도 다시 계산된다', () => {
+    const at = (d: typeof diagnosis) =>
+      findThisWeekItems(groups, {}, d, noHolidays, '2027-02-10')
+        .concat(findOverdueItems(groups, {}, d, noHolidays, '2027-02-10'))
+        .find((e) => e.item.id === 'decide.future')?.deadline.date
+    expect(at(after)).toBe('2027-02-12')
+    expect(at({ ...diagnosis, closureDate: '2027-02-15' })).toBe('2027-02-15')
+  })
+
+  it('바꾸기 전에는 마감 전이었는데 바꾼 뒤 지난 항목만 돌려준다', () => {
+    const earlier = { ...diagnosis, closureDate: '2027-02-20' } // already 1/21 → 이미 지남, soon 2/15 → 마감 전
+    const result = findNewlyOverdue(groups, progress, earlier, after, noHolidays, TODAY)
+    expect(result.map((e) => e.item.id)).toEqual(['decide.soon']) // already는 원래부터 지남, done은 완료
+  })
+
+  it('늦추면 새로 지난 항목이 없다', () => {
+    expect(findNewlyOverdue(groups, progress, after, before, noHolidays, TODAY)).toEqual([])
   })
 })

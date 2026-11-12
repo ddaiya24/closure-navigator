@@ -1,5 +1,6 @@
-import { formatDday, formatLongDate, formatShortDate } from '../logic/format'
+import { formatDday, formatShortDate } from '../logic/format'
 import type { DeadlineEntry, ProgressRate } from '../logic/stats'
+import { ClosureDateEditor } from './ClosureDateEditor'
 import { ProgressBar } from './ProgressBar'
 
 interface RoadmapSummaryProps {
@@ -7,14 +8,14 @@ interface RoadmapSummaryProps {
   overall: ProgressRate
   thisWeek: readonly DeadlineEntry[]
   overdueCount: number
+  onChangeClosureDate: (date: string) => void
 }
 
-export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCount }: RoadmapSummaryProps) {
+export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCount, onChangeClosureDate }: RoadmapSummaryProps) {
   return (
     <section className="rm-summary" aria-label="요약">
       <div className="rm-card rm-summary__main">
-        <p className="rm-label">폐업 예정일</p>
-        <p className="rm-summary__date">{formatLongDate(closureDate)}</p>
+        <ClosureDateEditor closureDate={closureDate} onChange={onChangeClosureDate} />
 
         <div className="rm-summary__progress">
           <div className="rm-summary__progress-head">

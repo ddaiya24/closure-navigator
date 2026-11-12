@@ -24,7 +24,11 @@ export function Modal({ labelledBy, variant, onClose, children }: ModalProps) {
     const dialog = ref.current
     // 닫을 때 원래 자리로 포커스를 돌려준다 (Safari처럼 브라우저가 해 주지 않는 경우 대비)
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    if (dialog && !dialog.open) dialog.showModal()
+    if (dialog && !dialog.open) {
+      dialog.showModal()
+      // 스크롤 영역이 먼저 포커스를 받지 않도록, 첫 번째 버튼(보통 닫기)에 포커스를 준다
+      dialog.querySelector<HTMLElement>('button, [href], input, select')?.focus()
+    }
     return () => {
       dialog?.close()
       if (previousFocus?.isConnected) previousFocus.focus()

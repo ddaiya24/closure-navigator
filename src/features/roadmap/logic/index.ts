@@ -21,6 +21,7 @@ export {
   THIS_WEEK_DAYS,
   calculateOverallProgress,
   calculateStageProgress,
+  findNewlyOverdue,
   findOverdueItems,
   findThisWeekItems,
   type DeadlineEntry,
