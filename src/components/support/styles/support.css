@@ -11,6 +11,13 @@
   --sp-muted: #5a6660;
   --sp-line: #dbe1dc;
   --sp-accent: #1f6f5c;
+  --sp-accent-soft: #e2f0eb;
+  --sp-ok: #1f6f3a;
+  --sp-ok-soft: #e3f3e6;
+  --sp-warn: #9a5b00;
+  --sp-warn-soft: #fff1d6;
+  --sp-danger: #c0321f;
+  --sp-danger-soft: #fde8e4;
   --sp-radius: 14px;
 
   min-height: 100vh;
@@ -29,6 +36,13 @@
     --sp-muted: #a0aca6;
     --sp-line: #2e3833;
     --sp-accent: #6cc4a8;
+    --sp-accent-soft: #1f3530;
+    --sp-ok: #7fd49a;
+    --sp-ok-soft: #1d3324;
+    --sp-warn: #f0b75a;
+    --sp-warn-soft: #3a2e17;
+    --sp-danger: #ff8a78;
+    --sp-danger-soft: #3d1f1a;
     color-scheme: dark;
   }
 }
@@ -40,6 +54,8 @@
   display: grid;
   gap: 20px;
 }
+
+/* ───────── 공통 ───────── */
 
 .sp-header__title {
   margin: 0;
@@ -54,7 +70,7 @@
 
 .sp-card {
   display: grid;
-  gap: 10px;
+  gap: 12px;
   padding: 24px;
   background: var(--sp-surface);
   border: 1px solid var(--sp-line);
@@ -71,15 +87,412 @@
   color: var(--sp-muted);
 }
 
+.sp-small {
+  font-size: 15px;
+}
+
+.sp-footnote {
+  margin: 8px 0 0;
+  font-size: 15px;
+  color: var(--sp-muted);
+}
+
 .sp-link {
   justify-self: start;
   color: var(--sp-accent);
   font-weight: 600;
   text-underline-offset: 3px;
+  overflow-wrap: anywhere;
 }
 
-.sp-link:focus-visible {
+.sp-link--muted {
+  color: var(--sp-muted);
+  font-weight: 400;
+}
+
+.sp-button {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--sp-accent);
+  color: var(--sp-surface);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.sp-text-button {
+  padding: 4px 8px;
+  border: 0;
+  background: none;
+  color: var(--sp-muted);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.sp-link:focus-visible,
+.sp-button:focus-visible,
+.sp-text-button:focus-visible,
+.sp-program__toggle:focus-visible,
+.sp-group__title:focus-visible,
+.sp-input:focus-visible {
   outline: 3px solid var(--sp-accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.sp-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.6;
+  background: var(--sp-bg);
+  color: var(--sp-muted);
+}
+
+.sp-tag--eligible {
+  background: var(--sp-ok-soft);
+  color: var(--sp-ok);
+}
+
+.sp-tag--check,
+.sp-tag--review {
+  background: var(--sp-warn-soft);
+  color: var(--sp-warn);
+}
+
+.sp-tag--ineligible {
+  background: var(--sp-danger-soft);
+  color: var(--sp-danger);
+}
+
+/* ───────── 요약 ───────── */
+
+.sp-summary__counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+}
+
+.sp-count {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--sp-bg);
+}
+
+.sp-count__label {
+  font-size: 15px;
+  color: var(--sp-muted);
+}
+
+.sp-count__value {
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.sp-count--eligible {
+  background: var(--sp-ok-soft);
+}
+
+.sp-count--eligible .sp-count__value {
+  color: var(--sp-ok);
+}
+
+.sp-count--check {
+  background: var(--sp-warn-soft);
+}
+
+.sp-count--check .sp-count__value {
+  color: var(--sp-warn);
+}
+
+/* ───────── 추가 질문 ───────── */
+
+.sp-questions {
+  gap: 16px;
+}
+
+.sp-field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.sp-field__label {
+  padding: 0;
+  font-weight: 600;
+}
+
+.sp-field__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.sp-input {
+  min-height: 44px;
+  min-width: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--sp-line);
+  border-radius: 8px;
+  background: var(--sp-surface);
+  color: var(--sp-ink);
+  font: inherit;
+}
+
+.sp-input--number {
+  width: 10em;
+  text-align: right;
+}
+
+.sp-input[aria-invalid='true'] {
+  border-color: var(--sp-danger);
+}
+
+.sp-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.sp-error {
+  margin: 0;
+  color: var(--sp-danger);
+  font-size: 15px;
+}
+
+.sp-questions__diagnosis {
+  display: grid;
+  gap: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sp-line);
+}
+
+/* ───────── 결과 그룹 ───────── */
+
+.sp-group {
+  display: grid;
+  gap: 12px;
+}
+
+.sp-group__title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.sp-group__count {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--sp-muted);
+}
+
+.sp-group--collapsible > summary {
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.sp-group__cards {
+  display: grid;
+  gap: 12px;
+}
+
+/* ───────── 제도 카드 ───────── */
+
+.sp-program {
+  display: grid;
+  gap: 10px;
+  padding: 20px;
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-line);
+  border-left: 4px solid var(--sp-line);
+  border-radius: var(--sp-radius);
+}
+
+.sp-program--eligible {
+  border-left-color: var(--sp-ok);
+}
+
+.sp-program--check {
+  border-left-color: var(--sp-warn);
+}
+
+.sp-program--ineligible {
+  border-left-color: var(--sp-danger);
+}
+
+.sp-program__head {
+  display: grid;
+  gap: 4px;
+}
+
+.sp-program__title {
+  margin: 0;
+  font-size: 20px;
+}
+
+.sp-program__toggle {
+  display: flex;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sp-program__chevron {
+  flex: none;
+  color: var(--sp-muted);
+}
+
+.sp-program__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin: 0;
+  font-size: 15px;
+}
+
+.sp-program__benefit {
+  margin: 0;
+}
+
+.sp-program__amount {
+  margin: 0;
+  font-weight: 700;
+  color: var(--sp-accent);
+}
+
+.sp-reasons {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--sp-bg);
+}
+
+.sp-reasons__summary {
+  margin: 0;
+  font-weight: 600;
+}
+
+.sp-reasons__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 16px;
+}
+
+.sp-reason--pass {
+  color: var(--sp-ok);
+}
+
+.sp-reason--fail {
+  color: var(--sp-danger);
+}
+
+.sp-reason--unknown {
+  color: var(--sp-warn);
+}
+
+/* ───────── 상세 ───────── */
+
+.sp-detail {
+  display: grid;
+  gap: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sp-line);
+}
+
+.sp-detail[hidden] {
+  display: none;
+}
+
+.sp-detail__section {
+  display: grid;
+  gap: 4px;
+}
+
+.sp-detail__section p {
+  margin: 0;
+}
+
+.sp-detail__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--sp-muted);
+}
+
+.sp-detail__list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.sp-detail__links {
+  gap: 8px;
+}
+
+.sp-notice {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--sp-warn-soft);
+  color: var(--sp-warn);
+  font-weight: 600;
+}
+
+.sp-checklist {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+
+.sp-checklist__item input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  accent-color: var(--sp-accent);
 }

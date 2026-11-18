@@ -1,0 +1,151 @@
+'use client'
+
+import { useId, useState } from 'react'
+import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
+import { explainRuleResult, explainVerdict } from '@/lib/support/logic/explainTemplate'
+import { formatKoreanDate, formatWon } from '@/lib/support/logic/format'
+import { getRecruitStatus } from '@/lib/support/logic/match'
+
+interface ProgramCardProps {
+  program: SupportProgram
+  match: ProgramMatch
+  /** 오늘 (YYYY-MM-DD) */
+  today: string
+  /** 체크한 준비 서류 문구 */
+  checked: readonly string[]
+  onToggleDocument: (item: string) => void
+}
+
+const VERDICT_TEXT = { eligible: '받을 수 있음', check: '확인 필요', ineligible: '해당 없음' } as const
+
+/** 지원제도 카드. 제목을 누르면 상세(신청처·순서·서류·출처)가 펼쳐진다 */
+export function ProgramCard({ program, match, today, checked, onToggleDocument }: ProgramCardProps) {
+  const [open, setOpen] = useState(false)
+  const detailId = useId()
+  const rules = new Map(program.rules.map((rule) => [rule.id, rule]))
+  const upcoming = getRecruitStatus(program, today) === 'upcoming'
+  const { documents } = program.apply
+  const checkedCount = documents.filter((d) => checked.includes(d)).length
+
+  return (
+    <article className={`sp-program sp-program--${match.verdict}`}>
+      <header className="sp-program__head">
+        <h3 className="sp-program__title">
+          <button
+            type="button"
+            className="sp-program__toggle"
+            aria-expanded={open}
+            aria-controls={detailId}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span>{program.name}</span>
+            <span className="sp-program__chevron" aria-hidden="true">
+              {open ? '▴' : '▾'}
+            </span>
+          </button>
+        </h3>
+        <p className="sp-program__meta">
+          <span className={`sp-tag sp-tag--${match.verdict}`}>{VERDICT_TEXT[match.verdict]}</span>
+          {upcoming && <span className="sp-tag">모집 전</span>}
+          {program.needsReview && <span className="sp-tag sp-tag--review">원문 확인 필요</span>}
+          <span className="sp-muted">{program.provider}</span>
+        </p>
+      </header>
+
+      <p className="sp-program__benefit">{program.benefit.summary}</p>
+      {program.benefit.maxAmount !== null && (
+        <p className="sp-program__amount">최대 {formatWon(program.benefit.maxAmount)}</p>
+      )}
+      <p className="sp-muted sp-small">{formatKoreanDate(program.basis.asOf)} 기준 정보</p>
+
+      <div className="sp-reasons">
+        <p className="sp-reasons__summary">{explainVerdict(match, program)}</p>
+        {match.ruleResults.length > 0 && (
+          <ul className="sp-reasons__list">
+            {match.ruleResults.map((result) => (
+              <li key={result.ruleId} className={`sp-reason sp-reason--${result.status}`}>
+                {explainRuleResult(result, rules.get(result.ruleId))}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div id={detailId} className="sp-detail" hidden={!open}>
+        {program.needsReview && (
+          <p className="sp-notice" role="note">
+            자동 정리된 정보예요. 공고 원문을 꼭 확인하세요.
+          </p>
+        )}
+
+        {program.unmappedConditions.length > 0 && (
+          <section className="sp-detail__section">
+            <h4 className="sp-detail__title">이 조건은 직접 확인하세요</h4>
+            <ul className="sp-detail__list">
+              {program.unmappedConditions.map((text) => (
+                <li key={text}>{text}</li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section className="sp-detail__section">
+          <h4 className="sp-detail__title">모집 기간</h4>
+          <p>
+            {program.recruitNote ??
+              (program.recruitPeriod
+                ? `${formatKoreanDate(program.recruitPeriod.start)} ~ ${formatKoreanDate(program.recruitPeriod.end)}`
+                : '공고에서 확인해 주세요')}
+          </p>
+        </section>
+
+        <section className="sp-detail__section">
+          <h4 className="sp-detail__title">신청처</h4>
+          <p>{program.apply.where}</p>
+        </section>
+
+        <section className="sp-detail__section">
+          <h4 className="sp-detail__title">신청 순서</h4>
+          {program.apply.steps.length > 0 ? (
+            <ol className="sp-detail__list">
+              {program.apply.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          ) : (
+            <p className="sp-muted">공고에서 확인 중이에요.</p>
+          )}
+        </section>
+
+        <section className="sp-detail__section">
+          <h4 className="sp-detail__title">
+            준비 서류{documents.length > 0 && ` (${checkedCount}/${documents.length})`}
+          </h4>
+          {documents.length > 0 ? (
+            <ul className="sp-checklist">
+              {documents.map((doc) => (
+                <li key={doc}>
+                  <label className="sp-checklist__item">
+                    <input type="checkbox" checked={checked.includes(doc)} onChange={() => onToggleDocument(doc)} />
+                    <span>{doc}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="sp-muted">공고에서 확인 중이에요.</p>
+          )}
+        </section>
+
+        <section className="sp-detail__section sp-detail__links">
+          <a className="sp-link" href={program.apply.url} target="_blank" rel="noopener noreferrer">
+            공식 신청 페이지 열기 ↗
+          </a>
+          <a className="sp-link sp-link--muted" href={program.basis.sourceUrl} target="_blank" rel="noopener noreferrer">
+            출처: {program.basis.sourceTitle} ↗
+          </a>
+        </section>
+      </div>
+    </article>
+  )
+}

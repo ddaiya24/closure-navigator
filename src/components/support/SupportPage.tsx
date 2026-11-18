@@ -1,13 +1,31 @@
+'use client'
+
 import Link from 'next/link'
+import { useMemo, type ReactNode } from 'react'
+import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
+import { todayString } from '@/lib/shared/deadline'
 import { ROUTES } from '@/lib/shared/routes'
+import { SUPPORT_PROGRAMS } from '@/lib/support/data/programs'
+import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
+import { planExtraQuestions } from '@/lib/support/logic/extraQuestions'
+import { getRecruitStatus, matchAll } from '@/lib/support/logic/match'
+import { ExtraQuestions } from './ExtraQuestions'
+import { ProgramCard } from './ProgramCard'
+import { useHydrated } from './hooks/useHydrated'
+import { useSupportChecklist } from './hooks/useSupportChecklist'
+import { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
 import './styles/support.css'
 
+const PROGRAMS_BY_ID = new Map<string, SupportProgram>(SUPPORT_PROGRAMS.map((p) => [p.id, p]))
+
 /**
- * 지원제도 매칭 화면 (자리 표시).
- * 진단 정보에 맞는 정부·공공 지원제도를 찾아 보여 주는 화면이 들어올 자리다.
- * 상태·브라우저 저장소를 쓰게 되면 맨 위에 'use client'를 붙인다.
+ * 지원제도 매칭 화면.
+ * 진단 정보·추가 질문 답이 브라우저 저장소에 있으므로 클라이언트 컴포넌트다.
+ * 판정은 모두 src/lib/support/logic의 함수로 한다.
  */
 export function SupportPage() {
+  const hydrated = useHydrated()
+
   return (
     <main className="sp-page">
       <div className="sp-container">
@@ -16,18 +34,108 @@ export function SupportPage() {
           <p className="sp-header__lead">내 상황에 맞는 폐업 지원제도를 찾아 드려요.</p>
         </header>
 
-        <section className="sp-card" aria-labelledby="sp-placeholder-title">
-          <h2 id="sp-placeholder-title" className="sp-card__title">
-            준비 중이에요
-          </h2>
-          <p className="sp-muted">
-            상황 진단 정보를 바탕으로 받을 수 있는 지원제도와 신청 기한을 이곳에서 안내할 예정이에요.
+        {/* 서버 렌더링과 첫 화면을 같게: 저장값·오늘 날짜를 읽기 전에는 불러오는 중만 보여 준다 */}
+        {hydrated ? (
+          <SupportResults />
+        ) : (
+          <p className="sp-muted" role="status">
+            저장된 정보를 불러오는 중이에요…
           </p>
-          <Link className="sp-link" href={ROUTES.roadmap}>
-            폐업 로드맵으로 가기 →
-          </Link>
-        </section>
+        )}
+
+        <p className="sp-footnote">
+          판정은 입력한 정보와 공고 내용을 바탕으로 한 안내예요. 신청 전에 공고 원문과 운영 기관에서 꼭 확인해 주세요.
+        </p>
       </div>
     </main>
+  )
+}
+
+function SupportResults() {
+  const { diagnosis } = useDiagnosis()
+  const { extraInfo, update } = useSupportExtraInfo()
+  const { checklist, toggle } = useSupportChecklist()
+  const today = todayString()
+
+  const groups = useMemo(
+    () => (diagnosis ? matchAll(SUPPORT_PROGRAMS, diagnosis, extraInfo, today) : null),
+    [diagnosis, extraInfo, today],
+  )
+  const plan = useMemo(() => (groups ? planExtraQuestions(groups.check, extraInfo) : null), [groups, extraInfo])
+  const closedCount = SUPPORT_PROGRAMS.filter((p) => getRecruitStatus(p, today) === 'closed').length
+
+  if (!diagnosis || !groups || !plan) {
+    return (
+      <section className="sp-card" aria-labelledby="sp-need-diagnosis">
+        <h2 id="sp-need-diagnosis" className="sp-card__title">
+          먼저 상황 진단을 해 주세요
+        </h2>
+        <p className="sp-muted">업종, 폐업 예정일, 가입한 제도 같은 정보로 받을 수 있는 지원을 찾아요.</p>
+        <Link className="sp-button" href={ROUTES.roadmap}>
+          상황 진단 하러 가기
+        </Link>
+      </section>
+    )
+  }
+
+  const renderCards = (matches: ProgramMatch[]) =>
+    matches.map((match) => {
+      const program = PROGRAMS_BY_ID.get(match.programId)
+      if (!program) return null
+      return (
+        <ProgramCard
+          key={program.id}
+          program={program}
+          match={match}
+          today={today}
+          checked={checklist[program.id] ?? []}
+          onToggleDocument={(item) => toggle(program.id, item)}
+        />
+      )
+    })
+
+  return (
+    <>
+      <section className="sp-card sp-summary" aria-label="요약">
+        <div className="sp-summary__counts">
+          <p className="sp-count sp-count--eligible">
+            <span className="sp-count__label">받을 수 있는 지원</span>
+            <span className="sp-count__value">{groups.eligible.length}개</span>
+          </p>
+          <p className="sp-count sp-count--check">
+            <span className="sp-count__label">확인 필요</span>
+            <span className="sp-count__value">{groups.check.length}개</span>
+          </p>
+        </div>
+        {closedCount > 0 && <p className="sp-muted sp-small">모집이 끝난 지원 {closedCount}개는 목록에서 뺐어요.</p>}
+      </section>
+
+      <ExtraQuestions plan={plan} extraInfo={extraInfo} onChange={update} />
+
+      <ResultGroup id="eligible" title="✅ 받을 수 있음" empty="조건을 모두 만족하는 지원은 아직 없어요.">
+        {renderCards(groups.eligible)}
+      </ResultGroup>
+      <ResultGroup id="check" title="⚠️ 확인 필요" empty="확인이 필요한 지원이 없어요.">
+        {renderCards(groups.check)}
+      </ResultGroup>
+
+      {groups.ineligible.length > 0 && (
+        <details className="sp-group sp-group--collapsible">
+          <summary className="sp-group__title">❌ 해당 없음 {groups.ineligible.length}개</summary>
+          <div className="sp-group__cards">{renderCards(groups.ineligible)}</div>
+        </details>
+      )}
+    </>
+  )
+}
+
+function ResultGroup({ id, title, empty, children }: { id: string; title: string; empty: string; children: ReactNode[] }) {
+  return (
+    <section className="sp-group" aria-labelledby={`sp-group-${id}`}>
+      <h2 id={`sp-group-${id}`} className="sp-group__title">
+        {title} <span className="sp-group__count">{children.length}개</span>
+      </h2>
+      {children.length > 0 ? <div className="sp-group__cards">{children}</div> : <p className="sp-muted">{empty}</p>}
+    </section>
   )
 }
