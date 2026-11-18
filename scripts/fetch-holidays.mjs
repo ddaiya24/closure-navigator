@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * 한국천문연구원 특일 정보 API(공공데이터포털 getRestDeInfo)로 공휴일을 받아
- * src/shared/deadline/holidays.json에 'YYYY-MM-DD' 배열로 저장한다.
+ * src/lib/shared/deadline/holidays.json에 'YYYY-MM-DD' 배열로 저장한다.
  *
  * 사용법: node scripts/fetch-holidays.mjs [연도...]
  *   - 연도를 주지 않으면 올해와 내년을 받는다.
@@ -16,7 +16,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const ENV_FILE = resolve(ROOT, '.env.local')
-const OUTPUT = resolve(ROOT, 'src/shared/deadline/holidays.json')
+const OUTPUT = resolve(ROOT, 'src/lib/shared/deadline/holidays.json')
 const ENDPOINT = 'https://apis.data.go.kr/B090041/openapi/service/SpcdeInfoService/getRestDeInfo'
 
 /** .env.local → 환경변수 → 없으면 null */

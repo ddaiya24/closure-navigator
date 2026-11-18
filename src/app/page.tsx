@@ -1,7 +1,7 @@
 import { redirect } from 'next/navigation'
-import { ROUTES } from '../shared/routes'
+import { ROUTES } from '@/lib/shared/routes'
 
-// 홈 화면은 팀 통합 때 만든다. 그 전까지는 로드맵으로 보낸다
+// 로드맵 모듈 단독 실행용. 팀 공통 홈 화면이 확정되면 교체한다.
 export default function Home() {
   redirect(ROUTES.roadmap)
 }

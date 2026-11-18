@@ -2,6 +2,24 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-18 · feature/roadmap — 설정·폴더 구조를 재무 모듈(feature/finance-tax-nextjs)에 맞춤
+> **공용 모듈 위치가 바뀌었다.** 내용은 그대로이고 경로만 바뀌었다.
+- 공용 모듈 이동
+  - `src/shared/diagnosis/` → `src/lib/shared/diagnosis/`
+  - `src/shared/deadline/` → `src/lib/shared/deadline/` (`holidays.json` 포함, `scripts/fetch-holidays.mjs` 경로도 수정)
+  - `src/shared/routes.ts` → `src/lib/shared/routes.ts`
+  - `src/shared/diagnosis/useDiagnosis.ts` → `src/components/shared/hooks/useDiagnosis.ts`
+    (lib은 React에 의존하지 않게 하려고 분리. **`@/lib/shared/diagnosis`에서는 더 이상 `useDiagnosis`를 내보내지 않는다**)
+  - 테스트는 각 모듈의 `__tests__/`로 옮김
+- 로드맵 이동: `src/features/roadmap/` → `src/components/roadmap/`(화면·훅·CSS) + `src/lib/roadmap/`(데이터·로직·저장소)
+  - 공개 API: 화면은 `@/components/roadmap`, 서버에서도 쓸 계산은 `@/lib/roadmap`
+- import: 같은 모듈 안은 상대 경로, 다른 영역은 `@/` 별칭
+- 설정 파일을 재무 브랜치와 같게: `package.json`(`"type": "module"` 제거, `typecheck` 스크립트, `@tailwindcss/turbopack` → `@tailwindcss/postcss`),
+  `postcss.config.mjs` 추가, `next.config.ts` 비움, `tsconfig.json`(`strict: true`, `@/*` 별칭, `src/**`만 검사),
+  `vitest.config.ts`(`@` 별칭), `.oxlintrc.json` 추가, `.gitignore`
+  - 다른 점 하나: `tsconfig.json` `exclude`에 `.next/dev` (개발 서버가 만든 타입 파일 때문에 빌드가 깨지는 문제)
+- `src/app/layout.tsx`: 재무 쪽처럼 `icons: { icon: '/favicon.svg' }` (아이콘을 `src/app/icon.svg` → `public/favicon.svg`로 되돌림)
+
 ## 2026-11-18 · feature/roadmap — Vite → Next.js 전환 (팀 합의)
 > 다른 브랜치(finance-tax, community-calendar, photo)도 합치기 전에 같은 방식으로 옮겨야 한다.
 - 패키지: `vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` 제거 / `next@16.4.6`, `@tailwindcss/turbopack@4.3.4` 추가

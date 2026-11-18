@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { RoadmapPage } from '../../features/roadmap'
+import { RoadmapPage } from '@/components/roadmap'
 
 export const metadata: Metadata = {
   title: '폐업 로드맵 · 폐업 내비게이터',
