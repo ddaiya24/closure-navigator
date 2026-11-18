@@ -1,3 +1,5 @@
+'use client'
+
 import { useSyncExternalStore } from 'react'
 import { clearDiagnosis, getDiagnosis, saveDiagnosis, subscribeDiagnosis, updateDiagnosis } from './store'
 

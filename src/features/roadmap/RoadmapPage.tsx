@@ -1,3 +1,5 @@
+'use client'
+
 import { useState } from 'react'
 import { createMockDiagnosis, saveDiagnosis, useDiagnosis, type Diagnosis } from '../../shared/diagnosis'
 import { DependencyWarningModal } from './components/DependencyWarningModal'
@@ -7,6 +9,7 @@ import { OverdueListModal } from './components/OverdueListModal'
 import { RoadmapSummary } from './components/RoadmapSummary'
 import { ScheduleChangeNotice } from './components/ScheduleChangeNotice'
 import { StageSection } from './components/StageSection'
+import { useHydrated } from './hooks/useHydrated'
 import { useRoadmapInteractions } from './hooks/useRoadmapInteractions'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { useRoadmapView } from './hooks/useRoadmapView'
@@ -17,12 +20,12 @@ import { countOverdueByLevel } from './logic/stats'
 import './roadmap.css'
 
 /** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
-const loadMock = import.meta.env.DEV ? () => saveDiagnosis(createMockDiagnosis()) : undefined
+const loadMock = process.env.NODE_ENV === 'development' ? () => saveDiagnosis(createMockDiagnosis()) : undefined
 
 export interface RoadmapPageProps {
   /**
-   * 다른 기능 화면으로 이동하는 함수 (라우터를 붙일 때 연결한다).
-   * 예: <RoadmapPage onNavigate={(path) => navigate(path)} />
+   * 다른 기능 화면으로 이동하는 함수 (다른 기능 페이지가 합쳐지면 연결한다).
+   * 예: 'use client' 컴포넌트에서 <RoadmapPage onNavigate={(path) => router.push(path)} /> (router = useRouter())
    * 없으면 이동 버튼을 눌렀을 때 '아직 연결되지 않은 기능이에요' 안내를 보여준다.
    */
   onNavigate?: (path: string) => void
@@ -35,9 +38,10 @@ export interface RoadmapPageProps {
 }
 
 export function RoadmapPage({ onNavigate, extraItems }: RoadmapPageProps = {}) {
+  const hydrated = useHydrated()
   const { diagnosis, update } = useDiagnosis()
   const [editing, setEditing] = useState(false)
-  const showForm = !diagnosis || editing
+  const showForm = hydrated && (!diagnosis || editing)
 
   return (
     <main className="rm-page">
@@ -54,7 +58,13 @@ export function RoadmapPage({ onNavigate, extraItems }: RoadmapPageProps = {}) {
           )}
         </header>
 
-        {!diagnosis && loadMock && (
+        {!hydrated && (
+          <p className="rm-muted" role="status">
+            저장된 정보를 불러오는 중이에요…
+          </p>
+        )}
+
+        {hydrated && !diagnosis && loadMock && (
           <p className="rm-dev">
             <button type="button" className="rm-small-button" onClick={loadMock}>
               mockDiagnosis 불러오기

@@ -14,7 +14,7 @@
 ```
 src/features/roadmap/
 ├── index.ts                공개 API — 다른 기능은 이 파일로만 로드맵을 쓴다
-├── RoadmapPage.tsx         로드맵 화면 (조립만 한다)
+├── RoadmapPage.tsx         로드맵 화면 (조립만 한다, 'use client') — 주소 /roadmap 은 src/app/roadmap/page.tsx
 ├── roadmap.css             로드맵 화면 스타일 (rm- 접두사)
 ├── data/                   단계·항목 데이터
 │   ├── stages.ts           9단계
@@ -53,17 +53,28 @@ src/features/roadmap/
 | `buildDefaultRoadmap(diagnosis, extraItems?)` | 화면 없이 로드맵 계산 (기본 항목 + 추가 항목) |
 | `buildRoadmap(diagnosis, items, extraItems?)`, `RoadmapStageGroup` | 항목 목록을 직접 넘겨 계산 |
 
-### 라우터 연결 (`onNavigate`)
+### 다른 기능으로 이동 연결 (`onNavigate`)
 
-라우터가 아직 없어서 `RoadmapPage`가 이동 함수를 prop으로 받는다. 라우터를 붙일 때 이것만 연결하면 된다.
+`RoadmapPage`는 이동 함수를 prop으로 받는다. 다른 기능 페이지가 합쳐지면 이것만 연결하면 된다.
+`src/app/roadmap/page.tsx`는 서버 컴포넌트라 함수를 직접 넘길 수 없으므로, `'use client'` 래퍼를 하나 둔다.
 
 ```tsx
-<RoadmapPage onNavigate={(path) => navigate(path)} />
+// src/app/roadmap/RoadmapClient.tsx
+'use client'
+import { useRouter } from 'next/navigation'
+import { RoadmapPage } from '../../features/roadmap'
+
+export function RoadmapClient() {
+  const router = useRouter()
+  return <RoadmapPage onNavigate={(path) => router.push(path)} />
+}
+// page.tsx에서는 <RoadmapClient /> 를 그린다
 ```
 
 - 항목 상세의 "○○로 이동" 버튼이 `onNavigate(path)`를 부른다. 주소는 `src/shared/routes.ts` 값만 쓴다.
   (재무·세금 시뮬레이터 `/simulator`, 세금 신고 가이드 `/tax-guide`, 처분 물품 정리 `/disposal`, 지원제도 매칭 `/support`)
 - `onNavigate`가 없으면 버튼을 눌렀을 때 "아직 연결되지 않은 기능이에요" 안내를 보여 준다.
+  (지금은 이동할 페이지가 아직 없어서 일부러 연결하지 않았다. 연결하면 404 화면으로 가게 된다)
 
 ### 로드맵에 항목 끼워 넣기 (`extraItems`, 예: 지원제도 매칭)
 
@@ -108,11 +119,20 @@ buildDefaultRoadmap(diagnosis, SUPPORT_ITEMS)   // 계산만 할 때
 | `.env.example`, `.gitignore` | 인증키 이름 안내, `.env.local` 커밋 제외 (`!.env.example` 예외) |
 | `CLAUDE.md`, `SHARED_CHANGES.md` | 작업 규칙, 공용 파일 변경 기록 |
 
-루트 설정 파일(`package.json`, `package-lock.json`, `vite.config.ts`, `tsconfig*.json`)은 `feature/finance-tax`와 똑같이 유지하고 있다.
+2026-11-18 팀 합의로 Vite에서 **Next.js(App Router)** 로 옮겼다. 루트 설정 파일(`package.json`, `package-lock.json`,
+`next.config.ts`, `tsconfig.json`, `vitest.config.ts`)과 `src/app/`의 바뀐 내용은 `SHARED_CHANGES.md`에 기록했다.
+
+### 서버 렌더링 주의
+
+Next.js는 화면을 서버에서 먼저 그리는데, 서버에는 localStorage가 없다.
+- 저장소 훅(`useDiagnosis`, `useRoadmapProgress`)은 서버에서 '저장값 없음'을 돌려준다.
+- `RoadmapPage`는 `useHydrated()`가 true가 되기 전(브라우저가 이어받기 전)에는 "불러오는 중"만 보여 준다.
+  그래서 진단 정보가 있는 사용자에게 진단 폼이 잠깐 보였다 사라지지 않는다.
+- 오늘 날짜(`todayString()`)도 브라우저에서만 계산되게 이 구조 안에서 쓴다.
 
 ## 공휴일 데이터 갱신 (한국천문연구원 특일 정보 API)
 
-서버가 없어서 화면에서 API를 직접 부르면 인증키가 노출된다. 그래서 공휴일을 미리 받아
+화면(브라우저)에서 API를 직접 부르면 인증키가 노출된다. 그래서 공휴일을 미리 받아
 `src/shared/deadline/holidays.json`에 저장해 두고 그 파일을 쓴다.
 
 ### 1. 인증키 준비 (처음 한 번)
@@ -149,8 +169,9 @@ node scripts/fetch-holidays.mjs 2027 2028  # 연도 지정
 ## 실행과 확인
 
 ```sh
-npm run dev     # 개발 서버 (http://localhost:5173) — 진단 정보가 없으면 'mockDiagnosis 불러오기'(개발용) 버튼이 보인다
+npm run dev     # 개발 서버 (http://localhost:3000/roadmap) — 진단 정보가 없으면 'mockDiagnosis 불러오기'(개발용) 버튼이 보인다
 npm test        # 테스트
-npm run build   # 타입 검사 + 빌드
+npm run build   # 타입 검사 + 프로덕션 빌드
+npm start       # 빌드한 결과 실행 (개발용 버튼은 보이지 않는다)
 npm run lint    # 린트
 ```

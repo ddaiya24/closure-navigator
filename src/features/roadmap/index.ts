@@ -3,8 +3,8 @@
  * 다른 기능은 반드시 이 파일을 통해서만 로드맵을 쓴다 (src/features/roadmap/ 안쪽 파일을 직접 import 하지 않는다).
  * 여기 없는 것은 로드맵 내부 구현이라 예고 없이 바뀔 수 있다.
  *
- * ─ 화면 띄우기 (라우터 연결)
- *   <RoadmapPage onNavigate={(path) => navigate(path)} />
+ * ─ 화면 띄우기 (Next.js: 클라이언트 컴포넌트에서 이동 함수를 연결한다 — README '다른 기능으로 이동 연결' 참고)
+ *   <RoadmapPage onNavigate={(path) => router.push(path)} />
  *
  * ─ 로드맵에 항목 끼워 넣기 (예: 지원제도 매칭)
  *   const SUPPORT_ITEMS: RoadmapItem[] = [{ id: 'decide.hope-return', stageId: 'decide', source: 'supportMatching', ... }]

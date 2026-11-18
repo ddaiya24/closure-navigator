@@ -2,6 +2,21 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-18 · feature/roadmap — Vite → Next.js 전환 (팀 합의)
+> 다른 브랜치(finance-tax, community-calendar, photo)도 합치기 전에 같은 방식으로 옮겨야 한다.
+- 패키지: `vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` 제거 / `next@16.4.6`, `@tailwindcss/turbopack@4.3.4` 추가
+- `package.json` 스크립트: `dev`=`next dev`, `build`=`next build`, `start`=`next start` (`preview` 삭제). `test`·`lint`(oxlint)는 그대로
+- 삭제: `index.html`, `src/main.tsx`, `src/App.tsx`, `vite.config.ts`, `tsconfig.app.json`, `tsconfig.node.json`
+- 추가: `next.config.ts`(Tailwind를 Turbopack으로 처리), `vitest.config.ts`(vite.config.ts에 있던 테스트 설정을 옮김)
+- `tsconfig.json`을 하나로 합침. 기존 린트 옵션(noUnusedLocals 등)은 유지,
+  Next.js가 요구하는 `esModuleInterop`, `isolatedModules`, `resolveJsonModule`, `plugins: next` 추가, `strict: false`(기존과 같음).
+  `exclude`에 `.next/dev` 추가 — 개발 서버가 만드는 타입 파일이 noUnusedLocals에 걸려 빌드가 실패하기 때문
+- `.gitignore`: `.next`, `out`, `next-env.d.ts` 추가
+- `src/app/`: `layout.tsx`(lang="ko", 제목), `globals.css`(기존 `src/index.css`, `#root` 선택자 제거),
+  `icon.svg`(기존 `public/favicon.svg`), `page.tsx`(/ → /roadmap으로 보냄), `roadmap/page.tsx`
+- `diagnosis/useDiagnosis.ts`: 맨 위에 `'use client'` 추가. 서버 컴포넌트가 `shared/diagnosis`를 import 해도
+  빌드가 깨지지 않게 한다 (훅은 클라이언트 컴포넌트에서만 호출)
+
 ## 2026-11-18 · feature/roadmap — 가입한 제도에 중소기업 사업주 산재보험 추가
 > 선택(optional) 필드만 추가했다. 예전 저장값도 그대로 읽히고, 값이 없으면 미가입(답 없음)으로 본다.
 - `diagnosis/types.ts`
