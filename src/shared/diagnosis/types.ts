@@ -22,6 +22,8 @@ export interface EnrolledPrograms {
   yellowUmbrella: boolean
   /** 자영업자 고용보험 */
   selfEmployedInsurance: boolean
+  /** 중소기업 사업주 산재보험 (2026-11-18 추가, 예전 데이터에는 없다 → 없으면 미가입으로 본다) */
+  industrialAccidentInsurance?: boolean
 }
 
 /** 예 / 아니오 / 모름. '모름'은 '아니오'와 다르다 (지원제도 매칭에서 '확인 필요'로 쓴다) */
@@ -43,6 +45,7 @@ export type ContractKind = 'cardTerminal' | 'rental' | 'deliveryApp' | 'telecom'
 export interface EnrollmentAnswers {
   yellowUmbrella?: Answer
   selfEmployedInsurance?: Answer
+  industrialAccidentInsurance?: Answer
 }
 
 /** 사업장 소재지 */

@@ -49,6 +49,8 @@ export interface DiagnosisFormValues {
   yellowUmbrella: Answer | ''
   selfEmployedInsurance: Answer | ''
   insuranceMonths: string
+  /** 중소기업 사업주 산재보험 */
+  industrialAccidentInsurance: Answer | ''
   // ④ 폐업 이후 계획
   afterPlan: AfterPlan | ''
 }
@@ -99,6 +101,7 @@ export function emptyFormValues(): DiagnosisFormValues {
     yellowUmbrella: '',
     selfEmployedInsurance: '',
     insuranceMonths: '',
+    industrialAccidentInsurance: '',
     afterPlan: '',
   }
 }
@@ -217,6 +220,9 @@ export function toFormValues(d: Diagnosis | null): DiagnosisFormValues {
     yellowUmbrella: answerOf(answers?.yellowUmbrella, d.enrolledPrograms.yellowUmbrella),
     selfEmployedInsurance: answerOf(answers?.selfEmployedInsurance, d.enrolledPrograms.selfEmployedInsurance),
     insuranceMonths: d.selfEmployedInsuranceMonths !== undefined ? String(d.selfEmployedInsuranceMonths) : '',
+    // 나중에 추가된 질문이라 예전 데이터에는 답이 없을 수 있다: 그때는 빈칸으로 둔다
+    industrialAccidentInsurance:
+      answers?.industrialAccidentInsurance ?? (d.enrolledPrograms.industrialAccidentInsurance ? 'yes' : ''),
     afterPlan: d.afterPlan,
   }
 }
@@ -280,6 +286,7 @@ export function toDiagnosis(values: DiagnosisFormValues, previous: Diagnosis | n
   const enrollmentAnswers = {
     ...(values.yellowUmbrella && { yellowUmbrella: values.yellowUmbrella }),
     ...(values.selfEmployedInsurance && { selfEmployedInsurance: values.selfEmployedInsurance }),
+    ...(values.industrialAccidentInsurance && { industrialAccidentInsurance: values.industrialAccidentInsurance }),
   }
 
   const diagnosis: Diagnosis = {
@@ -301,6 +308,7 @@ export function toDiagnosis(values: DiagnosisFormValues, previous: Diagnosis | n
     enrolledPrograms: {
       yellowUmbrella: values.yellowUmbrella === 'yes',
       selfEmployedInsurance: values.selfEmployedInsurance === 'yes',
+      industrialAccidentInsurance: values.industrialAccidentInsurance === 'yes',
     },
     afterPlan: values.afterPlan || 'undecided',
     hasEmployees: employees,

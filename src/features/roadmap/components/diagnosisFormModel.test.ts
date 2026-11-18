@@ -199,6 +199,17 @@ describe('저장할 진단 정보로 바꾸기', () => {
     expect(toDiagnosis({ ...storeLeasedWithStaff(), lease: 'owned', leaseNoticeMonths: '6' }, previous, TODAY).leaseNoticeMonths).toBe(4)
   })
 
+  it('중소기업 사업주 산재보험: 예/아니오/모름을 저장하고, 고르지 않으면 답을 남기지 않는다', () => {
+    const yes = toDiagnosis({ ...storeLeasedWithStaff(), industrialAccidentInsurance: 'yes' }, null, TODAY)
+    expect(yes.enrollmentAnswers?.industrialAccidentInsurance).toBe('yes')
+    expect(yes.enrolledPrograms.industrialAccidentInsurance).toBe(true)
+    const unknown = toDiagnosis({ ...storeLeasedWithStaff(), industrialAccidentInsurance: 'unknown' }, null, TODAY)
+    expect(unknown.enrollmentAnswers?.industrialAccidentInsurance).toBe('unknown')
+    expect(unknown.enrolledPrograms.industrialAccidentInsurance).toBe(false)
+    const blank = toDiagnosis(storeLeasedWithStaff(), null, TODAY)
+    expect(blank.enrollmentAnswers).not.toHaveProperty('industrialAccidentInsurance')
+  })
+
   it('고용보험을 아니오로 바꾸면 가입 기간을 저장하지 않는다', () => {
     const d = toDiagnosis({ ...storeLeasedWithStaff(), selfEmployedInsurance: 'no' }, null, TODAY)
     expect(d).not.toHaveProperty('selfEmployedInsuranceMonths')
@@ -230,6 +241,12 @@ describe('기존 진단 정보 수정', () => {
     delete legacy.enrollmentAnswers
     delete legacy.hasEmployees
     expect(toFormValues(legacy)).toMatchObject({ yellowUmbrella: 'yes', selfEmployedInsurance: 'no', employees: 'yes' })
+  })
+
+  it('산재보험 질문이 생기기 전 데이터는 빈칸으로 채우고, 저장된 답은 그대로 채운다', () => {
+    expect(toFormValues(createMockDiagnosis(TODAY)).industrialAccidentInsurance).toBe('')
+    const answered = toDiagnosis({ ...toFormValues(previous), industrialAccidentInsurance: 'no' }, previous, TODAY)
+    expect(toFormValues(answered).industrialAccidentInsurance).toBe('no')
   })
 
   it('그대로 다시 저장하면 폼이 다루지 않는 필드(사업자등록번호)와 해지 통보 기간이 보존된다', () => {

@@ -2,6 +2,12 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-18 · feature/roadmap — 가입한 제도에 중소기업 사업주 산재보험 추가
+> 선택(optional) 필드만 추가했다. 예전 저장값도 그대로 읽히고, 값이 없으면 미가입(답 없음)으로 본다.
+- `diagnosis/types.ts`
+  - `EnrolledPrograms`에 `industrialAccidentInsurance?: boolean` 추가 ('예'일 때만 true)
+  - `EnrollmentAnswers`에 `industrialAccidentInsurance?: Answer` 추가 (예/아니오/모름)
+
 ## 2026-11-12 · feature/roadmap — 상황 진단 입력 폼용 진단 필드 추가
 > 기존 필드 이름·의미는 바꾸지 않았다. 새 필드는 모두 선택(optional)이라 예전 저장값도 그대로 읽힌다.
 > 공통 필드명은 팀 통합 때 따로 정할 예정.

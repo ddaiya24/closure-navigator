@@ -473,6 +473,14 @@ export function DiagnosisForm({ initial, onSaved, onCancel }: DiagnosisFormProps
                 </div>
               </Field>
             )}
+            <Choice
+              id="industrialAccidentInsurance"
+              label="중소기업 사업주 산재보험 가입"
+              hint="사업주 본인이 근로복지공단에 따로 가입하는 산재보험이에요. 직원 산재보험과는 달라요."
+              options={options(ANSWER_LABELS)}
+              value={values.industrialAccidentInsurance}
+              onChange={(v) => set('industrialAccidentInsurance', v)}
+            />
           </>
         )}
 
