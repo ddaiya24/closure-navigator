@@ -1,10 +1,11 @@
 'use client'
 
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
 import { explainRuleResult, explainVerdict } from '@/lib/support/logic/explainTemplate'
 import { formatKoreanDate, formatWon } from '@/lib/support/logic/format'
 import { getRecruitStatus } from '@/lib/support/logic/match'
+import { supportDetailUrl } from '@/lib/support/logic/toRoadmapItems'
 
 interface ProgramCardProps {
   program: SupportProgram
@@ -20,15 +21,22 @@ const VERDICT_TEXT = { eligible: '받을 수 있음', check: '확인 필요', in
 
 /** 지원제도 카드. 제목을 누르면 상세(신청처·순서·서류·출처)가 펼쳐진다 */
 export function ProgramCard({ program, match, today, checked, onToggleDocument }: ProgramCardProps) {
-  const [open, setOpen] = useState(false)
+  // 로드맵에서 '/support#sp-제도id'로 들어오면 이 카드를 펼친다 (브라우저에서만 그려지는 컴포넌트라 location을 바로 읽어도 된다)
+  const anchor = supportDetailUrl(program.id).split('#')[1]
+  const [open, setOpen] = useState(() => window.location.hash === `#${anchor}`)
+  const cardRef = useRef<HTMLElement>(null)
   const detailId = useId()
+
+  useEffect(() => {
+    if (window.location.hash === `#${anchor}`) cardRef.current?.scrollIntoView({ block: 'start' })
+  }, [anchor])
   const rules = new Map(program.rules.map((rule) => [rule.id, rule]))
   const upcoming = getRecruitStatus(program, today) === 'upcoming'
   const { documents } = program.apply
   const checkedCount = documents.filter((d) => checked.includes(d)).length
 
   return (
-    <article className={`sp-program sp-program--${match.verdict}`}>
+    <article id={anchor} ref={cardRef} className={`sp-program sp-program--${match.verdict}`}>
       <header className="sp-program__head">
         <h3 className="sp-program__title">
           <button

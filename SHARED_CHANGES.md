@@ -2,6 +2,11 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-18 · feature/support — /roadmap 페이지가 지원제도 매칭 결과를 함께 보여 줌
+- `src/app/roadmap/page.tsx`: `RoadmapPage` 대신 `RoadmapWithSupport`(`@/components/support`)를 그린다.
+  지원제도 매칭 결과를 로드맵 공개 API(`extraItems`, `relatedLinks`)로 넘기는 클라이언트 컴포넌트다.
+  로드맵 코드(`src/lib/roadmap`, `src/components/roadmap`)는 바꾸지 않았다 (공개 API 추가는 feature/roadmap f2884e5).
+
 ## 2026-11-18 · feature/roadmap — 설정·폴더 구조를 재무 모듈(feature/finance-tax-nextjs)에 맞춤
 > **공용 모듈 위치가 바뀌었다.** 내용은 그대로이고 경로만 바뀌었다.
 - 공용 모듈 이동

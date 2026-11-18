@@ -37,6 +37,15 @@ export {
   type RecruitStatus,
 } from './logic/match'
 export {
+  GENERAL_SUPPORT_ITEM,
+  PROGRAM_ROADMAP_ITEM,
+  programToRoadmapItem,
+  supportDetailUrl,
+  supportRoadmapItemId,
+  toRoadmapItems,
+  type SupportRoadmapLinks,
+} from './logic/toRoadmapItems'
+export {
   EMPTY_EXTRA_INFO,
   SUPPORT_EXTRA_STORAGE_KEY,
   clearExtraInfo,
