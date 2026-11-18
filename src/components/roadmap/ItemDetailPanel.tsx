@@ -3,6 +3,7 @@ import type { RoadmapItem, Stage } from '@/lib/roadmap/data/types'
 import type { ItemDeadline } from './hooks/useRoadmapView'
 import { formatDday, formatLongDate, formatShortDate } from '@/lib/roadmap/logic/format'
 import { getLinkedFeatureTarget } from '@/lib/roadmap/logic/linkedFeature'
+import { isInternalUrl } from '@/lib/roadmap/logic/relatedLinks'
 import { ITEM_STATUS_LABELS, type ItemStatus } from '@/lib/roadmap/logic/progress'
 import { overdueLevel } from '@/lib/roadmap/logic/stats'
 import { Modal } from './Modal'
@@ -148,9 +149,14 @@ export function ItemDetailPanel({
             <ul className="rm-detail__links">
               {detail.links.map((link) => (
                 <li key={link.url}>
-                  <a href={link.url} target="_blank" rel="noopener noreferrer">
-                    {link.label} ↗
-                  </a>
+                  {/* 앱 안의 주소(다른 기능 화면)는 같은 탭, 외부 누리집은 새 탭 */}
+                  {isInternalUrl(link.url) ? (
+                    <a href={link.url}>{link.label} →</a>
+                  ) : (
+                    <a href={link.url} target="_blank" rel="noopener noreferrer">
+                      {link.label} ↗
+                    </a>
+                  )}
                 </li>
               ))}
             </ul>

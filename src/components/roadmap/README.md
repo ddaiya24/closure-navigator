@@ -55,11 +55,13 @@ import { buildDefaultRoadmap } from '@/lib/roadmap'
 
 | 내보내는 것 | 용도 |
 |---|---|
-| `RoadmapPage`, `RoadmapPageProps` | 로드맵 화면. props: `onNavigate?`, `extraItems?` (`@/components/roadmap`에만 있음) |
+| `RoadmapPage`, `RoadmapPageProps` | 로드맵 화면. props: `onNavigate?`, `extraItems?`, `relatedLinks?` (`@/components/roadmap`에만 있음) |
 | `RoadmapItem`, `Stage`, `StageId`, `ItemDetail`, `ItemLink`, `ItemSource`, `LinkedFeature` | 항목을 만들 때 쓰는 타입 |
 | `ROADMAP_ITEM_IDS`, `RoadmapItemId` | 기본 항목 ID 목록 (ID 오타를 타입 검사에서 잡는다) |
 | `buildDefaultRoadmap(diagnosis, extraItems?)` | 화면 없이 로드맵 계산 (기본 항목 + 추가 항목) |
 | `buildRoadmap(diagnosis, items, extraItems?)`, `RoadmapStageGroup` | 항목 목록을 직접 넘겨 계산 |
+| `attachRelatedLinks(groups, relatedLinks)`, `RelatedLinks` | 항목 상세에 다른 기능의 링크 덧붙이기 (계산만 할 때) |
+| `isInternalUrl(url)` | 앱 안의 주소인지 ('/'로 시작) |
 
 ### 다른 기능으로 이동 연결 (`onNavigate`)
 
@@ -98,7 +100,8 @@ const SUPPORT_ITEMS: RoadmapItem[] = [
     summary: '…',
     condition: (d) => d.businessType === 'individual',
     deadlineRule: { base: 'closureDate', kind: 'offsetDays', value: -60, shift: 'backward', recommended: true },
-    dependsOn: ['decide.check-finances'], // 기본 항목 ID(ROADMAP_ITEM_IDS)를 가리킬 수 있다
+    dependsOn: ['decide.check-finances'], // 이 항목이 기다리는 항목 (기본 항목 ID도 가능)
+    requiredBefore: ['demolition.contract'], // 반대 방향: 이 기본 항목이 이 항목을 기다린다
     linkedFeature: 'supportMatching',
     detail: { howTo: '…', where: '…', links: [], checklist: [], caution: '…' },
     source: 'supportMatching',
@@ -112,6 +115,25 @@ buildDefaultRoadmap(diagnosis, SUPPORT_ITEMS)   // 계산만 할 때
 - 추가 항목도 기본 항목과 똑같이 진단 조건, 단계 순서, 의존 관계 검사를 받는다. 같은 단계의 기본 항목 뒤에 붙는다.
 - ID가 기본 항목과 겹치면 기본 항목을 쓰고 콘솔에 경고를 남긴다. 알 수 없는 단계, 없는 ID 의존, 순환 의존도 경고 후 정리한다.
 - 마감일 규칙은 `src/lib/shared/deadline`의 `DEADLINE_RULES`나 `DeadlineRule` 형식으로 적는다.
+- `requiredBefore`(반대 방향 의존): 기본 항목 데이터를 고치지 않고 "철거 업체 계약 전에 이 신청을 하세요"를 선언한다.
+  `buildRoadmap`이 가리킨 항목의 `dependsOn`에 이 항목을 덧붙이므로, 가리킨 항목을 먼저 완료하려 하면 순서 경고가 뜬다.
+  이 항목이나 가리킨 항목이 조건으로 숨겨지면 의존 관계도 생기지 않는다. 결과 항목에서는 `requiredBefore`가 빠진다.
+  가리킨 항목에 원래 `dependencyWarning`이 있으면 그 문구가 그대로 쓰인다 (없으면 "먼저 끝내야 할 항목이 있어요: …").
+
+### 기본 항목 상세에 링크 덧붙이기 (`relatedLinks`)
+
+기본 항목은 그대로 두고, 다른 기능의 상세 화면으로 가는 링크만 붙일 때 쓴다 (예: '철거비 지원 신청하기' → 지원제도 상세).
+
+```tsx
+const relatedLinks = useMemo(
+  () => ({ 'demolition.apply-support': [{ label: '희망리턴패키지 점포 철거비 자세히 보기', url: '/support#sp-hope-return-demolition' }] }),
+  [matches],
+)
+<RoadmapPage relatedLinks={relatedLinks} />
+```
+
+- 항목 상세 '어디서'의 링크 목록 뒤에 붙는다. 같은 주소는 한 번만, 로드맵에 없는 항목 ID는 무시한다.
+- url이 '/'로 시작하면 앱 안의 주소라 같은 탭에서 열고(→), 외부 누리집은 새 탭에서 연다(↗).
 
 ## 공용 파일 (내가 만들거나 바꾼 것)
 

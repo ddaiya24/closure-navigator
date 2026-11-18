@@ -156,3 +156,46 @@ describe('extraItems', () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining('decide.test-x'))
   })
 })
+
+describe('requiredBefore (반대 방향 의존)', () => {
+  const find = (groups: ReturnType<typeof buildRoadmap>, id: string) =>
+    groups.flatMap((g) => g.items).find((item) => item.id === id)
+
+  it('가리킨 기본 항목의 dependsOn에 덧붙고, 결과 항목에서는 requiredBefore가 빠진다', () => {
+    const subsidy = extraItem({ id: 'decide.support-test', stageId: 'decide', requiredBefore: ['demolition.contract'] })
+    const groups = buildRoadmap(mock, ROADMAP_ITEMS, [subsidy])
+    expect(find(groups, 'demolition.contract')?.dependsOn).toEqual([
+      'demolition.apply-support',
+      'lease.transfer-store',
+      'decide.support-test',
+    ])
+    expect(find(groups, 'decide.support-test')).not.toHaveProperty('requiredBefore')
+    // 기본 항목 데이터는 그대로
+    expect(ROADMAP_ITEMS.find((i) => i.id === 'demolition.contract')?.dependsOn).not.toContain('decide.support-test')
+  })
+
+  it('이 항목이 조건으로 숨겨지면 의존 관계도 생기지 않는다', () => {
+    const hidden = extraItem({ id: 'decide.support-test', stageId: 'decide', requiredBefore: ['demolition.contract'], condition: () => false })
+    expect(find(buildRoadmap(mock, ROADMAP_ITEMS, [hidden]), 'demolition.contract')?.dependsOn).not.toContain('decide.support-test')
+  })
+
+  it('가리킨 항목이 숨겨져 있으면 조용히 무시하고, 없는 항목이면 경고한다', () => {
+    const noStore = { ...mock, storeType: 'nonStore' as const, isLeased: false }
+    const item = extraItem({ id: 'decide.support-test', stageId: 'decide', requiredBefore: ['demolition.contract', 'decide.no-such-item'] })
+    const groups = buildRoadmap(noStore, ROADMAP_ITEMS, [item])
+    expect(find(groups, 'demolition.contract')).toBeUndefined()
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('decide.no-such-item'))
+    expect(warn).toHaveBeenCalledTimes(1)
+  })
+
+  it('같은 의존을 두 번 넣지 않고, 순환이 생기면 끊는다', () => {
+    // 철거 업체 계약 → (requiredBefore) 철거비 지원 신청: 이미 contract가 apply-support에 의존하므로 중복 없음
+    const dup = extraItem({ id: 'decide.support-a', stageId: 'decide', requiredBefore: ['demolition.contract', 'demolition.contract'] })
+    expect(find(buildRoadmap(mock, ROADMAP_ITEMS, [dup]), 'demolition.contract')?.dependsOn?.filter((d) => d === 'decide.support-a')).toHaveLength(1)
+    // a가 b보다 먼저(requiredBefore) + a가 b에 의존(dependsOn) → 순환
+    const a = extraItem({ id: 'decide.support-a', stageId: 'decide', requiredBefore: ['decide.support-b'], dependsOn: ['decide.support-b'] })
+    const b = extraItem({ id: 'decide.support-b', stageId: 'decide' })
+    buildRoadmap(mock, ROADMAP_ITEMS, [a, b])
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('순환'))
+  })
+})

@@ -16,6 +16,7 @@ import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { useRoadmapView } from './hooks/useRoadmapView'
 import { useScheduleChangeNotice } from './hooks/useScheduleChangeNotice'
 import type { RoadmapItem } from '@/lib/roadmap/data/types'
+import type { RelatedLinks } from '@/lib/roadmap/logic/relatedLinks'
 import { getCheckedItems, getItemStatus } from '@/lib/roadmap/logic/progress'
 import { countOverdueByLevel } from '@/lib/roadmap/logic/stats'
 import './styles/roadmap.css'
@@ -36,9 +37,14 @@ export interface RoadmapPageProps {
    * 렌더링마다 새 배열을 만들지 말고 모듈 상수나 useMemo로 넘긴다.
    */
   extraItems?: readonly RoadmapItem[]
+  /**
+   * 다른 기능이 항목 상세에 덧붙이는 링크 (항목 ID → 링크 목록). 예: 기본 항목에 지원제도 상세 링크.
+   * url이 '/'로 시작하면 같은 탭에서 연다. 렌더링마다 새 객체를 만들지 말고 useMemo로 넘긴다.
+   */
+  relatedLinks?: RelatedLinks
 }
 
-export function RoadmapPage({ onNavigate, extraItems }: RoadmapPageProps = {}) {
+export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPageProps = {}) {
   const hydrated = useHydrated()
   const { diagnosis, update } = useDiagnosis()
   const [editing, setEditing] = useState(false)
@@ -89,6 +95,7 @@ export function RoadmapPage({ onNavigate, extraItems }: RoadmapPageProps = {}) {
             <Roadmap
               diagnosis={diagnosis}
               extraItems={extraItems}
+              relatedLinks={relatedLinks}
               onNavigate={onNavigate}
               onChangeClosureDate={(closureDate) => update({ closureDate })}
             />
@@ -108,11 +115,12 @@ interface RoadmapProps {
   onChangeClosureDate: (date: string) => void
   onNavigate?: (path: string) => void
   extraItems?: readonly RoadmapItem[]
+  relatedLinks?: RelatedLinks
 }
 
-function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems }: RoadmapProps) {
+function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relatedLinks }: RoadmapProps) {
   const { progress, setStatus, toggleCheck } = useRoadmapProgress()
-  const view = useRoadmapView(diagnosis, progress, extraItems)
+  const view = useRoadmapView(diagnosis, progress, extraItems, relatedLinks)
   const ui = useRoadmapInteractions(view.items, progress, setStatus)
   const notice = useScheduleChangeNotice(diagnosis, view.groups, progress, view.overdueIds)
   const stages = new Map(view.groups.map((group) => [group.stage.id as string, group.stage]))
