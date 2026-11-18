@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
 import { todayString } from '@/lib/shared/deadline'
 import { ROUTES } from '@/lib/shared/routes'
@@ -11,12 +11,12 @@ import { estimateMatches, type SupportEstimate } from '@/lib/support/logic/estim
 import { planExtraQuestions } from '@/lib/support/logic/extraQuestions'
 import { formatWon } from '@/lib/support/logic/format'
 import { getRecruitStatus, matchAll } from '@/lib/support/logic/match'
-import { saveSupportEstimate } from '@/lib/support/store/estimateStore'
 import { ExtraQuestions } from './ExtraQuestions'
 import { ProgramCard } from './ProgramCard'
 import { useHydrated } from './hooks/useHydrated'
 import { useSupportChecklist } from './hooks/useSupportChecklist'
 import { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
+import { useSyncSupportExports } from './hooks/useSyncSupportExports'
 import './styles/support.css'
 
 const PROGRAMS_BY_ID = new Map<string, SupportProgram>(SUPPORT_PROGRAMS.map((p) => [p.id, p]))
@@ -79,10 +79,8 @@ function SupportResults() {
     [diagnosis, groups, extraInfo],
   )
 
-  // 재무·세금 시뮬레이터가 읽을 수 있게 받을 수 있는 지원의 예상 수령액을 저장한다 (getExpectedSupport와 같은 값)
-  useEffect(() => {
-    if (estimates) saveSupportEstimate(estimates.eligible, today)
-  }, [estimates, today])
+  // 재무 시뮬레이터·캘린더가 읽는 사본(예상 수령액, 신청 마감일)을 갱신한다
+  useSyncSupportExports(diagnosis, extraInfo)
 
   if (!diagnosis || !groups || !plan || !estimates) {
     return (

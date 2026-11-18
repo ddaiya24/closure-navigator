@@ -70,3 +70,18 @@ export {
   saveSupportEstimate,
   type StoredSupportEstimate,
 } from './store/estimateStore'
+export {
+  calendarSyncMarker,
+  getSupportCalendarEvents,
+  programCalendarEvents,
+  toCalendarEvents,
+  toCalendarScheduleInput,
+  type CalendarScheduleInput,
+  type SupportCalendarEvent,
+  type SupportCalendarEventKind,
+} from './logic/calendarEvents'
+export {
+  SUPPORT_CALENDAR_STORAGE_KEY,
+  getStoredSupportCalendarEvents,
+  saveSupportCalendarEvents,
+} from './store/calendarEventsStore'

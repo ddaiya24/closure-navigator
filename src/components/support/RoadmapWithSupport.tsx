@@ -8,6 +8,7 @@ import { SUPPORT_PROGRAMS } from '@/lib/support/data/programs'
 import { matchAll } from '@/lib/support/logic/match'
 import { toRoadmapItems, type SupportRoadmapLinks } from '@/lib/support/logic/toRoadmapItems'
 import { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
+import { useSyncSupportExports } from './hooks/useSyncSupportExports'
 
 const NO_LINKS: SupportRoadmapLinks = { extraItems: [], relatedLinks: {} }
 
@@ -19,6 +20,9 @@ const NO_LINKS: SupportRoadmapLinks = { extraItems: [], relatedLinks: {} }
 export function RoadmapWithSupport() {
   const { diagnosis } = useDiagnosis()
   const { extraInfo } = useSupportExtraInfo()
+
+  // 로드맵에서 진단 정보를 바꿔도 재무 시뮬레이터·캘린더가 읽는 사본이 갱신되게 한다
+  useSyncSupportExports(diagnosis, extraInfo)
 
   const links = useMemo(
     () =>

@@ -33,8 +33,11 @@ src/lib/support/               순수 로직 (서버·브라우저 공용)
 | `closure-navigator:support-extra:v1` | 추가 질문 답 (`SupportExtraInfo`) |
 | `closure-navigator:support-checklist:v1` | 준비 서류 체크 (`{ [제도 id]: 체크한 서류 문구[] }`) |
 | `closure-navigator:support-estimate:v1` | 예상 수령액 사본 (아래 참고) |
+| `closure-navigator:calendar-events:support:v1` | 신청 마감일·모집 종료일 이벤트 사본 (아래 참고) |
 
 저장소 함수는 부를 때만 localStorage를 찾으므로 서버 렌더링 중에도 오류가 나지 않는다.
+예상 수령액·캘린더 이벤트 사본은 지원제도 화면(`/support`)과 로드맵 화면(`/roadmap`)이 열려 있을 때
+진단 정보·추가 질문 답이 바뀔 때마다 갱신한다 (`useSyncSupportExports`).
 
 ## 재무·세금 시뮬레이터에서 예상 수령액 쓰기
 
@@ -103,6 +106,88 @@ const subsidies = getExpectedSupport(diagnosis, getExtraInfo()).items.map((item)
 }))
 <FinancePage subsidies={subsidies} />
 ```
+
+## 캘린더에서 신청 마감일 쓰기
+
+'받을 수 있음'·'확인 필요' 제도의 **신청 마감일**(공용 마감일 계산 모듈, 주말·공휴일 보정)과 **모집 종료일**을 이벤트로 준다.
+오늘 이전 날짜는 빼고 날짜순이다.
+
+### 형식
+
+```ts
+interface SupportCalendarEvent {
+  id: string                 // 바뀌지 않는 ID: 'support:제도id:deadline' / 'support:제도id:recruit-end'
+  title: string              // 예: '(확인 필요) 자영업자 고용보험 실업급여 신청 마감', '시험 지원 신청 권장일'
+  date: string               // 'YYYY-MM-DD' (시각 없는 로컬 날짜)
+  source: 'supportMatching'
+  url: string                // 앱 안의 경로: '/support#sp-제도id' (지원제도 카드가 펼쳐진 채로 열림)
+  kind: 'deadline' | 'recruitEnd'
+  programId: string
+}
+```
+
+- 마감 규칙이 권장 시점이면 제목이 '신청 권장일', 법정·공고 기한이면 '신청 마감'이다.
+- 판정이 '확인 필요'면 제목 앞에 '(확인 필요) '가 붙는다.
+
+### 1. 함수로 가져오기 (Next.js 앱 안에서)
+
+```ts
+import { getSupportCalendarEvents, getExtraInfo } from '@/lib/support'
+import { getDiagnosis } from '@/lib/shared/diagnosis'
+
+const diagnosis = getDiagnosis()
+const events = diagnosis ? getSupportCalendarEvents(diagnosis, getExtraInfo()) : []
+```
+
+### 2. 저장된 값 읽기 (지금처럼 캘린더가 별도 앱일 때)
+
+캘린더(`calendar/`)는 지금 Next.js 밖의 순수 JavaScript 앱이라 위 함수를 import 할 수 없다.
+같은 주소(origin)에서 열리면 localStorage를 함께 쓰므로 저장된 사본을 읽으면 된다.
+
+```js
+const events = JSON.parse(localStorage.getItem('closure-navigator:calendar-events:support:v1') ?? '[]')
+```
+
+### 3. 캘린더 일정으로 등록하기 (`schedules.create` 형식)
+
+`toCalendarScheduleInput(event, origin?)`이 캘린더 `schedules.create()` 입력 형식(`calendar/dist/js/schedule-store.js`, 2026-11-05 버전)으로 바꿔 준다.
+
+```ts
+{
+  title,                         // 100자를 넘으면 잘라서 '…'
+  date,
+  description: '지원제도 매칭에서 가져온 일정이에요.\n자세히 보기: {origin}{url}\n[{이벤트 id}]',
+  category: 'support',           // 지원·상담
+  completed: false,
+  is_important: true,            // D-day에 보이도록 중요 일정
+}
+```
+
+설명 끝의 `[이벤트 id]`(`calendarSyncMarker(id)`)로 이미 등록한 일정을 찾아 중복 등록을 막는다.
+캘린더 쪽 예시 (캘린더 폴더에서 구현할 코드, 같은 origin 기준):
+
+```js
+import { schedules } from './js/schedule-store.js'
+
+const events = JSON.parse(localStorage.getItem('closure-navigator:calendar-events:support:v1') ?? '[]')
+const existing = await schedules.list()
+for (const event of events) {
+  const marker = `[${event.id}]`
+  const found = existing.find((s) => s.description.includes(marker))
+  const input = {
+    title: event.title.length > 100 ? event.title.slice(0, 99) + '…' : event.title,
+    date: event.date,
+    description: `지원제도 매칭에서 가져온 일정이에요.\n자세히 보기: ${location.origin}${event.url}\n${marker}`,
+    category: 'support',
+    is_important: true,
+  }
+  if (!found) await schedules.create({ ...input, completed: false })
+  else if (found.date !== input.date || found.title !== input.title) await schedules.update(found.id, input) // 완료 여부는 유지
+}
+```
+
+- 캘린더가 다른 포트에서 열리면 localStorage를 공유하지 않는다. 같은 서버(같은 origin)에서 제공해야 한다.
+- 판정이 바뀌어 목록에서 빠진 이벤트를 캘린더에서 지울지는 캘린더 쪽에서 정한다 (위 예시는 지우지 않는다).
 
 ## 로드맵과의 연결
 
