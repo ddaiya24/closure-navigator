@@ -20,6 +20,12 @@
 - 로드맵:
   - `src/components/roadmap/` — `RoadmapPage.tsx`, 화면 조각, `hooks/`, `styles/`, `README.md`
   - `src/lib/roadmap/` — `data/`(단계·항목), `logic/`(순수 함수), `store/`(localStorage), `__tests__/`
+- 지원제도 매칭 (`feature/support` 브랜치):
+  - `src/components/support/` — `SupportPage.tsx`, 화면 조각, `styles/`(sp- 접두사), `index.ts`(화면 공개 API)
+  - `src/lib/support/` — `data/`(지원제도 데이터), `logic/`(매칭 순수 함수), `__tests__/`, `index.ts`(서버에서도 쓰는 공개 API)
+  - `src/app/support/page.tsx` — /support (SupportPage를 그리기만 한다)
+  - `src/app/api/support/` — 지원제도용 서버 라우트 (인증키가 필요한 호출)
+  - `scripts/support/` — 내 컴퓨터에서만 돌리는 데이터 스크립트
 - 공용 (모든 기능이 함께 씀):
   - `src/lib/shared/diagnosis/` — 진단 정보 타입·라벨·저장소
   - `src/lib/shared/deadline/` — 마감일 계산·공휴일
@@ -35,6 +41,11 @@
    공개 API를 바꾸면 `src/components/roadmap/README.md`의 "다른 기능에서 로드맵 쓰기"도 함께 고친다.
 4. 계산 로직은 UI와 분리해서 `src/lib/roadmap/logic/`에 순수 함수로 작성하고 `src/lib/roadmap/__tests__/`에 테스트를 붙인다.
 5. 사용자에게 보이는 문구는 한국어로 쓴다.
+6. 지원제도 매칭 작업은 `src/components/support`, `src/lib/support`, `src/app/support`, `src/app/api/support`,
+   `scripts/support` 안에서 한다. 로드맵과의 연결은 로드맵 공개 API(`@/lib/roadmap`, `@/components/roadmap`의
+   `index.ts`)만 사용한다 (예: `extraItems`, `ROADMAP_ITEM_IDS`).
+7. API 키는 서버 라우트(`src/app/api/...`)와 스크립트(`scripts/...`)에서만 쓰고, 환경변수 이름에 `NEXT_PUBLIC_` 접두사를
+   붙이지 않는다 (붙이면 브라우저로 보내는 코드에 키가 들어간다). 키 이름은 `.env.example`에만 적고 실제 키는 `.env.local`에 둔다.
 
 ## 참고
 - 루트 설정 파일(`package.json`, `package-lock.json`, `next.config.ts`, `postcss.config.mjs`, `tsconfig.json`,
