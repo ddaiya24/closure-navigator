@@ -176,8 +176,10 @@ export interface SupportProgram {
   benefit: SupportBenefit
   timing: SupportTiming
   apply: SupportApply
-  /** 모집 기간 (YYYY-MM-DD). 없으면 상시 */
+  /** 모집 기간 (YYYY-MM-DD). 날짜가 정해진 경우만 */
   recruitPeriod?: { start: string; end: string }
+  /** 모집 기간을 날짜로 적을 수 없을 때의 안내 (예: '2026년 1월 ~ 예산 소진 시') */
+  recruitNote?: string
   /** 대상 지역: '전국' 또는 시·도 / '시·도 시·군·구' (예: '서울특별시', '서울특별시 마포구') */
   region?: string
   basis: SupportBasis

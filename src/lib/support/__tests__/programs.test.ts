@@ -33,6 +33,13 @@ describe('주요 지원제도 데이터', () => {
     expect(program.apply.where.trim()).not.toBe('')
   })
 
+  it.each(SUPPORT_PROGRAMS)('$id: 모집 기간이 있으면 날짜 형식이고 시작일이 종료일보다 늦지 않다', (program) => {
+    if (!program.recruitPeriod) return
+    expect(program.recruitPeriod.start).toMatch(DATE)
+    expect(program.recruitPeriod.end).toMatch(DATE)
+    expect(program.recruitPeriod.start <= program.recruitPeriod.end).toBe(true)
+  })
+
   it('점포 철거비는 철거 업체 계약·철거 진행보다 먼저 신청해야 한다', () => {
     const demolition = SUPPORT_PROGRAMS.find((p) => p.id === 'hope-return-demolition')
     expect(demolition?.timing.stageId).toBe('decide')
