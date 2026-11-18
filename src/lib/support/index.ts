@@ -25,3 +25,23 @@ export {
   type SupportTiming,
 } from './data/types'
 export { SUPPORT_PROGRAMS } from './data/programs'
+export { evaluateRule, NATIONWIDE, regionMatches } from './logic/evaluate'
+export { formatRegion, readClosureStatus, readFieldValue, readRegion, type RegionValue } from './logic/fieldValue'
+export {
+  getRecruitStatus,
+  matchAll,
+  matchProgram,
+  PROGRAM_REGION_RULE_ID,
+  type MatchGroups,
+  type RecruitStatus,
+} from './logic/match'
+export {
+  EMPTY_EXTRA_INFO,
+  SUPPORT_EXTRA_STORAGE_KEY,
+  clearExtraInfo,
+  getExtraInfo,
+  normalizeExtraInfo,
+  saveExtraInfo,
+  subscribeExtraInfo,
+  updateExtraInfo,
+} from './store/extraInfoStore'
