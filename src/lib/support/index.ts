@@ -55,3 +55,18 @@ export {
   subscribeExtraInfo,
   updateExtraInfo,
 } from './store/extraInfoStore'
+export {
+  estimateMatches,
+  estimateProgram,
+  getExpectedSupport,
+  type EstimateBasis,
+  type EstimateItem,
+  type ExcludedProgram,
+  type SupportEstimate,
+} from './logic/estimate'
+export {
+  SUPPORT_ESTIMATE_STORAGE_KEY,
+  getStoredSupportEstimate,
+  saveSupportEstimate,
+  type StoredSupportEstimate,
+} from './store/estimateStore'

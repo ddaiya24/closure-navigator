@@ -1,14 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
 import { todayString } from '@/lib/shared/deadline'
 import { ROUTES } from '@/lib/shared/routes'
 import { SUPPORT_PROGRAMS } from '@/lib/support/data/programs'
 import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
+import { estimateMatches, type SupportEstimate } from '@/lib/support/logic/estimate'
 import { planExtraQuestions } from '@/lib/support/logic/extraQuestions'
+import { formatWon } from '@/lib/support/logic/format'
 import { getRecruitStatus, matchAll } from '@/lib/support/logic/match'
+import { saveSupportEstimate } from '@/lib/support/store/estimateStore'
 import { ExtraQuestions } from './ExtraQuestions'
 import { ProgramCard } from './ProgramCard'
 import { useHydrated } from './hooks/useHydrated'
@@ -64,7 +67,24 @@ function SupportResults() {
   const plan = useMemo(() => (groups ? planExtraQuestions(groups.check, extraInfo) : null), [groups, extraInfo])
   const closedCount = SUPPORT_PROGRAMS.filter((p) => getRecruitStatus(p, today) === 'closed').length
 
-  if (!diagnosis || !groups || !plan) {
+  /** 예상 수령액: 받을 수 있는 지원만 / 확인 필요까지 포함 */
+  const estimates = useMemo(
+    () =>
+      diagnosis && groups
+        ? {
+            eligible: estimateMatches(groups.eligible, SUPPORT_PROGRAMS, diagnosis, extraInfo),
+            withCheck: estimateMatches([...groups.eligible, ...groups.check], SUPPORT_PROGRAMS, diagnosis, extraInfo),
+          }
+        : null,
+    [diagnosis, groups, extraInfo],
+  )
+
+  // 재무·세금 시뮬레이터가 읽을 수 있게 받을 수 있는 지원의 예상 수령액을 저장한다 (getExpectedSupport와 같은 값)
+  useEffect(() => {
+    if (estimates) saveSupportEstimate(estimates.eligible, today)
+  }, [estimates, today])
+
+  if (!diagnosis || !groups || !plan || !estimates) {
     return (
       <section className="sp-card" aria-labelledby="sp-need-diagnosis">
         <h2 id="sp-need-diagnosis" className="sp-card__title">
@@ -107,6 +127,10 @@ function SupportResults() {
             <span className="sp-count__value">{groups.check.length}개</span>
           </p>
         </div>
+        <EstimateSummary
+          estimate={groups.eligible.length > 0 ? estimates.eligible : estimates.withCheck}
+          includesCheck={groups.eligible.length === 0}
+        />
         {closedCount > 0 && <p className="sp-muted sp-small">모집이 끝난 지원 {closedCount}개는 목록에서 뺐어요.</p>}
       </section>
 
@@ -126,6 +150,40 @@ function SupportResults() {
         </details>
       )}
     </>
+  )
+}
+
+/**
+ * 예상 수령액 요약.
+ * 받을 수 있는 지원이 있으면 그 합계, 없으면 '확인 필요'까지 포함한 합계임을 밝혀서 보여 준다.
+ */
+function EstimateSummary({ estimate, includesCheck }: { estimate: SupportEstimate; includesCheck: boolean }) {
+  if (estimate.items.length === 0 && estimate.excludedPrograms.length === 0) return null
+  const amount = formatWon(estimate.total)
+  return (
+    <div className="sp-estimate">
+      {estimate.items.length > 0 && (
+        <p className="sp-estimate__total">
+          {includesCheck && <span className="sp-estimate__scope">확인 필요 지원까지 포함하면 </span>}
+          {estimate.isMaxBased ? (
+            <>
+              <strong>최대 {amount}</strong>까지 받을 수 있어요
+            </>
+          ) : (
+            <>
+              약 <strong>{amount}</strong>을 받을 수 있어요
+            </>
+          )}
+        </p>
+      )}
+      {estimate.excludedPrograms.length > 0 && (
+        <p className="sp-muted sp-small">
+          금액 미확인 제도 {estimate.excludedPrograms.length}개 ({estimate.excludedPrograms.map((p) => p.programName).join(', ')})는
+          합계에서 뺐어요.
+        </p>
+      )}
+      {estimate.isMaxBased && <p className="sp-muted sp-small">공고의 최대 금액 기준이라 실제 받는 금액은 더 적을 수 있어요.</p>}
+    </div>
   )
 }
 

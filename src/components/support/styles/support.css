@@ -216,6 +216,29 @@
   color: var(--sp-warn);
 }
 
+.sp-estimate {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--sp-line);
+}
+
+.sp-estimate__total {
+  margin: 0;
+  font-size: 20px;
+}
+
+.sp-estimate__total strong {
+  color: var(--sp-accent);
+  font-size: 24px;
+}
+
+.sp-estimate__scope {
+  display: block;
+  font-size: 16px;
+  color: var(--sp-muted);
+}
+
 /* ───────── 추가 질문 ───────── */
 
 .sp-questions {
