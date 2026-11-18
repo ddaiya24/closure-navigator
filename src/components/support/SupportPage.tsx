@@ -12,6 +12,7 @@ import { planExtraQuestions } from '@/lib/support/logic/extraQuestions'
 import { formatWon } from '@/lib/support/logic/format'
 import { getRecruitStatus, matchAll } from '@/lib/support/logic/match'
 import { ExtraQuestions } from './ExtraQuestions'
+import { LatestAnnouncements } from './LatestAnnouncements'
 import { ProgramCard } from './ProgramCard'
 import { useHydrated } from './hooks/useHydrated'
 import { useSupportChecklist } from './hooks/useSupportChecklist'
@@ -147,6 +148,8 @@ function SupportResults() {
           <div className="sp-group__cards">{renderCards(groups.ineligible)}</div>
         </details>
       )}
+
+      <LatestAnnouncements today={today} />
     </>
   )
 }

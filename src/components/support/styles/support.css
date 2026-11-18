@@ -524,3 +524,37 @@
   margin-top: 4px;
   accent-color: var(--sp-accent);
 }
+
+/* ───────── 최신 공고 ───────── */
+
+.sp-announcements {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sp-announcement {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--sp-surface);
+  border: 1px solid var(--sp-line);
+  border-left: 4px solid var(--sp-line);
+  border-radius: var(--sp-radius);
+}
+
+.sp-announcement--soon {
+  border-left-color: var(--sp-danger);
+}
+
+.sp-announcement__title {
+  margin: 0;
+  font-weight: 700;
+}
+
+.sp-tag--soon {
+  background: var(--sp-danger-soft);
+  color: var(--sp-danger);
+}
