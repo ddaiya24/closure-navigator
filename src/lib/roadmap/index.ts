@@ -12,6 +12,12 @@
  *   - dependsOn에 기본 항목 ID(ROADMAP_ITEM_IDS)를 넣으면 순서 경고를 함께 받는다
  *   - extraItems 배열은 모듈 상수나 useMemo로 만들어, 렌더링마다 새로 만들지 않는다
  *
+ *   - requiredBefore에 기본 항목 ID를 넣으면 그 항목이 이 항목을 기다린다 (반대 방향 의존, 순서 경고 포함)
+ *
+ * ─ 기본 항목 상세에 링크 덧붙이기 (예: 지원제도 상세 링크)
+ *   <RoadmapPage relatedLinks={{ 'demolition.apply-support': [{ label: '…', url: '/support#…' }] }} />
+ *   attachRelatedLinks(groups, relatedLinks)          // 화면 없이 계산할 때
+ *
  * ─ 기본 항목 가리키기
  *   ROADMAP_ITEM_IDS / RoadmapItemId 타입 — 오타를 타입 검사에서 잡을 수 있다
  */
@@ -23,6 +29,7 @@ import { buildRoadmap, type RoadmapStageGroup } from './logic/buildRoadmap'
 export type { ItemDetail, ItemLink, ItemSource, LinkedFeature, RoadmapItem, Stage, StageId } from './data/types'
 export { ROADMAP_ITEM_IDS, type RoadmapItemId } from './data/itemIds'
 export { buildRoadmap, type RoadmapStageGroup } from './logic/buildRoadmap'
+export { attachRelatedLinks, isInternalUrl, type RelatedLinks } from './logic/relatedLinks'
 
 /**
  * 기본 항목 + 추가 항목으로 로드맵을 만든다 (화면 없이 계산만 필요할 때).

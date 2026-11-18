@@ -71,6 +71,13 @@ export interface RoadmapItem {
   dependsOn?: string[]
   /** 의존 항목이 끝나지 않았을 때 보여줄 경고 */
   dependencyWarning?: string
+  /**
+   * 반대 방향 의존: 이 항목을 먼저 끝내야 하는 다른 항목 ID.
+   * buildRoadmap이 가리킨 항목의 dependsOn에 이 항목을 덧붙인다 (기본 항목 데이터를 고치지 않고
+   * 다른 기능의 extraItems가 "철거 업체 계약 전에 이 신청을 하세요"를 선언할 때 쓴다).
+   * 가리킨 항목이나 이 항목이 condition 때문에 숨겨졌다면 그 의존 관계는 없는 것으로 본다.
+   */
+  requiredBefore?: string[]
   detail: ItemDetail
   linkedFeature?: LinkedFeature
   source: ItemSource

@@ -4,6 +4,7 @@ import type { Diagnosis } from '@/lib/shared/diagnosis'
 import { ROADMAP_ITEMS } from '@/lib/roadmap/data/items'
 import type { RoadmapItem, StageId } from '@/lib/roadmap/data/types'
 import { buildRoadmap } from '@/lib/roadmap/logic/buildRoadmap'
+import { attachRelatedLinks, type RelatedLinks } from '@/lib/roadmap/logic/relatedLinks'
 import type { RoadmapProgress } from '@/lib/roadmap/logic/progress'
 import {
   calculateOverallProgress,
@@ -14,6 +15,7 @@ import {
 } from '@/lib/roadmap/logic/stats'
 
 const NO_EXTRA_ITEMS: readonly RoadmapItem[] = []
+const NO_RELATED_LINKS: RelatedLinks = {}
 
 export interface ItemDeadline {
   deadline: DeadlineResult
@@ -29,11 +31,16 @@ export function useRoadmapView(
   progress: RoadmapProgress,
   /** 다른 기능이 끼워 넣는 항목 (바뀔 때만 새 배열을 넘겨야 다시 계산하지 않는다) */
   extraItems: readonly RoadmapItem[] = NO_EXTRA_ITEMS,
+  /** 다른 기능이 항목 상세에 덧붙이는 링크 (바뀔 때만 새 객체를 넘긴다) */
+  relatedLinks: RelatedLinks = NO_RELATED_LINKS,
 ) {
   const today = todayString()
   const holidays = getHolidays()
 
-  const groups = useMemo(() => buildRoadmap(diagnosis, ROADMAP_ITEMS, extraItems), [diagnosis, extraItems])
+  const groups = useMemo(
+    () => attachRelatedLinks(buildRoadmap(diagnosis, ROADMAP_ITEMS, extraItems), relatedLinks),
+    [diagnosis, extraItems, relatedLinks],
+  )
   const items = useMemo(() => groups.flatMap((group) => group.items), [groups])
 
   /** 항목별 마감일 (마감일이 없거나 계산할 수 없으면 없음) */

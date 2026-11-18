@@ -14,6 +14,7 @@ export interface RoadmapStageGroup {
  * - condition을 통과한 항목만 남기고 단계 순서대로 묶는다. 항목이 없는 단계는 뺀다.
  * - extraItems: 다른 기능(지원제도 매칭 등)이 끼워 넣는 항목. 기본 항목과 똑같이 처리한다.
  *   ID가 겹치면 먼저 나온 항목(기본 항목)을 쓰고 경고를 남긴다.
+ * - requiredBefore(반대 방향 의존): 가리킨 항목의 dependsOn에 이 항목을 덧붙인다. 결과 항목에서는 뺀다.
  * - dependsOn 정리
  *   · 조건 때문에 숨겨진 항목을 가리키면 그 의존은 없는 것으로 본다.
  *   · 존재하지 않는 ID를 가리키면 경고를 남기고 뺀다.
@@ -56,6 +57,17 @@ export function buildRoadmap(
     }
     deps.set(item.id, kept)
   }
+  // 반대 방향 의존: '이 항목을 먼저 끝내야 하는 항목'에 이 항목을 덧붙인다
+  for (const item of visible) {
+    for (const target of item.requiredBefore ?? []) {
+      const targetDeps = deps.get(target)
+      if (targetDeps) {
+        if (!targetDeps.includes(item.id)) deps.set(target, [...targetDeps, item.id])
+      } else if (!unique.has(target)) {
+        console.warn(`[roadmap] 존재하지 않는 항목보다 먼저 하도록 선언했습니다: ${item.id} → ${target}`)
+      }
+    }
+  }
   removeCycles(visible.map((item) => item.id), deps)
 
   // 4. 단계별로 묶기
@@ -70,7 +82,7 @@ export function buildRoadmap(
 
 /** 정리된 의존 목록을 반영한 새 항목 객체 */
 function withDeps(item: RoadmapItem, dependsOn: string[]): RoadmapItem {
-  const { dependsOn: _old, dependencyWarning, ...rest } = item
+  const { dependsOn: _old, requiredBefore: _applied, dependencyWarning, ...rest } = item
   if (dependsOn.length === 0) return rest
   return dependencyWarning ? { ...rest, dependsOn, dependencyWarning } : { ...rest, dependsOn }
 }
