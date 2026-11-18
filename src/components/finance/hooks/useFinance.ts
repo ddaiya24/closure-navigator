@@ -1,14 +1,16 @@
+'use client'
+
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createEmptyState } from '../data/defaults'
-import { createDemoState } from '../data/demoData'
-import { createLocalStorageRepository, type FinanceRepository, type FinanceState } from '../services/financeStorage'
-import type { AssetKey, BusinessProfile, DisplayUnit, ExpenseKey, FinanceInputs, MoneyInput } from '../types/finance'
-import type { CalendarEvent, DisposalItem, IntegrationData, SubsidyRecord } from '../types/integrations'
-import type { AdjustableScenarioKey, ScenarioAdjustment, ScenarioVariable } from '../types/scenario'
-import type { TaxFilingId } from '../types/tax'
-import { calculateFinance } from '../utils/financeCalculator'
-import { calculateScenarios, createDefaultScenarioSettings } from '../utils/scenarioCalculator'
-import { buildTaxFilings, sortByDeadline, toCalendarEvents } from '../utils/taxDeadlineCalculator'
+import { createEmptyState } from '@/lib/finance/data/defaults'
+import { createDemoState } from '@/lib/finance/data/demoData'
+import { createLocalStorageRepository, type FinanceRepository, type FinanceState } from '@/lib/finance/services/financeStorage'
+import type { AssetKey, BusinessProfile, DisplayUnit, ExpenseKey, FinanceInputs, MoneyInput } from '@/lib/finance/types/finance'
+import type { CalendarEvent, DisposalItem, IntegrationData, SubsidyRecord } from '@/lib/finance/types/integrations'
+import type { AdjustableScenarioKey, ScenarioAdjustment, ScenarioVariable } from '@/lib/finance/types/scenario'
+import type { TaxFilingId } from '@/lib/finance/types/tax'
+import { calculateFinance } from '@/lib/finance/utils/financeCalculator'
+import { calculateScenarios, createDefaultScenarioSettings } from '@/lib/finance/utils/scenarioCalculator'
+import { buildTaxFilings, sortByDeadline, toCalendarEvents } from '@/lib/finance/utils/taxDeadlineCalculator'
 
 export interface UseFinanceOptions {
   repository?: FinanceRepository

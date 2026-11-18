@@ -1,9 +1,8 @@
 @import 'tailwindcss';
-@import './features/finance/styles/financeTokens.css';
+@import '../components/finance/styles/financeTokens.css';
 
 html,
-body,
-#root {
+body {
   min-height: 100%;
 }
 

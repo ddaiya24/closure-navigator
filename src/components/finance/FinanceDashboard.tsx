@@ -8,11 +8,11 @@ import {
   TrendingDown,
   TrendingUp,
 } from 'lucide-react'
-import type { FinanceController } from '../hooks/useFinance'
-import type { DisplayUnit, LineItem } from '../types/finance'
-import { netCashLabel } from '../utils/financeCalculator'
-import { formatDateKo, formatMoney } from '../utils/format'
-import { daysUntil } from '../utils/taxDeadlineCalculator'
+import type { FinanceController } from './hooks/useFinance'
+import type { DisplayUnit, LineItem } from '@/lib/finance/types/finance'
+import { netCashLabel } from '@/lib/finance/utils/financeCalculator'
+import { formatDateKo, formatMoney } from '@/lib/finance/utils/format'
+import { daysUntil } from '@/lib/finance/utils/taxDeadlineCalculator'
 import { ExpenseBreakdownChart } from './FinancialCharts'
 import { Badge } from './ui/Badge'
 import { Card } from './ui/Card'

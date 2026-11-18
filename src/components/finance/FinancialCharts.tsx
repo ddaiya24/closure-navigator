@@ -1,3 +1,5 @@
+'use client'
+
 import {
   Bar,
   BarChart,
@@ -11,10 +13,10 @@ import {
   XAxis,
   YAxis,
 } from 'recharts'
-import { colors } from '../styles/tokens'
-import type { DisplayUnit, ExpenseShare } from '../types/finance'
-import type { ScenarioResult } from '../types/scenario'
-import { formatCompact, formatMoney, formatSignedMoney } from '../utils/format'
+import { colors } from './styles/tokens'
+import type { DisplayUnit, ExpenseShare } from '@/lib/finance/types/finance'
+import type { ScenarioResult } from '@/lib/finance/types/scenario'
+import { formatCompact, formatMoney, formatSignedMoney } from '@/lib/finance/utils/format'
 
 const SHORT_LABELS: Record<string, string> = {
   loanRepayment: '대출 상환',

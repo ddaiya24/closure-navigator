@@ -1,11 +1,13 @@
+'use client'
+
 import { Calculator, ClipboardList, GitCompareArrows, LayoutDashboard, Loader2, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
-import { EmptyState } from './components/EmptyState'
-import { FinanceDashboard, type FinanceTab } from './components/FinanceDashboard'
-import { FinanceInputForm } from './components/FinanceInputForm'
-import { ScenarioComparison } from './components/ScenarioComparison'
-import { TaxGuide } from './components/TaxGuide'
-import { SegmentedControl } from './components/ui/SegmentedControl'
+import { EmptyState } from './EmptyState'
+import { FinanceDashboard, type FinanceTab } from './FinanceDashboard'
+import { FinanceInputForm } from './FinanceInputForm'
+import { ScenarioComparison } from './ScenarioComparison'
+import { TaxGuide } from './TaxGuide'
+import { SegmentedControl } from './ui/SegmentedControl'
 import { useFinance, type UseFinanceOptions } from './hooks/useFinance'
 
 const TABS: { id: FinanceTab; label: string; icon: typeof LayoutDashboard }[] = [

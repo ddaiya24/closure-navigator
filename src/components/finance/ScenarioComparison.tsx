@@ -1,9 +1,11 @@
+'use client'
+
 import { AlertOctagon, BarChart3, Info, RotateCcw, SlidersHorizontal, Target, Zap } from 'lucide-react'
 import { useState } from 'react'
-import type { FinanceController } from '../hooks/useFinance'
-import type { DisplayUnit } from '../types/finance'
-import type { AdjustableScenarioKey, ScenarioResult, ScenarioVariable } from '../types/scenario'
-import { formatInputNumber, formatMoney, formatSignedMoney, parseMoneyInput } from '../utils/format'
+import type { FinanceController } from './hooks/useFinance'
+import type { DisplayUnit } from '@/lib/finance/types/finance'
+import type { AdjustableScenarioKey, ScenarioResult, ScenarioVariable } from '@/lib/finance/types/scenario'
+import { formatInputNumber, formatMoney, formatSignedMoney, parseMoneyInput } from '@/lib/finance/utils/format'
 import {
   findBreakEvenConditions,
   getBaseValues,
@@ -11,7 +13,7 @@ import {
   rankVariableImpact,
   resolveAdjustment,
   SCENARIO_VARIABLES,
-} from '../utils/scenarioCalculator'
+} from '@/lib/finance/utils/scenarioCalculator'
 import { ScenarioFlowChart, ScenarioNetCashChart } from './FinancialCharts'
 import { Badge } from './ui/Badge'
 import { Card } from './ui/Card'

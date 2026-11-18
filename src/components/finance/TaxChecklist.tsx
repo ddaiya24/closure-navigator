@@ -1,7 +1,7 @@
 import { AlertTriangle, CalendarDays, Check, ExternalLink, FileText, ShieldAlert } from 'lucide-react'
-import type { TaxChecklistState, TaxFiling, TaxFilingId } from '../types/tax'
-import { formatDateKo } from '../utils/format'
-import { daysUntil } from '../utils/taxDeadlineCalculator'
+import type { TaxChecklistState, TaxFiling, TaxFilingId } from '@/lib/finance/types/tax'
+import { formatDateKo } from '@/lib/finance/utils/format'
+import { daysUntil } from '@/lib/finance/utils/taxDeadlineCalculator'
 import { Badge } from './ui/Badge'
 
 function DeadlineBlock({ filing }: { filing: TaxFiling }) {

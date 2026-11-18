@@ -82,23 +82,25 @@ export function sanitizeState(raw: unknown): FinanceState | null {
 type StorageLike = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>
 
 export function createLocalStorageRepository(
-  storage: StorageLike = window.localStorage,
+  storage?: StorageLike,
   key: string = STORAGE_KEY,
 ): FinanceRepository {
+  // SSR 안전: window.localStorage는 생성 시점이 아니라 load/save/clear 호출 시점(브라우저)에만 참조한다.
+  const getStorage = (): StorageLike => storage ?? window.localStorage
   return {
     async load() {
       try {
-        const raw = storage.getItem(key)
+        const raw = getStorage().getItem(key)
         return raw ? sanitizeState(JSON.parse(raw)) : null
       } catch {
         return null
       }
     },
     async save(state) {
-      storage.setItem(key, JSON.stringify({ ...state, updatedAt: new Date().toISOString() }))
+      getStorage().setItem(key, JSON.stringify({ ...state, updatedAt: new Date().toISOString() }))
     },
     async clear() {
-      storage.removeItem(key)
+      getStorage().removeItem(key)
     },
   }
 }

@@ -1,7 +1,9 @@
+'use client'
+
 import { CircleHelp } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
-import type { MoneyInput } from '../../types/finance'
-import { formatInputNumber, parseMoneyInput } from '../../utils/format'
+import type { MoneyInput } from '@/lib/finance/types/finance'
+import { formatInputNumber, parseMoneyInput } from '@/lib/finance/utils/format'
 
 interface MoneyInputFieldProps {
   label: string

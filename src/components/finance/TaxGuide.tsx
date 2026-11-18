@@ -1,5 +1,5 @@
 import { CalendarPlus, ChevronDown, ClipboardCheck, Scale } from 'lucide-react'
-import type { FinanceController } from '../hooks/useFinance'
+import type { FinanceController } from './hooks/useFinance'
 import { TaxChecklist } from './TaxChecklist'
 import { Card } from './ui/Card'
 
