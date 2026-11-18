@@ -37,6 +37,8 @@ export interface DiagnosisFormValues {
   // ② 임대·직원
   lease: 'leased' | 'owned' | ''
   leaseEndDate: string
+  /** 계약서상 해지 통보 기간(개월). 비우면 기본값(DEFAULT_LEASE_NOTICE_MONTHS) */
+  leaseNoticeMonths: string
   area: string
   areaUnit: 'm2' | 'pyeong'
   employees: 'yes' | 'no' | ''
@@ -64,6 +66,9 @@ export const FORM_STEPS = [
 /** 폐업 예정일이 미정일 때 쓰는 임시 날짜: 오늘부터 3개월 뒤 */
 export const UNDECIDED_CLOSURE_MONTHS = 3
 
+/** 해지 통보 기간으로 받을 수 있는 최대 개월 수 */
+export const MAX_LEASE_NOTICE_MONTHS = 12
+
 /** 1평 = 400/121 ㎡ (약 3.3058㎡) */
 const M2_PER_PYEONG = 400 / 121
 
@@ -84,6 +89,7 @@ export function emptyFormValues(): DiagnosisFormValues {
     closureDateUndecided: false,
     lease: '',
     leaseEndDate: '',
+    leaseNoticeMonths: '',
     area: '',
     areaUnit: 'm2',
     employees: '',
@@ -119,7 +125,7 @@ export function getVisibility(values: DiagnosisFormValues) {
   return {
     /** 임대 여부 (무점포면 숨김) */
     showLease,
-    /** 계약 만료일·전용면적 (임차일 때만) */
+    /** 계약 만료일·해지 통보 기간·전용면적 (임차일 때만) */
     showLeaseDetails: showLease && values.lease === 'leased',
     /** 직원 수 (직원 있음일 때만) */
     showEmployeeCount: values.employees === 'yes',
@@ -150,6 +156,12 @@ export function validateStep(values: DiagnosisFormValues, step: number): FormErr
     if (!values.employees) errors.employees = '직원 유무를 선택해 주세요.'
     if (visible.showEmployeeCount && values.employeeCount && !isPositiveInteger(values.employeeCount))
       errors.employeeCount = '직원 수는 1 이상의 숫자로 입력해 주세요.'
+    if (
+      visible.showLeaseDetails &&
+      values.leaseNoticeMonths &&
+      !(isPositiveInteger(values.leaseNoticeMonths) && Number(values.leaseNoticeMonths) <= MAX_LEASE_NOTICE_MONTHS)
+    )
+      errors.leaseNoticeMonths = `해지 통보 기간은 1~${MAX_LEASE_NOTICE_MONTHS} 사이의 개월 수로 입력해 주세요.`
     if (visible.showLeaseDetails && values.area && !(Number(values.area) > 0))
       errors.area = '면적은 0보다 큰 숫자로 입력해 주세요.'
   }
@@ -196,6 +208,7 @@ export function toFormValues(d: Diagnosis | null): DiagnosisFormValues {
     closureDateUndecided: d.closureDateUndecided ?? false,
     lease: d.storeType === 'nonStore' ? '' : d.isLeased ? 'leased' : 'owned',
     leaseEndDate: d.leaseEndDate ?? '',
+    leaseNoticeMonths: d.isLeased && d.storeType !== 'nonStore' ? String(d.leaseNoticeMonths) : '',
     area: d.storeAreaM2 !== undefined ? String(d.storeAreaM2) : '',
     employees: employees ? 'yes' : 'no',
     employeeCount: employees && d.employeeCount > 0 ? String(d.employeeCount) : '',
@@ -217,6 +230,7 @@ const FORM_MANAGED_KEYS = [
   'closureDate',
   'isLeased',
   'leaseEndDate',
+  'leaseNoticeMonths',
   'operatingYears',
   'employeeCount',
   'enrolledPrograms',
@@ -238,7 +252,8 @@ const FORM_MANAGED_KEYS = [
 /**
  * 폼 입력값을 저장할 진단 정보로 바꾼다. validateAll을 통과한 값만 넘긴다.
  * - 숨겨진 조건부 질문의 값은 저장하지 않는다 (예: 자가로 바꾸면 계약 만료일·면적 제거)
- * - 폼이 다루지 않는 필드(사업자등록번호, 해지 통보 기간 등)는 이전 값을 그대로 둔다
+ * - 폼이 다루지 않는 필드(사업자등록번호 등)는 이전 값을 그대로 둔다
+ * - 해지 통보 기간은 필수 필드라 질문이 숨겨지거나 비어 있으면 이전 값(없으면 기본 2개월)을 쓴다
  */
 export function toDiagnosis(values: DiagnosisFormValues, previous: Diagnosis | null, today: string): Diagnosis {
   if (!values.industry || !values.businessType) throw new Error('필수 항목이 비어 있습니다.')
@@ -277,7 +292,10 @@ export function toDiagnosis(values: DiagnosisFormValues, previous: Diagnosis | n
     taxType: values.taxType === '' || values.taxType === 'unknown' ? null : values.taxType,
     closureDate,
     isLeased: leased,
-    leaseNoticeMonths: previous?.leaseNoticeMonths ?? DEFAULT_LEASE_NOTICE_MONTHS,
+    leaseNoticeMonths:
+      visible.showLeaseDetails && values.leaseNoticeMonths
+        ? Number(values.leaseNoticeMonths)
+        : (previous?.leaseNoticeMonths ?? DEFAULT_LEASE_NOTICE_MONTHS),
     operatingYears: values.openingDate ? fullYearsBetween(values.openingDate, today) : (previous?.operatingYears ?? 0),
     employeeCount: employees && values.employeeCount ? Number(values.employeeCount) : 0,
     enrolledPrograms: {

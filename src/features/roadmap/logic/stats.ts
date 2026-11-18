@@ -117,3 +117,21 @@ export function findOverdueItems(
 ): DeadlineEntry[] {
   return openDeadlines(groups, progress, diagnosis, holidays, today).filter((entry) => entry.daysLeft < 0)
 }
+
+/**
+ * 마감 지남의 무게.
+ * - required: 법정 신고·지급 기한이나 계약서상 통보 기한처럼 꼭 지켜야 하는 기한 → 빨간색 '마감 지남'
+ * - recommended: 여유 있게 하라고 정한 권장 시점 → 주황색 '권장 시점 지남' (지나도 할 수는 있다)
+ */
+export type OverdueLevel = 'required' | 'recommended'
+
+export function overdueLevel(item: RoadmapItem): OverdueLevel {
+  return item.deadlineRule?.recommended ? 'recommended' : 'required'
+}
+
+/** 마감 지난 항목 수를 무게별로 센다 */
+export function countOverdueByLevel(entries: readonly DeadlineEntry[]): Record<OverdueLevel, number> {
+  const counts: Record<OverdueLevel, number> = { required: 0, recommended: 0 }
+  for (const entry of entries) counts[overdueLevel(entry.item)]++
+  return counts
+}

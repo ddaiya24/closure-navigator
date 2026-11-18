@@ -13,6 +13,7 @@ import { useRoadmapView } from './hooks/useRoadmapView'
 import { useScheduleChangeNotice } from './hooks/useScheduleChangeNotice'
 import type { RoadmapItem } from './data/types'
 import { getCheckedItems, getItemStatus } from './logic/progress'
+import { countOverdueByLevel } from './logic/stats'
 import './roadmap.css'
 
 /** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
@@ -116,7 +117,7 @@ function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems }: Roa
         closureDate={diagnosis.closureDate}
         overall={view.overall}
         thisWeek={view.thisWeek}
-        overdueCount={view.overdue.length}
+        overdueCounts={countOverdueByLevel(view.overdue)}
         today={view.today}
         onChangeClosureDate={onChangeClosureDate}
       />

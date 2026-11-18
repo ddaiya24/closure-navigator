@@ -15,12 +15,14 @@ import {
   STORE_TYPE_LABELS,
   TAX_TYPE_LABELS,
   TAX_TYPE_UNKNOWN_LABEL,
+  DEFAULT_LEASE_NOTICE_MONTHS,
   saveDiagnosis,
   type ContractKind,
   type Diagnosis,
 } from '../../../shared/diagnosis'
 import {
   FORM_STEPS,
+  MAX_LEASE_NOTICE_MONTHS,
   firstInvalidStep,
   getVisibility,
   pyeongToM2,
@@ -322,6 +324,29 @@ export function DiagnosisForm({ initial, onSaved, onCancel }: DiagnosisFormProps
                     value={values.leaseEndDate}
                     onChange={(e) => set('leaseEndDate', e.target.value)}
                   />
+                </Field>
+                <Field
+                  id="leaseNoticeMonths"
+                  label="계약서상 해지 통보 기간"
+                  hint={`만료 몇 개월 전까지 건물주에게 알려야 하는지 계약서에서 확인해 주세요. 모르면 비워 두세요. ${DEFAULT_LEASE_NOTICE_MONTHS}개월로 계산해요.`}
+                  error={errors.leaseNoticeMonths}
+                >
+                  <div className="rm-df__row rm-df__row--inline">
+                    <input
+                      id="rm-df-leaseNoticeMonths"
+                      className="rm-df__input rm-df__input--number"
+                      type="number"
+                      inputMode="numeric"
+                      min="1"
+                      max={MAX_LEASE_NOTICE_MONTHS}
+                      step="1"
+                      value={values.leaseNoticeMonths}
+                      onChange={(e) => set('leaseNoticeMonths', e.target.value)}
+                      aria-invalid={!!errors.leaseNoticeMonths}
+                      aria-describedby={errors.leaseNoticeMonths ? 'rm-df-leaseNoticeMonths-error' : undefined}
+                    />
+                    <span>개월 전</span>
+                  </div>
                 </Field>
                 <Field id="area" label="매장 전용면적" error={errors.area}>
                   <div className="rm-df__row">

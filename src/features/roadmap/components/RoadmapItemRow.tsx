@@ -2,6 +2,7 @@ import type { RoadmapItem } from '../data/types'
 import type { ItemDeadline } from '../hooks/useRoadmapView'
 import { formatDday, formatShortDate } from '../logic/format'
 import type { ItemStatus } from '../logic/progress'
+import { overdueLevel } from '../logic/stats'
 import { StatusSelect } from './StatusSelect'
 
 interface RoadmapItemRowProps {
@@ -31,11 +32,14 @@ export function RoadmapItemRow({
   onOpen,
   onChangeStatus,
 }: RoadmapItemRowProps) {
-  const ddayClass = overdue ? 'rm-dday--overdue' : dueSoon ? 'rm-dday--soon' : ''
+  // 권장 시점이 지난 것은 주황색, 꼭 지켜야 하는 기한이 지난 것은 빨간색
+  const level = overdue ? overdueLevel(item) : null
+  const ddayClass = level === 'required' ? 'rm-dday--overdue' : level === 'recommended' ? 'rm-dday--late' : dueSoon ? 'rm-dday--soon' : ''
+  const itemClass = level === 'required' ? 'rm-item--overdue' : level === 'recommended' ? 'rm-item--late' : ''
   const checklistTotal = item.detail.checklist.length
 
   return (
-    <li id={`rm-item-${item.id}`} className={`rm-item rm-item--${status} ${overdue ? 'rm-item--overdue' : ''}`}>
+    <li id={`rm-item-${item.id}`} className={`rm-item rm-item--${status} ${itemClass}`}>
       <button type="button" className="rm-item__body" onClick={onOpen} aria-haspopup="dialog">
         <span className="rm-item__title">{item.title}</span>
         <span className="rm-item__summary">{item.summary}</span>
@@ -58,7 +62,8 @@ export function RoadmapItemRow({
               {status !== 'done' && status !== 'skipped' && (
                 <span className={`rm-dday ${ddayClass}`}>{formatDday(deadline.daysLeft)}</span>
               )}
-              {overdue && <span className="rm-tag rm-tag--danger">마감 지남</span>}
+              {level === 'required' && <span className="rm-tag rm-tag--danger">마감 지남</span>}
+              {level === 'recommended' && <span className="rm-tag rm-tag--late">권장 시점 지남</span>}
               {deadline.deadline.adjusted && (
                 <span
                   className="rm-tag rm-tag--holiday"

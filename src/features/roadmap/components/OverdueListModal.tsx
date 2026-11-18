@@ -1,6 +1,6 @@
 import type { Stage } from '../data/types'
 import { formatDday, formatShortDate } from '../logic/format'
-import type { DeadlineEntry } from '../logic/stats'
+import { overdueLevel, type DeadlineEntry } from '../logic/stats'
 import { Modal } from './Modal'
 
 interface OverdueListModalProps {
@@ -34,7 +34,9 @@ export function OverdueListModal({ entries, stages, today, onOpenItem, onClose }
                   {item.title}
                 </span>
                 <span className="rm-overdue__when">
-                  {formatShortDate(deadline.date, today)} <span className="rm-dday rm-dday--overdue">{formatDday(daysLeft)}</span>
+                  {formatShortDate(deadline.date, today)} <span className={`rm-dday ${overdueLevel(item) === 'required' ? 'rm-dday--overdue' : 'rm-dday--late'}`}>
+                    {formatDday(daysLeft)}
+                  </span>
                 </span>
               </button>
             </li>

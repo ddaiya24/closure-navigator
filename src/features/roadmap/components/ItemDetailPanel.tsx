@@ -4,6 +4,7 @@ import type { ItemDeadline } from '../hooks/useRoadmapView'
 import { formatDday, formatLongDate, formatShortDate } from '../logic/format'
 import { getLinkedFeatureTarget } from '../logic/linkedFeature'
 import { ITEM_STATUS_LABELS, type ItemStatus } from '../logic/progress'
+import { overdueLevel } from '../logic/stats'
 import { Modal } from './Modal'
 import { StatusSelect } from './StatusSelect'
 
@@ -42,6 +43,7 @@ export function ItemDetailPanel({
   onClose,
 }: ItemDetailPanelProps) {
   const [notConnected, setNotConnected] = useState(false)
+  const level = overdue ? overdueLevel(item) : null
   const target = item.linkedFeature ? getLinkedFeatureTarget(item.linkedFeature) : null
   const titleId = `rm-detail-title-${item.id}`
   const { detail } = item
@@ -64,13 +66,18 @@ export function ItemDetailPanel({
       <div className="rm-detail__body">
         <p className="rm-detail__summary">{item.summary}</p>
 
-        <div className={`rm-detail__deadline ${overdue ? 'rm-detail__deadline--overdue' : ''}`}>
+        <div className={`rm-detail__deadline ${level ? `rm-detail__deadline--${level === 'required' ? 'overdue' : 'late'}` : ''}`}>
           {deadline ? (
             <>
               <span className="rm-label">{item.deadlineRule?.recommended ? '권장 시점' : '마감일'}</span>
               <span className="rm-detail__date">{formatLongDate(deadline.deadline.date)}</span>
               {status !== 'done' && status !== 'skipped' && (
-                <span className={`rm-dday ${overdue ? 'rm-dday--overdue' : ''}`}>{formatDday(deadline.daysLeft)}</span>
+                <span className={`rm-dday ${level ? `rm-dday--${level === 'required' ? 'overdue' : 'late'}` : ''}`}>
+                  {formatDday(deadline.daysLeft)}
+                </span>
+              )}
+              {level === 'recommended' && (
+                <p className="rm-muted rm-detail__note">권장 시점은 지났지만 지금 해도 괜찮아요. 되도록 서둘러 주세요.</p>
               )}
               {deadline.deadline.adjusted && (
                 <p className="rm-muted rm-detail__note">

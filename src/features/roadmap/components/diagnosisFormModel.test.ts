@@ -31,6 +31,7 @@ function storeLeasedWithStaff(): DiagnosisFormValues {
     closureDate: '2027-02-26',
     lease: 'leased',
     leaseEndDate: '2027-06-30',
+    leaseNoticeMonths: '3',
     area: '20',
     areaUnit: 'pyeong',
     employees: 'yes',
@@ -83,6 +84,15 @@ describe('조건부 질문', () => {
 })
 
 describe('필수 항목 검사', () => {
+  it('해지 통보 기간은 임차일 때만 1~12개월 정수로 검사한다', () => {
+    const errorOf = (v: Partial<DiagnosisFormValues>) => validateStep({ ...storeLeasedWithStaff(), ...v }, 1).leaseNoticeMonths
+    expect(errorOf({ leaseNoticeMonths: '' })).toBeUndefined()
+    expect(errorOf({ leaseNoticeMonths: '1' })).toBeUndefined()
+    expect(errorOf({ leaseNoticeMonths: '12' })).toBeUndefined()
+    for (const bad of ['0', '13', '1.5', '-2']) expect(errorOf({ leaseNoticeMonths: bad }), bad).toBeDefined()
+    expect(errorOf({ lease: 'owned', leaseNoticeMonths: '99' })).toBeUndefined()
+  })
+
   it('빈 폼은 1단계 필수 4개가 걸린다', () => {
     expect(Object.keys(validateStep(emptyFormValues(), 0)).sort()).toEqual(
       ['businessType', 'closureDate', 'closureStatus', 'industry'].sort(),
@@ -134,7 +144,7 @@ describe('저장할 진단 정보로 바꾸기', () => {
       isLeased: true,
       leaseEndDate: '2027-06-30',
       storeAreaM2: 66.12, // 20평
-      leaseNoticeMonths: 2,
+      leaseNoticeMonths: 3,
       hasEmployees: true,
       employeeCount: 3,
       businessLoan: 'policy',
@@ -182,6 +192,13 @@ describe('저장할 진단 정보로 바꾸기', () => {
     expect(d.hasEmployees).toBe(false)
   })
 
+  it('해지 통보 기간: 비우면 기본 2개월, 임차가 아니면 입력값 대신 이전 값', () => {
+    expect(toDiagnosis({ ...storeLeasedWithStaff(), leaseNoticeMonths: '' }, null, TODAY).leaseNoticeMonths).toBe(2)
+    const previous = { ...createMockDiagnosis(TODAY), leaseNoticeMonths: 4 }
+    expect(toDiagnosis({ ...storeLeasedWithStaff(), leaseNoticeMonths: '' }, previous, TODAY).leaseNoticeMonths).toBe(4)
+    expect(toDiagnosis({ ...storeLeasedWithStaff(), lease: 'owned', leaseNoticeMonths: '6' }, previous, TODAY).leaseNoticeMonths).toBe(4)
+  })
+
   it('고용보험을 아니오로 바꾸면 가입 기간을 저장하지 않는다', () => {
     const d = toDiagnosis({ ...storeLeasedWithStaff(), selfEmployedInsurance: 'no' }, null, TODAY)
     expect(d).not.toHaveProperty('selfEmployedInsuranceMonths')
@@ -198,6 +215,7 @@ describe('기존 진단 정보 수정', () => {
       storeType: 'store',
       lease: 'leased',
       leaseEndDate: previous.leaseEndDate,
+      leaseNoticeMonths: '3',
       area: '66',
       areaUnit: 'm2',
       employees: 'yes',
@@ -214,7 +232,7 @@ describe('기존 진단 정보 수정', () => {
     expect(toFormValues(legacy)).toMatchObject({ yellowUmbrella: 'yes', selfEmployedInsurance: 'no', employees: 'yes' })
   })
 
-  it('그대로 다시 저장하면 폼이 다루지 않는 필드(사업자등록번호, 해지 통보 기간)는 보존된다', () => {
+  it('그대로 다시 저장하면 폼이 다루지 않는 필드(사업자등록번호)와 해지 통보 기간이 보존된다', () => {
     const saved = toDiagnosis(toFormValues(previous), previous, TODAY)
     expect(saved.businessNumber).toBe(previous.businessNumber)
     expect(saved.leaseNoticeMonths).toBe(3)

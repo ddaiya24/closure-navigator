@@ -10,9 +10,11 @@ import type { ItemStatus, RoadmapProgress } from './progress'
 import {
   calculateOverallProgress,
   calculateStageProgress,
+  countOverdueByLevel,
   findNewlyOverdue,
   findOverdueItems,
   findThisWeekItems,
+  overdueLevel,
 } from './stats'
 
 // 폐업 예정일 2027-02-12(금), 오늘 2027-02-10(수)
@@ -175,5 +177,40 @@ describe('폐업일 변경', () => {
 
   it('늦추면 새로 지난 항목이 없다', () => {
     expect(findNewlyOverdue(groups, progress, after, before, noHolidays, TODAY)).toEqual([])
+  })
+})
+
+describe('마감 지남의 무게', () => {
+  const closure = (offset: number, recommended?: boolean): DeadlineRule => ({
+    base: 'closureDate',
+    kind: 'offsetDays',
+    value: offset,
+    shift: 'forward',
+    ...(recommended && { recommended }),
+  })
+
+  it('권장 시점은 recommended, 그 밖의 기한은 required', () => {
+    expect(overdueLevel(item('a', 'decide', undefined, closure(-10, true)))).toBe('recommended')
+    expect(overdueLevel(item('b', 'decide', undefined, closure(-10)))).toBe('required')
+  })
+
+  it('실제 데이터: 사업자 폐업신고는 필수, 자금 정리는 권장', () => {
+    const byId = new Map(ROADMAP_ITEMS.map((i) => [i.id, i]))
+    expect(overdueLevel(byId.get('report.business-closure')!)).toBe('required')
+    expect(overdueLevel(byId.get('decide.check-finances')!)).toBe('recommended')
+  })
+
+  it('마감 지난 항목을 무게별로 센다', () => {
+    const groups = [
+      group('decide', [
+        item('req', 'decide', undefined, closure(-10)),
+        item('rec1', 'decide', undefined, closure(-5, true)),
+        item('rec2', 'decide', undefined, closure(-20, true)),
+        item('future', 'decide', undefined, closure(5, true)),
+      ]),
+    ]
+    const overdue = findOverdueItems(groups, {}, diagnosis, noHolidays, TODAY)
+    expect(countOverdueByLevel(overdue)).toEqual({ required: 1, recommended: 2 })
+    expect(countOverdueByLevel([])).toEqual({ required: 0, recommended: 0 })
   })
 })

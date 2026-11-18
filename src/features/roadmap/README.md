@@ -25,7 +25,7 @@ src/features/roadmap/
 │   ├── buildRoadmap.ts     진단 기반 항목 필터링 + extraItems 합치기 + 의존 관계 정리
 │   ├── dependencies.ts     완료 전 선행 항목 검사 (checkDependencies)
 │   ├── progress.ts         진행 상태 타입과 상태 변경
-│   ├── stats.ts            진행률, 이번 주 할 일, 마감 지남, 일정 변경으로 새로 지난 항목
+│   ├── stats.ts            진행률, 이번 주 할 일, 마감 지남(필수/권장 구분), 일정 변경으로 새로 지난 항목
 │   ├── linkedFeature.ts    다른 기능 이동 주소·버튼 문구 (routes.ts 사용)
 │   └── format.ts           날짜·D-day 표시 문구
 ├── store/progressStore.ts  진행 상태 저장소 (localStorage)

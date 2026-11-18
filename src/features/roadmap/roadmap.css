@@ -16,6 +16,9 @@
   --rm-warn-soft: #fff1d6;
   --rm-danger: #c0321f;
   --rm-danger-soft: #fde8e4;
+  /* 권장 시점 지남: 마감 임박(warn)보다 진하고 마감 지남(danger)보다 약한 주황 */
+  --rm-late: #a84400;
+  --rm-late-soft: #ffe7d4;
   --rm-holiday: #5b4fb0;
   --rm-holiday-soft: #ece9fb;
   --rm-radius: 14px;
@@ -41,6 +44,8 @@
     --rm-warn-soft: #3a2e17;
     --rm-danger: #ff8a78;
     --rm-danger-soft: #3d1f1a;
+    --rm-late: #ffa463;
+    --rm-late-soft: #3d2614;
     --rm-holiday: #b4a9f5;
     --rm-holiday-soft: #2a2645;
     color-scheme: dark;
@@ -92,6 +97,11 @@
 .rm-tag--danger {
   background: var(--rm-danger-soft);
   color: var(--rm-danger);
+}
+
+.rm-tag--late {
+  background: var(--rm-late-soft);
+  color: var(--rm-late);
 }
 
 .rm-tag--holiday {
@@ -254,7 +264,7 @@
 
 .rm-summary__counts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
   gap: 12px;
 }
 
@@ -284,6 +294,14 @@
 
 .rm-count--warn .rm-count__value {
   color: var(--rm-warn);
+}
+
+.rm-count--late {
+  background: var(--rm-late-soft);
+}
+
+.rm-count--late .rm-count__value {
+  color: var(--rm-late);
 }
 
 .rm-count--danger {
@@ -366,6 +384,11 @@
   color: var(--rm-danger);
 }
 
+.rm-dday--late {
+  background: var(--rm-late-soft);
+  color: var(--rm-late);
+}
+
 /* ───────── 단계 ───────── */
 
 .rm-stage {
@@ -425,6 +448,10 @@
 
 .rm-item--overdue .rm-item__title {
   color: var(--rm-danger);
+}
+
+.rm-item--late {
+  border-left-color: var(--rm-late);
 }
 
 .rm-item--done .rm-item__title,
@@ -741,6 +768,10 @@ html:has(.rm-modal[open]) {
 
 .rm-detail__deadline--overdue {
   background: var(--rm-danger-soft);
+}
+
+.rm-detail__deadline--late {
+  background: var(--rm-late-soft);
 }
 
 .rm-detail__date {

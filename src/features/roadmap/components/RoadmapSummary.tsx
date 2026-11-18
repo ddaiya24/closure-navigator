@@ -1,5 +1,5 @@
 import { formatDday, formatShortDate } from '../logic/format'
-import type { DeadlineEntry, ProgressRate } from '../logic/stats'
+import type { DeadlineEntry, OverdueLevel, ProgressRate } from '../logic/stats'
 import { ClosureDateEditor } from './ClosureDateEditor'
 import { ProgressBar } from './ProgressBar'
 
@@ -7,12 +7,13 @@ interface RoadmapSummaryProps {
   closureDate: string
   overall: ProgressRate
   thisWeek: readonly DeadlineEntry[]
-  overdueCount: number
+  /** 마감 지난 항목 수 (꼭 지켜야 하는 기한 / 권장 시점) */
+  overdueCounts: Record<OverdueLevel, number>
   today: string
   onChangeClosureDate: (date: string) => void
 }
 
-export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCount, today, onChangeClosureDate }: RoadmapSummaryProps) {
+export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCounts, today, onChangeClosureDate }: RoadmapSummaryProps) {
   return (
     <section className="rm-summary" aria-label="요약">
       <div className="rm-card rm-summary__main">
@@ -34,9 +35,13 @@ export function RoadmapSummary({ closureDate, overall, thisWeek, overdueCount, t
             <span className="rm-count__value">{thisWeek.length}</span>
             <span className="rm-count__label">마감 임박 (D-7 이내)</span>
           </div>
-          <div className={`rm-count ${overdueCount > 0 ? 'rm-count--danger' : ''}`}>
-            <span className="rm-count__value">{overdueCount}</span>
+          <div className={`rm-count ${overdueCounts.required > 0 ? 'rm-count--danger' : ''}`}>
+            <span className="rm-count__value">{overdueCounts.required}</span>
             <span className="rm-count__label">마감 지남</span>
+          </div>
+          <div className={`rm-count ${overdueCounts.recommended > 0 ? 'rm-count--late' : ''}`}>
+            <span className="rm-count__value">{overdueCounts.recommended}</span>
+            <span className="rm-count__label">권장 시점 지남</span>
           </div>
         </div>
       </div>
