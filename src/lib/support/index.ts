@@ -14,6 +14,7 @@ export {
   type RuleOp,
   type RuleResult,
   type RuleScalar,
+  type RuleStatus,
   type RuleUserValue,
   type SupportApply,
   type SupportBasis,

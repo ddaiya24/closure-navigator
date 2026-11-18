@@ -58,6 +58,12 @@ describe('explainRuleResult', () => {
     expect(explainRuleResult(evaluateRule(sales, diagnosis()), sales)).toBe('? 연 매출을 입력하지 않았어요')
   })
 
+  it('폐업 후 충족: ⏳ 폐업하면 만족해요', () => {
+    const rule: EligibilityRule = { id: 'c', field: 'closureStatus', op: 'eq', value: 'closed', label: '폐업 완료' }
+    const result = evaluateRule(rule, diagnosis({ closureStatus: 'decided' }))
+    expect(explainRuleResult(result, rule)).toBe('⏳ 폐업하면 만족해요: 폐업 진행 상태 폐업 예정 (조건: 폐업 완료)')
+  })
+
   it('원래 조건이 없는 결과(지역 공고)는 결과의 label을 조건으로 쓴다', () => {
     const result: RuleResult = { ruleId: PROGRAM_REGION_RULE_ID, label: '서울특별시 소재 사업장', status: 'fail', userValue: '부산광역시' }
     expect(explainRuleResult(result)).toBe('✘ 서울특별시 소재 사업장 부산광역시 (조건: 서울특별시 소재 사업장)')
@@ -76,6 +82,10 @@ describe('explainUnmapped / explainVerdict / explainMatch', () => {
       '맞지 않는 조건이 1개 있어요.',
     )
     expect(explainVerdict(matchProgram(yellow, diagnosis(), {}, TODAY), yellow)).toBe('직접 확인할 조건 3개가 있어요.')
+    const allowance = SUPPORT_PROGRAMS.find((p) => p.id === 'hope-return-reemployment-allowance')!
+    expect(explainVerdict(matchProgram(allowance, diagnosis({ closureStatus: 'decided' }), {}, TODAY), allowance)).toBe(
+      `폐업하면 신청할 수 있어요. 직접 확인할 조건 ${allowance.unmappedConditions.length}개가 있어요.`,
+    )
     const plain: SupportProgram = { ...yellow, unmappedConditions: [] }
     expect(explainVerdict(matchProgram(plain, diagnosis(), {}, TODAY), plain)).toBe('확인한 조건을 모두 만족해요.')
   })

@@ -190,6 +190,9 @@ export interface SupportProgram {
 
 /* ───────── 판정 결과 ───────── */
 
+/** 조건 하나의 판정 상태 (RuleResult.status 설명 참고) */
+export type RuleStatus = 'pass' | 'fail' | 'unknown' | 'afterClosure'
+
 /** 사용자 값 (판정에 쓴 값, 표시용) */
 export type RuleUserValue = RuleScalar | null
 
@@ -197,11 +200,12 @@ export interface RuleResult {
   ruleId: string
   label: string
   /**
-   * - pass   : 조건을 만족함
-   * - fail   : 조건을 만족하지 않음
-   * - unknown: 값이 없거나 '모름'이라 판정할 수 없음
+   * - pass        : 조건을 만족함
+   * - fail        : 조건을 만족하지 않음
+   * - unknown     : 값이 없거나 '모름'이라 판정할 수 없음
+   * - afterClosure: 지금은 아니지만 폐업하면 만족함 (폐업 예정인 사용자 + '폐업 완료' 조건)
    */
-  status: 'pass' | 'fail' | 'unknown'
+  status: RuleStatus
   /** 판정에 쓴 사용자 값. 없으면 null */
   userValue: RuleUserValue
 }
@@ -209,7 +213,7 @@ export interface RuleResult {
 /**
  * 제도 하나의 판정 결과
  * - eligible  : 모든 조건을 만족함 (판정할 수 없는 조건 원문이 있으면 화면에서 함께 확인 요청)
- * - check     : 만족하지 않은 조건은 없지만 판정할 수 없는 조건이 있음 (추가 정보 필요)
+ * - check     : 만족하지 않은 조건은 없지만 판정할 수 없는 조건이나 폐업 후에야 만족하는 조건이 있음
  * - ineligible: 만족하지 않은 조건이 있음
  */
 export type ProgramVerdict = 'eligible' | 'check' | 'ineligible'

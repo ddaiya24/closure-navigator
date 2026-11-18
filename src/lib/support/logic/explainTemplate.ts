@@ -5,12 +5,13 @@
  * 예) '✔ 사업 운영 기간 3년 (조건: 1년 이상)'
  *     '✘ 노란우산공제 미가입 (조건: 가입)'
  *     "? 자영업자 고용보험 가입 여부를 입력하지 않았거나 '모름'으로 답했어요"
+ *     '⏳ 폐업하면 만족해요: 폐업 진행 상태 폐업 예정 (조건: 폐업 완료)'
  */
 import type { EligibilityRule, ProgramMatch, RuleResult, SupportProgram } from '../data/types'
 import { FIELD_META } from './fieldMeta'
 import { withEulReul } from './format'
 
-export const MARKS = { pass: '✔', fail: '✘', unknown: '?', manual: '!' } as const
+export const MARKS = { pass: '✔', fail: '✘', unknown: '?', afterClosure: '⏳', manual: '!' } as const
 
 /** 조건 부분 문구 (예: gte 1 → '1년 이상', in → '서울특별시·경기도 중 하나') */
 export function describeCondition(rule: EligibilityRule): string {
@@ -47,6 +48,7 @@ export function explainRuleResult(result: RuleResult, rule?: EligibilityRule): s
 
   const name = meta?.name ?? result.label
   const value = meta ? meta.format(result.userValue) : String(result.userValue)
+  if (result.status === 'afterClosure') return `${MARKS.afterClosure} 폐업하면 만족해요: ${name} ${value} (조건: ${condition})`
   const mark = result.status === 'pass' ? MARKS.pass : MARKS.fail
   return `${mark} ${name} ${value} (조건: ${condition})`
 }
@@ -60,6 +62,7 @@ export function explainUnmapped(text: string): string {
 export function explainVerdict(match: ProgramMatch, program: SupportProgram): string {
   const fails = match.ruleResults.filter((r) => r.status === 'fail').length
   const unknowns = match.ruleResults.filter((r) => r.status === 'unknown').length
+  const afterClosure = match.ruleResults.some((r) => r.status === 'afterClosure')
   const manual = program.unmappedConditions.length
   switch (match.verdict) {
     case 'eligible':
@@ -71,7 +74,11 @@ export function explainVerdict(match: ProgramMatch, program: SupportProgram): st
         unknowns > 0 && `정보가 더 필요한 조건 ${unknowns}개`,
         manual > 0 && `직접 확인할 조건 ${manual}개`,
       ].filter(Boolean)
-      return parts.length > 0 ? `${parts.join(', ')}가 있어요.` : '모집이 시작되면 다시 확인해 주세요.'
+      const sentences = [
+        afterClosure && '폐업하면 신청할 수 있어요.',
+        parts.length > 0 && `${parts.join(', ')}가 있어요.`,
+      ].filter(Boolean)
+      return sentences.length > 0 ? sentences.join(' ') : '모집이 시작되면 다시 확인해 주세요.'
     }
   }
 }

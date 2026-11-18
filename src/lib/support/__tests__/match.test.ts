@@ -99,9 +99,20 @@ describe('evaluateRule', () => {
   it('폐업 상태: 추가 질문이 없으면 진단의 이미 신고함 → closed, 고민 중·결정함 → planned', () => {
     const rule: EligibilityRule = { id: 'c', field: 'closureStatus', op: 'eq', value: 'closed', label: '폐업 완료' }
     expect(evaluateRule(rule, diagnosis({ closureStatus: 'reported' })).status).toBe('pass')
-    expect(evaluateRule(rule, diagnosis({ closureStatus: 'decided' })).status).toBe('fail')
+    // 폐업 예정 + '폐업 완료' 조건 → 폐업하면 만족 (fail 아님)
+    expect(evaluateRule(rule, diagnosis({ closureStatus: 'decided' }))).toMatchObject({ status: 'afterClosure', userValue: 'planned' })
     expect(evaluateRule(rule, diagnosis({ closureStatus: undefined })).status).toBe('unknown')
     expect(evaluateRule(rule, diagnosis({ closureStatus: 'decided' }), { closureStatus: 'closed' }).status).toBe('pass')
+  })
+
+  it("폐업 후 충족(afterClosure)은 '폐업 완료'만 요구하는 조건에서만 생긴다", () => {
+    const planned = diagnosis({ closureStatus: 'considering' })
+    const rule = (r: Pick<EligibilityRule, 'op' | 'value'>) => ({ id: 'c', field: 'closureStatus', label: '-', ...r }) as EligibilityRule
+    expect(evaluateRule(rule({ op: 'in', value: ['closed'] }), planned).status).toBe('afterClosure')
+    expect(evaluateRule(rule({ op: 'in', value: ['closed', 'planned'] }), planned).status).toBe('pass')
+    expect(evaluateRule(rule({ op: 'eq', value: 'planned' }), planned).status).toBe('pass')
+    // '폐업 예정'만 받는 조건인데 이미 폐업했으면 그냥 fail (되돌릴 수 없음)
+    expect(evaluateRule(rule({ op: 'eq', value: 'planned' }), diagnosis({ closureStatus: 'reported' })).status).toBe('fail')
   })
 
   it('면적: 추가 질문이 없으면 진단의 ㎡를 평으로 바꿔 쓴다', () => {
@@ -197,6 +208,22 @@ describe('matchProgram', () => {
       expect(matchProgram(program({ region: '전국' }), noLocation, {}, TODAY).verdict).toBe('eligible')
       expect(matchProgram(program(), noLocation, {}, TODAY).ruleResults).toEqual([])
     })
+  })
+
+  it('폐업 예정인 사용자에게 폐업 후 받는 제도(전직장려수당)는 해당 없음이 아니라 check', () => {
+    const allowance = programById('hope-return-reemployment-allowance')
+    const planned = matchProgram(allowance, diagnosis({ closureStatus: 'decided' }), {}, TODAY)
+    expect(planned.verdict).toBe('check')
+    expect(planned.ruleResults[0].status).toBe('afterClosure')
+    expect(planned.missingFields).toEqual([]) // 모르는 값이 아니므로 추가 질문 대상이 아니다
+    // 같은 사용자가 다른 조건에서 실패하면 그대로 ineligible
+    const withFail = program({
+      rules: [
+        { id: 'c', field: 'closureStatus', op: 'eq', value: 'closed', label: '폐업 완료' },
+        { id: 'l', field: 'isLeased', op: 'eq', value: false, label: '임차 아님' },
+      ],
+    })
+    expect(matchProgram(withFail, diagnosis({ closureStatus: 'decided' }), {}, TODAY).verdict).toBe('ineligible')
   })
 
   it('모집 시작 전인 사업은 조건을 모두 만족해도 check', () => {

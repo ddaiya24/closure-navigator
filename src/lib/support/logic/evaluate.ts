@@ -8,6 +8,17 @@ import { formatRegion, readFieldValue, readRegion, type RegionValue } from './fi
 
 type Status = RuleResult['status']
 
+/**
+ * 폐업 예정인 사용자가 '폐업 완료'를 요구하는 조건을 만났는지.
+ * 폐업하면 만족하므로 fail이 아니라 afterClosure로 본다 (폐업 후 신청하는 제도가 '해당 없음'으로 숨지 않게).
+ */
+function requiresClosedOnly(rule: EligibilityRule): boolean {
+  if (rule.field !== 'closureStatus') return false
+  if (rule.op === 'eq') return rule.value === 'closed'
+  if (rule.op === 'in') return rule.value.includes('closed') && !rule.value.includes('planned')
+  return false
+}
+
 /** 전국 대상을 뜻하는 지역 값 */
 export const NATIONWIDE = '전국'
 
@@ -81,6 +92,7 @@ function evaluateScalar(rule: EligibilityRule, value: RuleScalar | null): Status
 /**
  * 자격 조건 하나를 판정한다.
  * - 'enrolledPrograms.yellowUmbrella' 같은 점 표기 필드도 읽는다
+ * - 폐업 예정인 사용자에게 '폐업 완료' 조건은 afterClosure (폐업하면 만족)
  * - exists: 값이 있으면 value(true: 있어야 함 / false: 없어야 함)대로, 값이 없으면 unknown
  *   (사용자가 답하지 않은 것과 정말 없는 것을 구분할 수 없으므로)
  * @param today 오늘 (YYYY-MM-DD). 주면 개업일로 운영 기간을 오늘 기준으로 다시 계산한다
@@ -101,5 +113,6 @@ export function evaluateRule(
     }
   }
   const value = readFieldValue(rule.field, diagnosis, extraInfo, today)
-  return { ruleId: rule.id, label: rule.label, status: evaluateScalar(rule, value), userValue: value }
+  const status = value === 'planned' && requiresClosedOnly(rule) ? 'afterClosure' : evaluateScalar(rule, value)
+  return { ruleId: rule.id, label: rule.label, status, userValue: value }
 }

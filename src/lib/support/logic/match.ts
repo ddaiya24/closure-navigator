@@ -50,7 +50,7 @@ function evaluateProgramRegion(program: SupportProgram, diagnosis: Diagnosis, ex
 /**
  * 제도 하나를 판정한다.
  * - 조건 중 fail이 하나라도 있으면 'ineligible'
- * - fail은 없고 unknown이 있거나, 진단으로 판정할 수 없는 조건 원문(unmappedConditions)이 있으면 'check'
+ * - fail은 없고 unknown·afterClosure(폐업 후 만족)가 있거나, 진단으로 판정할 수 없는 조건 원문(unmappedConditions)이 있으면 'check'
  * - 모두 pass면 'eligible'
  * - 지역 공고는 지역이 맞을 때만 대상, 사용자 지역을 모르면 'check' (전국이면 지역을 보지 않는다)
  * - 모집 시작 전인 사업은 조건을 모두 만족해도 'check'
@@ -75,7 +75,7 @@ export function matchProgram(
   let verdict: ProgramVerdict
   if (ruleResults.some((r) => r.status === 'fail')) verdict = 'ineligible'
   else if (
-    ruleResults.some((r) => r.status === 'unknown') ||
+    ruleResults.some((r) => r.status === 'unknown' || r.status === 'afterClosure') ||
     program.unmappedConditions.length > 0 ||
     getRecruitStatus(program, today) === 'upcoming'
   )

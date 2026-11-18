@@ -423,6 +423,10 @@
   color: var(--sp-warn);
 }
 
+.sp-reason--afterClosure {
+  color: var(--sp-accent);
+}
+
 /* ───────── 상세 ───────── */
 
 .sp-detail {
