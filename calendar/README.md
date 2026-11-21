@@ -1,174 +1,134 @@
-# 다음걸음 · 캘린더 MVP
+# 캘린더 — Next.js App Router / TypeScript
 
-소상공인 폐업 지원 앱에 통합하기 위한 HTML/CSS/JavaScript 캘린더입니다. 빌드·패키지 설치 없이 실행하며, 외부 글꼴을 불러오지 못해도 시스템 글꼴로 작동합니다. 법정 마감일 계산 및 Google Calendar 연동은 포함하지 않습니다.
+캘린더 전용 worktree의 `feature/community-calendar`에서 작업했습니다. 이 브랜치는 공통 Next.js 기반이 없는 상태이므로 `calendar/` 내부에만 실행 구조·React 모듈·팀용 연결 파일을 추가했습니다. 기존 HTML/JS는 `dist/`에 그대로 보존했습니다. 다른 팀원 코드·공통 파일·원본 캘린더 프로젝트는 수정하지 않았습니다.
 
 ## 실행
 
-Node.js 20 이상에서 프로젝트 폴더를 열고 실행합니다.
-
 ```sh
-npm start
+cd /Users/heesunyoum/Documents/GitHub/closure-navigator-calendar-nextjs/calendar
+npm ci
+npm run dev -- -p 3002
 ```
 
-- 캘린더: http://localhost:3000
-- 임시 연동 페이지: http://localhost:3000/roadmap.html
-- 종료: 터미널에서 Ctrl+C
-- 포트 변경: `PORT=3001 npm start`
-- 자동 테스트: `npm test`
+- 캘린더: http://localhost:3002/calendar
+- 다른 페이지 등록 테스트: http://localhost:3002/calendar/integration-test
+- 단독 앱 `/`는 `/calendar`로 이동합니다.
+- 단독 실행에는 로드맵 소스가 없으므로 개인 일정만 표시합니다. 로드맵 일정이 있는 것처럼 샘플을 자동 생성하지 않습니다.
 
-ES 모듈을 사용하므로 HTML을 파일로 직접 열지 말고 HTTP 서버를 사용하세요. 서버는 `dist/`만 제공합니다.
+```sh
+npm test                    # Vitest: 캘린더 날짜·저장·로드맵 투영
+npm run typecheck           # TypeScript strict 검사
+npm run build              # Next.js 프로덕션 빌드
+npm run start -- -p 3002    # 빌드 결과 실행
+PLAYWRIGHT_CHANNEL=chrome npm run test:browser
+```
 
-## 구현 기능
+Next 16.4.6 / React·React DOM 19.3.1 / TypeScript 7.0.2 / Vitest 5.1.0은 읽기 전용으로 확인한 팀 잠금 파일과 같은 버전입니다. 팀의 버전·설정·루트 파일은 변경하지 않았습니다. CSS Modules를 사용하므로 Tailwind나 새 UI 패키지는 추가하지 않았습니다. Noto Sans KR은 기존 앱과 같은 Google Fonts 주소를 쓰며, 오프라인이면 시스템 글꼴로 표시합니다.
 
-월 이동·오늘 이동, 월별 일정/완료/미완료 집계, 날짜별 목록, 일정 등록·수정·삭제, 완료 체크, 네 가지 종류별 색상, 모바일 반응형 화면을 제공합니다. 긴 제목은 캘린더에서 줄이고 날짜별 목록에서 전체 내용을 표시합니다. 하루에 세 개 이상이면 더 보기 개수를 표시합니다. 초기 샘플 데이터는 자동 생성하지 않습니다.
-
-## 파일 구조
+## 구조
 
 ```text
-dist/
-  index.html             캘린더 화면
-  roadmap.html           다른 페이지를 가정한 임시 연동 화면
-  styles.css             공통 스타일과 반응형 레이아웃
-  js/
-    schedule-store.js    일정 서비스·검증·localStorage 어댑터·변경 구독
-    dates.js             로컬 날짜와 달력 계산
-    ui.js                공통 편집 모달·일정 카드
-    calendar.js          월간 캘린더 화면 제어
-    roadmap.js           임시 연동 페이지 제어
-server.js                의존성 없는 로컬 정적 서버
- tests/schedules.test.js 데이터 저장과 날짜 처리 테스트
+src/app/                              캘린더 단독 Next.js 실행 껍데기
+  calendar/page.tsx                    개인 일정 캘린더
+  calendar/integration-test/page.tsx   임시 개인 일정 연동 화면
+src/components/calendar/
+  CalendarPage.tsx                     화면 상태·이벤트·데이터 합성
+  MonthCalendar.tsx                    월간 달력
+  ScheduleEditor.tsx                   controlled form / native dialog
+  ScheduleCard.tsx                     개인 일정·로드맵 일정 표시와 액션
+  Calendar.module.css                 .root 내부로 제한된 기존 스타일
+  hooks/useSchedules.ts               저장 변경 구독·한국 날짜 갱신
+src/lib/calendar/
+  types.ts / dates.ts                  타입·KST 날짜·D-day
+  store.ts                            개인 일정 CRUD·저장소 교체 지점
+  roadmap.ts                          view → 날짜 있는 일정 (순수 투영)
+  index.ts                            서버에서도 import 가능한 공개 진입점
+integration/
+  RoadmapCalendarPage.tsx              실제 팀 훅을 사용하는 client 연결 컴포넌트
+  page.tsx                            팀 /calendar 라우트 진입점
+  roadmap.test.ts                      실제 useRoadmapView를 호출하는 통합 테스트
+scripts/prepare-team-validation.py     읽기 전용 팀 스냅샷 검증 준비
+browser-tests-next/                    실제 Chrome E2E
 ```
 
-## 팀원 연동 방법
+React의 상태·props·이벤트로 화면을 렌더링합니다. `querySelector`/`innerHTML`/`replaceChildren`로 캘린더 DOM을 그리지 않습니다. dialog.showModal/close만 React ref를 통해 사용합니다. 브라우저 저장은 mount 이후 실행하므로 SSR에서 window/localStorage를 읽지 않습니다.
 
-다른 페이지에서도 같은 모듈을 import하세요. localStorage를 직접 수정하지 말고 서비스 함수를 사용해야 같은 화면의 변경 알림도 전달됩니다. 아래 경로는 dist 바로 아래 HTML 기준입니다.
+## 실제로 확인한 로드맵 날짜와 완료 상태
 
-```js
-import { schedules, subscribe } from './js/schedule-store.js';
+참고한 팀 브랜치: `feature/roadmap`, 커밋 `f2884e5a3d48b2cde837658c3c3fa3a6300f4170`. `useRoadmapView.ts` 전체를 읽었습니다.
 
-const item = await schedules.create({
-  title: '폐업 지원 상담',
-  date: '2026-11-12',
-  description: '준비 서류 확인',
-  category: 'support',
-  completed: false,
-  is_important: true
-});
+1. `src/components/roadmap/hooks/useRoadmapView.ts` 40–44행: `buildRoadmap(diagnosis, ROADMAP_ITEMS, extraItems)`의 그룹을 펼친 `view.items`가 현재 진단의 표시 항목입니다. 원본 전체 ROADMAP_ITEMS를 무조건 표시하지 않습니다.
+2. 같은 파일 47–55행: 각 항목의 `deadlineRule`을 `calculateDeadline(item.deadlineRule, diagnosis, holidays)`에 전달하고, 성공한 결과만 원본 `item.id` 키의 `view.deadlines`에 넣습니다.
+3. 실제 날짜는 **`view.deadlines.get(item.id)?.deadline.date`**입니다. `deadline.originalDate`는 보정 전 날짜이며 캘린더 날짜로 사용하지 않습니다. `date`는 주말·공휴일 보정이 끝난 `YYYY-MM-DD`입니다. 규칙이 없거나 기준일 부족으로 계산할 수 없으면 제외합니다.
+4. `src/lib/roadmap/logic/progress.ts`의 **`getItemStatus(progress, item.id)`**는 `progress[item.id]?.status ?? 'todo'`를 반환합니다. 상태는 `todo / doing / done / skipped`입니다. `done`만 완료로 표시하고 `skipped`는 별도 '해당 없음'으로 보존합니다. 완료·해당 없음은 D-day에서 제외합니다.
+5. 연결 컴포넌트는 `useRoadmapProgress()`의 `progress`와 `setStatus(item.id, status)`를 그대로 사용합니다. 저장 출처는 `src/lib/roadmap/store/progressStore.ts`, 키는 `closure-navigator:roadmap-progress:v1`입니다. 완료 전에는 기존 `checkDependencies`로 선행 항목 경고를 확인합니다.
+6. 진단은 `useDiagnosis()`로 읽습니다. `closure-navigator:diagnosis:v1`의 변경·삭제를 공통 구독으로 받아 날짜·표시 항목을 다시 계산합니다. 별도 진단 복사본을 만들지 않습니다.
 
-await schedules.update(item.id, { date: '2026-11-13' });
-await schedules.update(item.id, { completed: true });
-const november = await schedules.list({ from: '2026-11-01', to: '2026-12-01' });
-// from 포함, to 제외. 인수 없이 list()를 호출하면 전체 조회.
-await schedules.remove(item.id);
+로드맵 날짜는 다시 계산하지 않고 실제 훅의 결과를 그대로 소비합니다. 캘린더 D-day의 '오늘'은 기존 기능대로 Asia/Seoul을 사용합니다. 로드맵 공통 `todayString()`이 기기 시간대를 사용한다는 차이는 공통 파일을 수정하지 않고 그대로 두었습니다. 기한 날짜 자체는 UTC 날짜 전용 공통 계산 결과이므로 동일합니다.
 
-const unsubscribe = subscribe(() => {
-  refreshSchedules().catch(console.error);
-});
-// 최초 렌더링은 직접 실행합니다. 화면 해제 시 unsubscribe() 호출.
-async function refreshSchedules() {
-  const items = await schedules.list();
-  // 각 페이지의 UI를 items로 갱신
-}
-await refreshSchedules();
+## 팀 앱에 연결하는 파일 (공통 파일 수정 없음)
+
+팀 Next.js 코드가 캘린더 브랜치에 아직 없으므로 자동 merge/copy하지 않았습니다. 팀 통합 담당자가 아래 **캘린더 전용 새 경로**를 연결하면 됩니다.
+
+| 캘린더 모듈 파일 | 팀 프로젝트 대상 |
+| --- | --- |
+| `src/components/calendar/` | `src/components/calendar/` |
+| `src/lib/calendar/` | `src/lib/calendar/` |
+| `integration/RoadmapCalendarPage.tsx` | `src/components/calendar/RoadmapCalendarPage.tsx` |
+| `integration/page.tsx` | `src/app/calendar/page.tsx` |
+| `src/app/calendar/integration-test/page.tsx` | `src/app/calendar/integration-test/page.tsx` (개발 검증용, 선택) |
+
+`src/app/layout.tsx`, `src/app/page.tsx`, `next.config.ts`, `tsconfig.json`, package 파일은 단독 실행용이므로 **팀 루트에 덮어쓰지 않습니다**. 기존 `/roadmap`과 팀 루트 레이아웃은 유지합니다. 캘린더에서 로드맵으로 가는 링크는 이미 있는 `ROUTES.roadmap`을 사용합니다.
+
+팀이 `RoadmapPage`에 `extraItems`나 `relatedLinks`를 주입한다면 **같은 값**을 `<RoadmapCalendarPage extraItems={...} relatedLinks={...} />`에도 전달해야 두 화면의 표시 대상이 일치합니다. 기본 연결은 기본 로드맵 항목을 사용합니다.
+
+로드맵 원본에서만 제목·마감일을 관리하므로 가져온 항목은 캘린더에서 개인 일정처럼 수정·삭제하지 않습니다. 공통 진행 상태 선택, 중요 표시와 로드맵 원본 링크를 제공합니다. 개인 일정의 날짜 클릭·상단 등록·수정·삭제·완료 기능은 유지합니다.
+
+## 개인 일정 서비스와 데이터 보존
+
+```ts
+import { schedules, subscribeSchedules } from '@/lib/calendar'
+const row = await schedules.create({
+  title: '폐업 상담', date: '2026-12-01', description: '서류 확인',
+  category: 'support', completed: false, is_important: true,
+})
+await schedules.update(row.id, { date: '2026-12-02', completed: true })
+const rows = await schedules.list({ from: '2026-12-01', to: '2027-01-01' })
+await schedules.remove(row.id)
+const unsubscribe = subscribeSchedules(() => { /* 재조회 */ })
 ```
 
-모든 서비스 메서드는 Promise를 반환합니다. 입력·저장 오류는 reject되므로 화면에서 try/catch로 안내하세요. `update`는 부분 수정이며 ID와 생성 시각은 유지합니다. `create`에서 description은 빈 문자열, category는 other, completed는 false가 기본값입니다.
+저장 키 `closure-support.schedules.v1`, ID·생성/수정 시각·기존 필드 형식을 유지합니다. 중요 여부가 없는 옛 레코드는 false로 읽고 읽기만으로 원본을 덮어쓰지 않습니다. 손상된 데이터도 자동 삭제하지 않습니다. 같은 origin의 다른 탭은 storage 이벤트로 갱신합니다. origin/포트가 바뀌면 이전 저장소가 자동 이동하지 않습니다.
 
-### 저장 레코드
+**로드맵 일정은 이 배열에 추가하지 않습니다.** `view.items`와 `view.deadlines`, 공통 progress를 매번 화면용 객체로 투영하고 개인 일정 목록과 합성합니다. 가져온 항목의 중요 표시는 `closure-support.calendar-preferences.v1`에 `{ "원본 항목 ID": true }`처럼 ID와 boolean만 저장합니다. 날짜·제목·완료 상태를 중복 저장하지 않습니다.
 
-```json
-{
-  "id": "UUID",
-  "title": "폐업 지원 상담",
-  "date": "2026-11-12",
-  "description": "준비 서류 확인",
-  "category": "support",
-  "completed": false,
-  "is_important": false,
-  "createdAt": "2026-11-03T09:00:00.000Z",
-  "updatedAt": "2026-11-03T09:00:00.000Z"
-}
-```
+현재 확인한 팀 코드에는 공통 로그인·사용자 DB·Express API가 없습니다. 기존 server.js도 Express가 아닌 정적 HTTP 서버입니다. DB 연결/환경변수는 추가·복사하지 않았습니다. 향후 서버 API는 `ScheduleRepository`/서비스를 교체해 연결하며 인증된 사용자 ID는 서버에서 결정해야 합니다. 서버 비밀 값을 client component나 NEXT_PUBLIC 변수에 넣지 않습니다.
 
-- title: 공백 제거 후 1~100자
-- date: 실제 존재하는 날짜, `YYYY-MM-DD`, 연도 0001~9999. 시각 없는 로컬 날짜이며 UTC 변환하지 않습니다.
-- description: 최대 2,000자
-- category: `admin`(행정·신고), `finance`(정산·세무), `support`(지원·상담), `other`(기타)
-- is_important: boolean, 기본값 false (기존 저장 데이터도 호환)
-- completed: boolean
-- id/createdAt/updatedAt: 서비스가 생성·관리
+## 읽기 전용 팀 검증 재현
 
-저장 키는 `closure-support.schedules.v1`입니다. 같은 origin(프로토콜·호스트·포트)의 페이지가 같은 데이터를 공유합니다. 같은 탭은 구독 콜백, 다른 탭은 브라우저 storage 이벤트로 갱신합니다. 삭제나 수정도 같은 경로로 반영됩니다. 사이트를 서로 다른 포트에서 열면 데이터는 공유하지 않습니다.
-
-## 공통 API·DB로 전환
-
-화면은 `schedules.list/create/update/remove`와 `subscribe` 계약만 사용합니다. HTTP 어댑터/서비스를 추가해 이 계약을 유지하면 화면 변경을 최소화할 수 있습니다. 현재 read/write 어댑터는 로컬 저장용입니다. 서버에서는 전체 배열 read/write를 흉내 내지 말고 각 레코드 CRUD 엔드포인트를 사용하세요.
-
-| 메서드 | 제안 경로 | 의미 |
-| --- | --- | --- |
-| GET | /api/schedules?from=2026-11-01&to=2026-12-01 | 기간 조회 |
-| POST | /api/schedules | 등록, 저장된 레코드 반환 |
-| PATCH | /api/schedules/:id | 부분 수정, 저장된 레코드 반환 |
-| DELETE | /api/schedules/:id | 삭제 |
-
-DB는 위 필드에 `user_id`(기존 사용자 FK), 선택적으로 `roadmap_item_id`를 추가하고 `(user_id, date)` 인덱스를 권장합니다. 로드맵과 캘린더는 이 테이블을 함께 사용하며 별도 캘린더 복사본을 만들지 않습니다. 로그인 사용자 ID는 클라이언트 입력을 신뢰하지 말고 서버 세션에서 결정해야 합니다. 서버가 소유권 검사·입력 검증·시각 기록을 담당하도록 구현하세요. API 변경 성공 후 구독 알림을 보내고, 다른 탭·기기 실시간 동기화가 필요하면 BroadcastChannel 또는 서버 이벤트/재조회 정책을 별도로 도입하세요.
-
-## 현재 저장 방식의 한계
-
-현재 로그인·DB가 없는 공용 브라우저 프로토타입입니다. 로그인 사용자별 데이터 격리는 구현하지 않았으며 같은 브라우저 origin에서 공유됩니다. 다른 기기와 동기화되지 않고 브라우저 데이터를 지우면 사라집니다. 브라우저가 저장을 차단하거나 용량을 초과하면 화면에 오류를 표시합니다. 손상된 저장 데이터는 자동 덮어쓰지 않습니다. 같은 탭의 연속 변경은 순서대로 저장하지만 여러 탭에서 정확히 동시에 쓰는 경우 마지막 저장이 앞선 변경을 덮을 수 있습니다. 운영 환경에서는 서버의 레코드별 갱신과 충돌 처리가 필요합니다.
-
-## 수동 검증
-
-1. 캘린더에서 날짜 선택 → 일정 등록 → 해당 날짜 칸과 목록에서 표시 확인.
-2. 제목·날짜·종류·내용 수정 → 변경 전 날짜에서 사라지고 변경 날짜에 표시되는지 확인.
-3. 완료 체크 → 취소선·완료 집계 확인 → 새로고침 후 유지 확인.
-4. 임시 페이지와 캘린더를 같은 origin의 두 탭으로 열고 등록·수정·완료·삭제가 양방향으로 즉시 반영되는지 확인.
-5. 다음 달·이전 달·오늘 이동, 일정 없는 날짜, 하루 여러 일정, 모바일 너비에서 확인.
-6. 빈 제목·잘못된 날짜 입력이 저장되지 않는지 확인.
-
-## 중요 일정과 D-day (추가 기능)
-
-- 날짜 칸을 클릭하면 날짜별 목록을 갱신하면서 선택 날짜가 입력된 등록창을 엽니다. 취소/닫기로 목록을 확인할 수 있습니다. 기존 일정이 있어도 새 일정을 등록할 수 있습니다.
-- 오른쪽 위 `+ 일정 추가` 및 날짜별 목록의 추가 버튼은 같은 등록창을 사용합니다. 날짜를 직접 변경할 수 있습니다.
-- 등록·수정창의 `★ 중요 일정` 체크는 boolean 필드 `is_important`에 저장됩니다. 외부 페이지에서도 `schedules.create({title, date, is_important: true})` 또는 `schedules.update(id, {is_important: true})`를 사용하세요.
-- 기존 데이터에 이 필드가 없으면 조회 시 false를 적용합니다. 조회만으로 원본 저장 데이터를 덮어쓰지 않으며 다음 변경 때 기본값도 함께 저장합니다. 기존 레코드와 저장 키는 유지됩니다.
-- 하단 D-day는 모든 달의 미완료 중요 일정만 표시합니다. 오늘과의 일수 차이 절댓값이 작은 순서로 정렬하고, 같은 거리라면 미래 일정을 먼저 표시합니다. 오늘은 D-day, 미래는 D-N, 과거는 D+N입니다.
-- 오늘 날짜는 기기의 시간대와 관계없이 `Asia/Seoul`로 결정합니다. 일정 날짜 문자열을 UTC 날짜 일련번호로 바꿔 차이만 계산하므로 UTC 변환과 일광절약시간에 의한 하루 오차를 피합니다. 한국 자정 이후 30초 이내 또는 탭 재활성화 시 D-day를 갱신합니다.
-- 연동 테스트 페이지 역시 같은 중요 체크와 저장·완료·변경 알림을 사용합니다.
-
-브라우저 자동 테스트(개발 의존성 설치 필요):
+실제 팀 코드를 바꾸지 않고 그 HEAD의 추적된 소스만 별도 임시 폴더로 읽어옵니다. .git/.env/node_modules는 복사하지 않습니다. 팀 소스는 수정하지 않고 새 캘린더 경로만 추가합니다.
 
 ```sh
-npm install
-npx playwright install chromium
-npm run test:browser
+python3 scripts/prepare-team-validation.py /Users/heesunyoum/Documents/GitHub/closure-navigator
+cd /Users/heesunyoum/Documents/GitHub/closure-calendar-team-validation
+npm ci
+npm test
+npm run typecheck
+npm run build
+cd /Users/heesunyoum/Documents/GitHub/closure-navigator-calendar-nextjs/calendar
+CALENDAR_TEAM_VALIDATION=1 PLAYWRIGHT_CHANNEL=chrome npm run test:browser
 ```
 
-브라우저 테스트는 별도 3100 포트 서버를 자동 실행·종료하며, 실제 사용자 저장소 대신 격리된 브라우저 저장소를 사용합니다. 날짜 클릭 등록, 기존 일정이 있는 날짜 추가, 상단 등록, 수정·완료·삭제, 새로고침, 두 탭 동기화, 모바일 너비와 기존 데이터 호환을 확인합니다. 브라우저 시간대를 미국으로 설정해 한국 기준 동작도 확인합니다.
+검증 폴더가 이미 있으면 스크립트는 덮어쓰지 않고 중단합니다. 다른 새 절대 경로를 두 번째 인수로 지정할 수 있습니다. 이 경우 브라우저 검사에도 `CALENDAR_TEAM_ROOT=/새/검증경로`를 지정하세요. 검증본 메타데이터 `calendar-validation-source.json`에 읽어온 브랜치와 커밋을 기록합니다.
 
-이미 Google Chrome이 설치되어 있다면 브라우저 다운로드 없이 `PLAYWRIGHT_CHANNEL=chrome npm run test:browser`로 테스트할 수 있습니다. 이번 변경은 이 방식으로 브라우저 테스트 2개, `npm test`로 데이터·날짜 테스트 7개를 통과했습니다.
+공통 파일 연결이 나중에 필요한 부분: `src/lib/shared/routes.ts`에 calendar 경로 추가, 공통 메뉴에서 캘린더 링크 추가. 현재 공통 파일 수정은 하지 않았습니다. 재무·사진 기능은 이 로드맵 스냅샷에 없어 동시 실행 검증은 하지 못했습니다.
 
-## closure-navigator 팀 저장소 통합
+## 이전 HTML 버전
 
-이 모듈은 `calendar/` 내부에서 독립 실행하며 저장소 루트의 설정과 다른 기능을 변경하지 않습니다.
+`npm run start:legacy`, `npm run test:legacy`, `npm run test:browser:legacy`로 기존 버전을 실행/검증할 수 있습니다. legacy browser config는 기존 정적 서버를 사용합니다. 원본 파일은 재작성하지 않았습니다.
 
-저장소 루트에서:
+## 2026-11-21 복구 상태
 
-```sh
-npm --prefix calendar start
-# 브라우저: http://localhost:3000
-# 임시 연동 테스트: http://localhost:3000/roadmap.html
-npm --prefix calendar test
-```
+이전 임시 작업 폴더는 사라졌지만 Codex 기록의 파일 본문과 최종 수정 내용을 복구했습니다. 현재 작업 폴더는 프로젝트 옆 영구 경로이며, 기존 사라진 worktree 등록은 보존했습니다. 복구 범위·전체 변경 파일 목록은 `RECOVERY.md`, 새로 실행한 검사 결과는 `TEST_RESULTS.md`, 검사 이후 동일성 확인용 해시는 `VALIDATED_FILES.sha256`에 있습니다.
 
-브라우저 테스트가 필요하면 `cd calendar` 후 `npm ci`를 실행합니다. Chrome이 설치된 Mac에서는 `PLAYWRIGHT_CHANNEL=chrome npm run test:browser`를 사용할 수 있습니다. 일반 실행과 데이터 테스트에는 의존성 설치가 필요 없습니다.
-
-### 다른 팀 기능에서 사용하는 방법
-
-현재 서비스는 `dist/js/schedule-store.js`에 있습니다. 이 모듈의 `schedules.list/create/update/remove`와 `subscribe`를 공통 진입점으로 사용하세요. 실제 로드맵 기능은 아직 없으며 `roadmap.html`은 임시 연동 테스트 화면입니다.
-
-서로 다른 페이지가 같은 origin(프로토콜·호스트·포트)에서 제공되어야 localStorage와 탭 변경 알림을 공유합니다. 각 팀 기능을 별도 포트에서 실행하면 자동 공유되지 않습니다. 공통 서버가 만들어지면 캘린더 정적 파일을 그 서버에서 제공하고 모듈 경로를 연결해야 합니다. 라우터·메뉴·공통 서버 수정은 이번 통합에 포함하지 않았습니다.
-
-로그인·DB·API가 정해지면 화면에서 사용하는 서비스 계약을 유지하면서 레코드별 HTTP API를 구현하세요. 현재 전체 배열 read/write 어댑터를 그대로 서버에 적용하지 않습니다. 사용자 식별은 서버 세션에서 처리하고 조회·수정·삭제마다 소유권을 검사해야 합니다.
-
-저장 키와 기존 데이터 형식은 유지했습니다. 기존 앱과 주소·포트가 같다면 같은 브라우저 저장소를 사용하고, 주소가 바뀌면 데이터가 자동 이전되지 않습니다. 원본 폴더의 소스, 저장소 공통 파일, 다른 기능 및 브랜치는 이 통합에서 변경하지 않습니다.
+GitHub 업로드는 아직 하지 않았습니다. 복구 기록의 과거 테스트 결과와 이번 재검증 결과를 구분해 표시했습니다.
