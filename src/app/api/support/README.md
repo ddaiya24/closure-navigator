@@ -16,3 +16,20 @@
 - 키워드(폐업·재기·재창업·사업정리·소상공인)가 제목이나 사업 개요에 있는 공고만, id 중복 제거
 - 기업마당 응답은 하루 단위로 캐시한다
 - 인증키를 받으면 처음 호출해서 실제 응답 모양과 `BIZINFO_SEARCH_COUNT`(지금 500)를 확인할 것
+
+## `POST /api/support/explain`
+
+판정 이유를 AI 문장 1~2개로 풀어 준다 (`src/lib/support/server/claudeExplain.ts`, 형식·검사는 `src/lib/support/logic/explainAi.ts`).
+화면은 이 라우트를 직접 부르지 않고 `explain(match, program)`(`src/lib/support/logic/explainer.ts`)만 부른다.
+
+- 필요한 환경변수: `.env.local`의 `ANTHROPIC_API_KEY` (없으면 호출하지 않고 템플릿 문장), `ANTHROPIC_MODEL`(비우면 `claude-opus-5-5`)
+- 요청: `{ programName, verdict, conditions: [{ label, status, userValue }] }` — 판정 결과만.
+  `status`는 `pass | fail | unknown | afterClosure | manual`(직접 확인 조건), `userValue`는 '4년'·'임차' 같은 표시 문구 또는 null.
+  다른 키가 있으면(사업자등록번호 등) 400, 본문 6,000자·조건 30개·라벨 200자를 넘으면 400/413
+- 응답: `{ ok: true, text }` 또는 `{ ok: false, reason: 'missing-key' | 'invalid-request' | 'api-error' | 'inconsistent' | 'empty' }`
+  (형식 오류 외에는 200 — 화면은 `ok: false`면 템플릿 문장을 쓴다)
+- Claude API: `fetch`로 직접 호출(`anthropic-version: 2026-10-21`), effort `low`, `max_tokens` 1024(생각 포함), 거절 시 서버 측 대체 모델(`fallbacks: 'default'`)
+- 판정과 모순되는 문장(해당 없음인데 '대상입니다' 등)은 `inconsistent`로 버린다. 브라우저에서도 한 번 더 검사한다
+- 같은 입력(모델 포함)은 서버 메모리에 캐시(최대 500개)하고, 동시에 들어온 같은 요청은 한 번만 호출한다.
+  성공·모순 결과만 캐시하고 네트워크·API 오류는 다음 요청 때 다시 시도한다. 서버를 다시 켜면 캐시는 비워진다
+- 비용: 카드가 화면에 보일 때 한 장씩 차례로 요청한다(동시 1개). 같은 판정 결과는 브라우저·서버 양쪽에서 다시 부르지 않는다

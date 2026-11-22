@@ -13,10 +13,11 @@ src/components/support/        화면 ('use client')
 ├── index.ts                   화면 공개 API (SupportPage, RoadmapWithSupport, useSupportExtraInfo + '@/lib/support' 전체)
 ├── SupportPage.tsx            매칭 결과 화면 (요약·예상 수령액·추가 질문·결과 세 그룹)
 ├── ExtraQuestions.tsx         추가 질문
-├── ProgramCard.tsx            제도 카드 (판정 이유, 누르면 상세, AI 정리 표시·최신 공고 링크)
+├── ProgramCard.tsx            제도 카드 (AI 판정 이유 → '자세히'로 조건별 판정, 누르면 상세, AI 정리 표시·최신 공고 링크)
 ├── LatestAnnouncements.tsx    기업마당 최신 공고 (정리한 공고는 판정 결과와 함께)
 ├── RoadmapWithSupport.tsx     매칭 결과를 할 일로 더한 로드맵
-├── hooks/                     useSupportExtraInfo, useSupportChecklist, useHydrated, useSupportPrograms(판정할 제도 합치기)
+├── hooks/                     useSupportExtraInfo, useSupportChecklist, useHydrated, useSupportPrograms(판정할 제도 합치기),
+│                              useExplanation(판정 이유 문장 — 보이는 카드부터 한 장씩 요청)
 └── styles/support.css         sp- 접두사
 
 src/lib/support/               순수 로직 (서버·브라우저 공용)
@@ -25,8 +26,9 @@ src/lib/support/               순수 로직 (서버·브라우저 공용)
 │                              announcements.structured.json(AI 구조화 공고, scripts/support가 만듦)
 ├── logic/                     fieldValue·evaluate·match(자격 판정), explainTemplate(판정 이유 문장),
 │                              estimate(예상 수령액), toRoadmapItems(로드맵 연결), extraQuestions, format, fieldMeta,
-│                              announcements(기업마당), aiStructure(구조화 검증), structuredPrograms(구조화 공고 합치기)
-├── server/                    서버 전용 (node:fs) — loadStructuredPrograms. index.ts에서 내보내지 않는다
+│                              announcements(기업마당), aiStructure(구조화 검증), structuredPrograms(구조화 공고 합치기),
+│                              explainAi(AI 설명 요청 형식·검증·모순 검사), explainer(화면이 부르는 explain)
+├── server/                    서버 전용 — loadStructuredPrograms(node:fs), claudeExplain(Claude API). index.ts에서 내보내지 않는다
 ├── store/                     localStorage 저장소 (추가 질문·서류 체크·예상 수령액)
 └── __tests__/
 ```
@@ -222,3 +224,15 @@ for (const event of events) {
   - 최신 공고 목록: 정리한 공고는 '새 공고(조건 정리 전)' 대신 판정 결과(겹친 경우 직접 입력 제도의 판정)와 '판정 자세히 보기' 링크
 - 다른 기능에서: `mergePrograms(SUPPORT_PROGRAMS, structured).programs`를 `getExpectedSupport`·`getSupportCalendarEvents`의
   마지막 인자로 넘기면 구조화 공고까지 포함한다 (넘기지 않으면 직접 입력한 제도만).
+
+## 판정 이유 AI 설명
+
+카드의 판정 이유 한 줄은 `explain(match, program)`(`src/lib/support/logic/explainer.ts`) 하나로 만든다.
+
+1. 처음에는 템플릿 문장(`explainVerdict`)을 보여 준다 (키가 없어도, 서버 렌더링 직후에도 바로 보임)
+2. 카드가 화면에 보이면 요청 줄에 선다 (`useExplanation`, IntersectionObserver). 한 번에 한 장씩 차례로 요청한다
+3. 서버 라우트 `POST /api/support/explain`이 Claude API로 문장 1~2개를 만든다 (`src/app/api/support/README.md`)
+4. 키가 없거나 실패하거나 판정과 모순되면 템플릿 문장 그대로. 서버가 '키 없음'이라고 답하면 그 뒤로는 요청하지 않는다
+5. AI 문장에는 'AI 설명' 표시가 붙고, '자세히'를 누르면 조건별 판정(템플릿, `explainRuleResult`)이 펼쳐진다
+
+보내는 값은 판정 결과(제도 이름, 판정, 조건 라벨·상태·표시 값)뿐이다. 진단 정보 원본(사업자등록번호·상호·폐업일 등)은 보내지 않는다.

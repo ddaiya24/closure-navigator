@@ -1,12 +1,13 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
-import { explainRuleResult, explainVerdict } from '@/lib/support/logic/explainTemplate'
+import { explainRuleResult } from '@/lib/support/logic/explainTemplate'
 import { formatKoreanDate, formatWon } from '@/lib/support/logic/format'
 import { getRecruitStatus } from '@/lib/support/logic/match'
 import type { AnnouncementLink } from '@/lib/support/logic/structuredPrograms'
 import { supportDetailUrl } from '@/lib/support/logic/toRoadmapItems'
+import { useExplanation } from './hooks/useExplanation'
 
 interface ProgramCardProps {
   program: SupportProgram
@@ -27,8 +28,19 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
   // 로드맵에서 '/support#sp-제도id'로 들어오면 이 카드를 펼친다 (브라우저에서만 그려지는 컴포넌트라 location을 바로 읽어도 된다)
   const anchor = supportDetailUrl(program.id).split('#')[1]
   const [open, setOpen] = useState(() => window.location.hash === `#${anchor}`)
-  const cardRef = useRef<HTMLElement>(null)
+  const cardRef = useRef<HTMLElement | null>(null)
   const detailId = useId()
+  const reasonsId = useId()
+  const [showReasons, setShowReasons] = useState(false)
+  // 판정 이유 문장: 처음엔 템플릿, 카드가 화면에 보이면 차례대로 AI 문장으로 바꾼다
+  const { explanation, ref: explanationRef } = useExplanation(match, program)
+  const setCardRef = useCallback(
+    (node: HTMLElement | null) => {
+      cardRef.current = node
+      explanationRef(node)
+    },
+    [explanationRef],
+  )
 
   useEffect(() => {
     // '해당 없음' 카드는 접힌 목록(<details>) 안에 있으므로 그 목록도 펼친다
@@ -54,7 +66,7 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
   const checkedCount = documents.filter((d) => checked.includes(d)).length
 
   return (
-    <article id={anchor} ref={cardRef} className={`sp-program sp-program--${match.verdict}`}>
+    <article id={anchor} ref={setCardRef} className={`sp-program sp-program--${match.verdict}`}>
       <header className="sp-program__head">
         <h3 className="sp-program__title">
           <button
@@ -125,15 +137,29 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
       )}
 
       <div className="sp-reasons">
-        <p className="sp-reasons__summary">{explainVerdict(match, program)}</p>
+        <p className="sp-reasons__summary" aria-live="polite">
+          {explanation.text}
+          {explanation.source === 'ai' && <span className="sp-reasons__badge">AI 설명</span>}
+        </p>
         {match.ruleResults.length > 0 && (
-          <ul className="sp-reasons__list">
-            {match.ruleResults.map((result) => (
-              <li key={result.ruleId} className={`sp-reason sp-reason--${result.status}`}>
-                {explainRuleResult(result, rules.get(result.ruleId))}
-              </li>
-            ))}
-          </ul>
+          <>
+            <button
+              type="button"
+              className="sp-reasons__toggle"
+              aria-expanded={showReasons}
+              aria-controls={reasonsId}
+              onClick={() => setShowReasons((v) => !v)}
+            >
+              {showReasons ? '조건별 판정 접기' : '자세히'}
+            </button>
+            <ul id={reasonsId} className="sp-reasons__list" hidden={!showReasons}>
+              {match.ruleResults.map((result) => (
+                <li key={result.ruleId} className={`sp-reason sp-reason--${result.status}`}>
+                  {explainRuleResult(result, rules.get(result.ruleId))}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </div>
 
