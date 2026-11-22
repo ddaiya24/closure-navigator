@@ -10,6 +10,11 @@
  * - 응답(JSON 예시): { jsonArray: { ..., item: [{ pblancId, pblancNm, jrsdInsttNm, excInsttNm, bsnsSumryCn,
  *   reqstBeginEndDe: '20220727 ~ 20220930', pblancUrl, hashTags: '2022,금융,충북,…', … }] } }
  *
+ * 2026-11-23 실제 키로 확인한 응답 (searchCnt 500 → 최근 약 3개월 등록분 500건, 응답 약 1MB)
+ * - jsonArray가 바로 배열이다 (문서 예시의 jsonArray.item 아님)
+ * - 접수 기간은 'YYYY-MM-DD ~ YYYY-MM-DD' 형식이다 (문서 예시는 'YYYYMMDD ~ YYYYMMDD'). 둘 다 읽는다
+ * - 해시태그 필드 이름은 hashtags (소문자)
+ *
  * 확인하지 못한 것 (추측하지 않음)
  * - 키워드 검색 파라미터가 문서에 없다 → 받아 온 공고를 제목·사업 개요에서 키워드로 거른다
  * - 실제 응답이 예시와 같은 모양인지 → jsonArray.item 배열과 jsonArray 배열 두 모양을 모두 받는다
@@ -18,8 +23,24 @@
 
 export const BIZINFO_API_URL = 'https://www.bizinfo.go.kr/uss/rss/bizinfoApi.do'
 
-/** 폐업 관련 공고를 고르는 키워드 (제목·사업 개요에 하나라도 있으면) */
-export const ANNOUNCEMENT_KEYWORDS = ['폐업', '재기', '재창업', '사업정리', '소상공인'] as const
+/**
+ * 폐업 관련 공고를 고르는 키워드 — 공고 **제목**에 하나라도 있으면.
+ * 2026-11-23 실제 응답 확인: '소상공인'을 넣거나 사업 개요까지 보면 카드수수료·판로 지원 같은 일반 사업과
+ * '폐업자 제외' 문구가 있는 공고가 대부분이라(68건 중 66건) 제목만, 폐업·재기 관련 말만 본다.
+ * - 띄어쓰기를 지우고 비교하면 '신소재 기반' → '신소재기반'처럼 엉뚱한 '재기'가 생기므로 지우지 않고,
+ *   띄어 쓸 수 있는 말만 패턴으로 ('점포 철거' / '점포철거')
+ * - '재기'는 낱말 첫머리일 때만 ('소재기업' 제외)
+ */
+export const ANNOUNCEMENT_KEYWORDS: readonly RegExp[] = [
+  /폐업/,
+  /(^|[^가-힣])재기/,
+  /재창업/,
+  /재도전/,
+  /사업\s?정리/,
+  /희망\s?리턴/,
+  /점포\s?철거/,
+  /원상\s?복구/,
+]
 
 /**
  * 한 번에 받아 올 공고 수. 문서상 0이면 전체 데이터라 너무 많을 수 있어 제한한다.
@@ -79,9 +100,9 @@ export function stripHtml(html: string): string {
     .trim()
 }
 
-/** 'YYYYMMDD' → 'YYYY-MM-DD' (실제 있는 날짜만) */
+/** 'YYYYMMDD' 또는 'YYYY-MM-DD' → 'YYYY-MM-DD' (실제 있는 날짜만) */
 function toDate(compact: string): string | null {
-  const m = /^(\d{4})(\d{2})(\d{2})$/.exec(compact)
+  const m = /^(\d{4})-?(\d{2})-?(\d{2})$/.exec(compact)
   if (!m) return null
   const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])]
   const date = new Date(Date.UTC(y, mo - 1, d))
@@ -89,9 +110,12 @@ function toDate(compact: string): string | null {
   return `${m[1]}-${m[2]}-${m[3]}`
 }
 
-/** '20220727 ~ 20220930' → { start, end }. 형식이 다르면(예: '예산 소진시까지') null */
+/**
+ * '2026-11-18 ~ 2026-11-25'(실제 응답) 또는 '20220727 ~ 20220930'(문서 예시) → { start, end }.
+ * 형식이 다르면(예: '예산 소진시까지') null
+ */
 export function parseRecruitPeriod(value: string): { start: string | null; end: string | null } {
-  const m = /^\s*(\d{8})\s*~\s*(\d{8})\s*$/.exec(value)
+  const m = /^\s*(\d{4}-?\d{2}-?\d{2})\s*~\s*(\d{4}-?\d{2}-?\d{2})\s*$/.exec(value)
   if (!m) return { start: null, end: null }
   return { start: toDate(m[1]), end: toDate(m[2]) }
 }
@@ -125,14 +149,13 @@ export function normalizeItem(raw: RawItem): Announcement | null {
   }
 }
 
-/** 제목·사업 개요에 키워드가 하나라도 있는지 */
-export function matchesKeywords(a: Announcement, keywords: readonly string[] = ANNOUNCEMENT_KEYWORDS): boolean {
-  const haystack = `${a.title}\n${a.bodyText}`
-  return keywords.some((k) => haystack.includes(k))
+/** 제목에 키워드(패턴)가 하나라도 있는지 */
+export function matchesKeywords(a: Announcement, keywords: readonly RegExp[] = ANNOUNCEMENT_KEYWORDS): boolean {
+  return keywords.some((k) => k.test(a.title))
 }
 
 /** 응답 → 키워드에 맞는 공고 (id 중복 제거, 먼저 나온 것 우선). 모양이 다르면 null */
-export function normalizeAnnouncements(json: unknown, keywords: readonly string[] = ANNOUNCEMENT_KEYWORDS): Announcement[] | null {
+export function normalizeAnnouncements(json: unknown, keywords: readonly RegExp[] = ANNOUNCEMENT_KEYWORDS): Announcement[] | null {
   const raw = extractItems(json)
   if (!raw) return null
   const byId = new Map<string, Announcement>()

@@ -13,9 +13,10 @@
 - 필요한 환경변수: `.env.local`의 `BIZINFO_API_KEY` (기업마당 > 활용정보 > 정책정보 개방 > 지원사업정보 API 사용신청)
 - 응답: `{ ok: true, items: Announcement[] }` 또는 `{ ok: false, reason: 'missing-key' | 'network-error' | 'http-error' | 'invalid-response', items: [] }`
 - `Announcement`: `{ id, title, agency, region, recruitStart, recruitEnd, url, bodyText }` (날짜는 `YYYY-MM-DD` 또는 null)
-- 키워드(폐업·재기·재창업·사업정리·소상공인)가 제목이나 사업 개요에 있는 공고만, id 중복 제거
+- 키워드(폐업·재기·재창업·재도전·사업정리·희망리턴·점포철거·원상복구)가 **제목**에 있는 공고만('점포 철거'처럼 띄어 쓸 수 있는 말은 붙여 써도, '재기'는 낱말 첫머리만), id 중복 제거
 - 기업마당 응답은 하루 단위로 캐시한다
-- 인증키를 받으면 처음 호출해서 실제 응답 모양과 `BIZINFO_SEARCH_COUNT`(지금 500)를 확인할 것
+- 2026-11-23 실제 키로 확인: `jsonArray`가 바로 배열, 접수 기간은 `YYYY-MM-DD ~ YYYY-MM-DD`(문서 예시와 다름 — 둘 다 읽음),
+  500건 = 최근 약 3개월 등록분(응답 약 1MB, 1.4초). 예전 키워드(제목·개요, '소상공인' 포함)로는 68건 중 66건이 일반 지원사업이라 제목·폐업 관련 말로 좁혔다(그날 기준 0건)
 
 ## `POST /api/support/explain`
 

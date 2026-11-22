@@ -61,6 +61,8 @@ describe('응답 정리', () => {
   })
 
   it('신청 기간이 날짜 형식이 아니면 null', () => {
+    // 실제 응답(2026-11-23 확인)은 하이픈 형식
+    expect(parseRecruitPeriod('2026-11-18 ~ 2026-11-25')).toEqual({ start: '2026-11-18', end: '2026-11-25' })
     expect(parseRecruitPeriod('예산 소진시까지')).toEqual({ start: null, end: null })
     expect(parseRecruitPeriod('20260230 ~ 20260310')).toEqual({ start: null, end: '2026-03-10' }) // 없는 날짜
     expect(normalizeItem(closureItem)).toMatchObject({ recruitStart: null, recruitEnd: null, region: '서울' })
@@ -78,10 +80,11 @@ describe('응답 정리', () => {
     expect(extractItems('문자열')).toBeNull()
   })
 
-  it('키워드(폐업·재기·재창업·사업정리·소상공인)가 제목·사업 개요에 있는 공고만, id 중복 제거', () => {
+  it('제목에 폐업 관련 키워드가 있는 공고만, id 중복 제거', () => {
+    // docItem은 사업 개요에만 '소상공인'이 있는 일반 사업 → 빠진다
     const result = normalizeAnnouncements(docShape([docItem, closureItem, unrelated, { ...closureItem, pblancNm: '중복' }]))
-    expect(result?.map((a) => a.id)).toEqual(['PBLN_000000000080236', 'PBLN_2'])
-    expect(result?.[1].title).toBe('2026년 희망리턴패키지 폐업 지원 공고') // 먼저 나온 것 우선
+    expect(result?.map((a) => a.id)).toEqual(['PBLN_2'])
+    expect(result?.[0].title).toBe('2026년 희망리턴패키지 폐업 지원 공고') // 먼저 나온 것 우선
   })
 
   it('stripHtml', () => {
@@ -148,9 +151,22 @@ describe('화면용', () => {
     expect(isClosingSoon(a('x', null), '2026-11-18')).toBe(false)
   })
 
-  it('키워드 판단은 제목과 사업 개요 모두 본다', () => {
+  it('키워드 판단은 제목만 본다 (띄어 쓸 수 있는 말은 붙여 써도)', () => {
     expect(matchesKeywords({ ...a('x', null), title: '재창업 지원' })).toBe(true)
-    expect(matchesKeywords({ ...a('x', null), bodyText: '사업정리 컨설팅' })).toBe(true)
+    expect(matchesKeywords({ ...a('x', null), title: '2026년 점포 철거 지원' })).toBe(true)
+    expect(matchesKeywords({ ...a('x', null), title: '희망리턴패키지 모집' })).toBe(true)
     expect(matchesKeywords(a('수출', null))).toBe(false)
+  })
+
+  it("2026-11-23 실제 응답에 많던 일반 사업은 빠진다 ('소상공인', 사업 개요의 '폐업자 제외')", () => {
+    expect(matchesKeywords({ ...a('x', null), title: '[강원] 동해시 2026년 소상공인 카드수수료 지원사업 추가 접수 공고' })).toBe(false)
+    expect(
+      matchesKeywords({ ...a('x', null), title: '[부산] 소상공인 에너지바우처 지급 시행 수정 공고', bodyText: '폐업자는 지원 제외' }),
+    ).toBe(false)
+    // 띄어쓰기를 지우면 생기는 엉뚱한 '재기' (실제 응답에 있던 제목)
+    expect(matchesKeywords({ ...a('x', null), title: '2026년 서천 해양 블루바이오 신소재 기반 예비창업자 지원 프로그램' })).toBe(false)
+    expect(matchesKeywords({ ...a('x', null), title: '소재기업 육성' })).toBe(false)
+    expect(matchesKeywords({ ...a('x', null), title: '소상공인 재기 지원' })).toBe(true)
+    expect(matchesKeywords({ ...a('x', null), title: '[재기지원] 모집' })).toBe(true)
   })
 })
