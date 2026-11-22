@@ -4,6 +4,7 @@
 
 - 화면: `/support` (`src/app/support/page.tsx` → `SupportPage`)
 - 로드맵 연결: `/roadmap` (`RoadmapWithSupport` → `RoadmapPage`의 `extraItems`·`relatedLinks`)
+- 판정 대상: 직접 입력한 제도(`SUPPORT_PROGRAMS`) + AI 구조화 공고(`announcements.structured.json`) — 아래 'AI 구조화 공고 합치기'
 
 ## 폴더 구조
 
@@ -12,16 +13,20 @@ src/components/support/        화면 ('use client')
 ├── index.ts                   화면 공개 API (SupportPage, RoadmapWithSupport, useSupportExtraInfo + '@/lib/support' 전체)
 ├── SupportPage.tsx            매칭 결과 화면 (요약·예상 수령액·추가 질문·결과 세 그룹)
 ├── ExtraQuestions.tsx         추가 질문
-├── ProgramCard.tsx            제도 카드 (판정 이유, 누르면 상세)
+├── ProgramCard.tsx            제도 카드 (판정 이유, 누르면 상세, AI 정리 표시·최신 공고 링크)
+├── LatestAnnouncements.tsx    기업마당 최신 공고 (정리한 공고는 판정 결과와 함께)
 ├── RoadmapWithSupport.tsx     매칭 결과를 할 일로 더한 로드맵
-├── hooks/                     useSupportExtraInfo, useSupportChecklist, useHydrated
+├── hooks/                     useSupportExtraInfo, useSupportChecklist, useHydrated, useSupportPrograms(판정할 제도 합치기)
 └── styles/support.css         sp- 접두사
 
 src/lib/support/               순수 로직 (서버·브라우저 공용)
 ├── index.ts                   서버에서도 쓰는 공개 API
-├── data/                      types.ts(타입·조건 필드 허용 목록), programs.ts(주요 지원제도 데이터)
+├── data/                      types.ts(타입·조건 필드 허용 목록), programs.ts(주요 지원제도 데이터),
+│                              announcements.structured.json(AI 구조화 공고, scripts/support가 만듦)
 ├── logic/                     fieldValue·evaluate·match(자격 판정), explainTemplate(판정 이유 문장),
-│                              estimate(예상 수령액), toRoadmapItems(로드맵 연결), extraQuestions, format, fieldMeta
+│                              estimate(예상 수령액), toRoadmapItems(로드맵 연결), extraQuestions, format, fieldMeta,
+│                              announcements(기업마당), aiStructure(구조화 검증), structuredPrograms(구조화 공고 합치기)
+├── server/                    서버 전용 (node:fs) — loadStructuredPrograms. index.ts에서 내보내지 않는다
 ├── store/                     localStorage 저장소 (추가 질문·서류 체크·예상 수령액)
 └── __tests__/
 ```
@@ -196,3 +201,24 @@ for (const event of events) {
 - 나머지 '받을 수 있음'·'확인 필요' 제도는 `'단계ID.support-제도id'` 할 일로 추가한다 (`extraItems`).
   '확인 필요'는 제목 앞에 '(확인 필요)', `mustBeforeItemIds`는 `requiredBefore`(반대 방향 의존)로 넘긴다.
 - 지원제도 상세 주소: `/support#sp-제도id` (카드가 펼쳐진 채로 보인다)
+
+## AI 구조화 공고 합치기
+
+`scripts/support/structure-announcements.mjs`가 만든 `src/lib/support/data/announcements.structured.json`을
+직접 입력한 제도와 합쳐 같은 판정 엔진으로 판정한다 (화면·로드맵·예상 수령액·캘린더 모두).
+
+- 읽기: `page.tsx`(서버)가 `loadStructuredPrograms()`로 읽어 `SupportPage`·`RoadmapWithSupport`의 `structured` prop으로 넘긴다.
+  파일이 없거나, 비었거나, JSON이 깨졌으면 빈 목록. 모양이 틀린 항목은 그 항목만 버리고 서버 로그에 이유를 남긴다
+  (`parseStructuredFile`). 검토 전 데이터라 `origin: 'ai-structured'`, `needsReview: true`로 고정한다.
+  `/support`·`/roadmap`은 빌드 때 만들어지는 정적 페이지라, 파일을 바꾸면 다시 빌드해야 반영된다 (개발 서버는 새로고침).
+- 같은 사업이면 직접 입력 데이터 우선 (`mergePrograms`, `isSameProgram`): 아래 중 하나면 공고를 판정에 넣지 않고
+  그 제도 카드에 '최신 공고' 링크로만 붙인다 (공고 하나가 여러 제도와 겹치면 모두에).
+  1. 근거 주소(`basis.sourceUrl`)가 같다
+  2. 직접 입력 제도의 근거 주소가 같은 기업마당 공고(`pblancId=`)다
+  3. 공고 제목·사업 이름에 그 제도의 `announcementKeywords` 묶음 하나의 말이 모두 있다 (띄어쓰기 무시)
+     예) 철거비 `[['희망리턴', '원스톱'], ['희망리턴', '철거']]` — '경기도 재기사업화'처럼 말이 하나만 겹치는 지자체 공고는 다른 사업
+- 화면
+  - AI 정리 카드: '자동 정리' 표시, "자동 정리된 정보예요" 안내, 기준 일자, 직접 확인할 조건(`unmappedConditions`), 공고 원문 링크를 카드에 바로 보여 준다
+  - 최신 공고 목록: 정리한 공고는 '새 공고(조건 정리 전)' 대신 판정 결과(겹친 경우 직접 입력 제도의 판정)와 '판정 자세히 보기' 링크
+- 다른 기능에서: `mergePrograms(SUPPORT_PROGRAMS, structured).programs`를 `getExpectedSupport`·`getSupportCalendarEvents`의
+  마지막 인자로 넘기면 구조화 공고까지 포함한다 (넘기지 않으면 직접 입력한 제도만).

@@ -2,6 +2,11 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-22 · feature/support — /roadmap 페이지가 AI 구조화 공고도 판정에 넣음
+- `src/app/roadmap/page.tsx`: async 서버 컴포넌트로 바꾸고, `loadStructuredPrograms()`(`@/lib/support/server/loadStructuredPrograms`)로
+  `src/lib/support/data/announcements.structured.json`을 읽어 `RoadmapWithSupport`의 `structured` prop으로 넘긴다.
+  파일이 없거나 비어 있으면 빈 목록이라 지금 화면은 그대로다. 로드맵 코드는 바꾸지 않았다.
+
 ## 2026-11-18 · feature/support — /roadmap 페이지가 지원제도 매칭 결과를 함께 보여 줌
 - `src/app/roadmap/page.tsx`: `RoadmapPage` 대신 `RoadmapWithSupport`(`@/components/support`)를 그린다.
   지원제도 매칭 결과를 로드맵 공개 API(`extraItems`, `relatedLinks`)로 넘기는 클라이언트 컴포넌트다.

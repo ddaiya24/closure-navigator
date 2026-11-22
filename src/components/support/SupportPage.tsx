@@ -5,29 +5,29 @@ import { useMemo, type ReactNode } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
 import { todayString } from '@/lib/shared/deadline'
 import { ROUTES } from '@/lib/shared/routes'
-import { SUPPORT_PROGRAMS } from '@/lib/support/data/programs'
 import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
 import { estimateMatches, type SupportEstimate } from '@/lib/support/logic/estimate'
 import { planExtraQuestions } from '@/lib/support/logic/extraQuestions'
 import { formatWon } from '@/lib/support/logic/format'
 import { getRecruitStatus, matchAll } from '@/lib/support/logic/match'
+import type { StructuredProgramEntry } from '@/lib/support/logic/structuredPrograms'
 import { ExtraQuestions } from './ExtraQuestions'
 import { LatestAnnouncements } from './LatestAnnouncements'
 import { ProgramCard } from './ProgramCard'
 import { useHydrated } from './hooks/useHydrated'
 import { useSupportChecklist } from './hooks/useSupportChecklist'
 import { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
+import { useSupportPrograms } from './hooks/useSupportPrograms'
 import { useSyncSupportExports } from './hooks/useSyncSupportExports'
 import './styles/support.css'
-
-const PROGRAMS_BY_ID = new Map<string, SupportProgram>(SUPPORT_PROGRAMS.map((p) => [p.id, p]))
 
 /**
  * 지원제도 매칭 화면.
  * 진단 정보·추가 질문 답이 브라우저 저장소에 있으므로 클라이언트 컴포넌트다.
  * 판정은 모두 src/lib/support/logic의 함수로 한다.
+ * @param structured AI 구조화 공고 (page.tsx가 서버에서 파일로 읽어 넘김). 없으면 직접 입력한 제도만 판정한다
  */
-export function SupportPage() {
+export function SupportPage({ structured }: { structured?: readonly StructuredProgramEntry[] }) {
   const hydrated = useHydrated()
 
   return (
@@ -40,7 +40,7 @@ export function SupportPage() {
 
         {/* 서버 렌더링과 첫 화면을 같게: 저장값·오늘 날짜를 읽기 전에는 불러오는 중만 보여 준다 */}
         {hydrated ? (
-          <SupportResults />
+          <SupportResults structured={structured} />
         ) : (
           <p className="sp-muted" role="status">
             저장된 정보를 불러오는 중이에요…
@@ -55,33 +55,35 @@ export function SupportPage() {
   )
 }
 
-function SupportResults() {
+function SupportResults({ structured }: { structured?: readonly StructuredProgramEntry[] }) {
   const { diagnosis } = useDiagnosis()
   const { extraInfo, update } = useSupportExtraInfo()
   const { checklist, toggle } = useSupportChecklist()
   const today = todayString()
+  const { programs, latestLinks, announcementPrograms } = useSupportPrograms(structured)
+  const programsById = useMemo(() => new Map<string, SupportProgram>(programs.map((p) => [p.id, p])), [programs])
 
   const groups = useMemo(
-    () => (diagnosis ? matchAll(SUPPORT_PROGRAMS, diagnosis, extraInfo, today) : null),
-    [diagnosis, extraInfo, today],
+    () => (diagnosis ? matchAll(programs, diagnosis, extraInfo, today) : null),
+    [programs, diagnosis, extraInfo, today],
   )
   const plan = useMemo(() => (groups ? planExtraQuestions(groups.check, extraInfo) : null), [groups, extraInfo])
-  const closedCount = SUPPORT_PROGRAMS.filter((p) => getRecruitStatus(p, today) === 'closed').length
+  const closedCount = programs.filter((p) => getRecruitStatus(p, today) === 'closed').length
 
   /** 예상 수령액: 받을 수 있는 지원만 / 확인 필요까지 포함 */
   const estimates = useMemo(
     () =>
       diagnosis && groups
         ? {
-            eligible: estimateMatches(groups.eligible, SUPPORT_PROGRAMS, diagnosis, extraInfo),
-            withCheck: estimateMatches([...groups.eligible, ...groups.check], SUPPORT_PROGRAMS, diagnosis, extraInfo),
+            eligible: estimateMatches(groups.eligible, programs, diagnosis, extraInfo),
+            withCheck: estimateMatches([...groups.eligible, ...groups.check], programs, diagnosis, extraInfo),
           }
         : null,
-    [diagnosis, groups, extraInfo],
+    [programs, diagnosis, groups, extraInfo],
   )
 
   // 재무 시뮬레이터·캘린더가 읽는 사본(예상 수령액, 신청 마감일)을 갱신한다
-  useSyncSupportExports(diagnosis, extraInfo)
+  useSyncSupportExports(diagnosis, extraInfo, programs)
 
   if (!diagnosis || !groups || !plan || !estimates) {
     return (
@@ -99,7 +101,7 @@ function SupportResults() {
 
   const renderCards = (matches: ProgramMatch[]) =>
     matches.map((match) => {
-      const program = PROGRAMS_BY_ID.get(match.programId)
+      const program = programsById.get(match.programId)
       if (!program) return null
       return (
         <ProgramCard
@@ -107,6 +109,7 @@ function SupportResults() {
           program={program}
           match={match}
           today={today}
+          latestLinks={latestLinks[program.id] ?? []}
           checked={checklist[program.id] ?? []}
           onToggleDocument={(item) => toggle(program.id, item)}
         />
@@ -149,7 +152,12 @@ function SupportResults() {
         </details>
       )}
 
-      <LatestAnnouncements today={today} />
+      <LatestAnnouncements
+        today={today}
+        groups={groups}
+        programsById={programsById}
+        announcementPrograms={announcementPrograms}
+      />
     </>
   )
 }

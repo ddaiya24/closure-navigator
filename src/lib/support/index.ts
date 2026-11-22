@@ -26,6 +26,16 @@ export {
   type SupportTiming,
 } from './data/types'
 export { SUPPORT_PROGRAMS } from './data/programs'
+// AI 구조화 공고 합치기 (파일 읽기는 서버 전용 '@/lib/support/server/loadStructuredPrograms')
+export {
+  isSameProgram,
+  mergePrograms,
+  parseStructuredFile,
+  type AnnouncementLink,
+  type MergedPrograms,
+  type ParsedStructuredFile,
+  type StructuredProgramEntry,
+} from './logic/structuredPrograms'
 export { evaluateRule, NATIONWIDE, regionMatches } from './logic/evaluate'
 export { formatRegion, readClosureStatus, readFieldValue, readRegion, type RegionValue } from './logic/fieldValue'
 export {

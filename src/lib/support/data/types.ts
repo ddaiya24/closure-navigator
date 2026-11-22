@@ -186,6 +186,13 @@ export interface SupportProgram {
   origin: ProgramOrigin
   /** 사람이 검토해야 하는 데이터 (AI가 뽑은 조건 등) */
   needsReview?: boolean
+  /**
+   * 직접 입력한 제도만: AI 구조화 공고가 이 제도와 같은 사업인지 알아보는 말 묶음.
+   * 묶음 하나의 말이 공고 제목(또는 사업 이름)에 모두 있으면 같은 사업으로 보고,
+   * 공고를 판정에 따로 넣지 않고 이 제도의 '최신 공고' 링크로만 붙인다 (띄어쓰기는 무시).
+   * 예) [['희망리턴', '원스톱']] → '2026년 희망리턴패키지 원스톱폐업지원 모집 공고'와 같은 사업
+   */
+  announcementKeywords?: readonly (readonly string[])[]
 }
 
 /* ───────── 판정 결과 ───────── */

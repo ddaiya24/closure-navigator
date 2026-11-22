@@ -36,7 +36,9 @@ node scripts/support/structure-announcements.mjs --input 공고.json  # 기업�
   - 각 항목: `program`(SupportProgram, `origin: 'ai-structured'`, `needsReview: true`, `basis.sourceUrl` = 원문 링크),
     `evidence`(조건·금액마다 근거가 된 공고문 문장), `dropped`(검증에서 버린 항목과 이유), `model`, `structuredAt`
 - 실행이 끝나면 공고마다 **원문과 구조화 결과를 나란히** 출력한다. 검토한 뒤 다음 공고들을 돌린다.
-- 지금은 앱의 판정(`SUPPORT_PROGRAMS`)에 자동으로 넣지 않는다. 사람이 검토한 제도만 옮긴다.
+- 저장한 결과는 앱의 판정에 바로 들어간다 (직접 입력한 제도와 같은 사업이면 '최신 공고' 링크로만 —
+  `src/components/support/README.md`의 'AI 구조화 공고 합치기'). 화면에는 '자동 정리' 표시가 붙는다.
+  시험 실행 결과를 앱에 넣고 싶지 않으면 커밋 전에 `{ "version": 1, "items": [] }`로 비운다.
 
 ### 무엇을 검증하나 (`src/lib/support/logic/aiStructure.ts`)
 

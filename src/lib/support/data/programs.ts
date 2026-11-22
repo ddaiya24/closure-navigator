@@ -120,6 +120,7 @@ export const SUPPORT_PROGRAMS: SupportProgram[] = [
     region: '전국',
     basis: ONESTOP_BASIS,
     origin: 'manual',
+    announcementKeywords: [['희망리턴', '원스톱'], ['희망리턴', '철거']],
     // 공고 원문(hwp) 대조 전이라 검토 필요로 둔다
     needsReview: true,
   },
@@ -163,6 +164,7 @@ export const SUPPORT_PROGRAMS: SupportProgram[] = [
     region: '전국',
     basis: ONESTOP_BASIS,
     origin: 'manual',
+    announcementKeywords: [['희망리턴', '원스톱'], ['희망리턴', '컨설팅']],
     // 공고 원문(hwp) 대조 전이라 검토 필요로 둔다
     needsReview: true,
   },
@@ -234,6 +236,7 @@ export const SUPPORT_PROGRAMS: SupportProgram[] = [
       sourceTitle: '2026 희망리턴패키지 특화취업지원 소상공인 모집 공고 (소상공인시장진흥공단, 2026.1.19) + 일부 언론 보도',
     },
     origin: 'manual',
+    announcementKeywords: [['전직장려수당'], ['희망리턴', '재취업']],
     // 언론 보도 기준 값이 남아 있어 검토 필요로 둔다
     needsReview: true,
   },
@@ -282,6 +285,7 @@ export const SUPPORT_PROGRAMS: SupportProgram[] = [
       sourceTitle: '2026년 희망리턴패키지 재기사업화 지원 소상공인 모집공고 (소상공인시장진흥공단·한국생산성본부)',
     },
     origin: 'manual',
+    announcementKeywords: [['희망리턴', '재기사업화']],
     needsReview: true,
   },
   {
