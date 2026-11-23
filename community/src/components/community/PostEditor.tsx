@@ -1,0 +1,22 @@
+'use client'
+import Link from 'next/link'
+import {useRouter} from 'next/navigation'
+import {useEffect,useState} from 'react'
+import type {FormEvent} from 'react'
+import {CATEGORIES} from '@/lib/community/types'
+import type {PostInput} from '@/lib/community/types'
+import {clearSaleDraft,previewCommunity,readSaleDraft} from '@/lib/community/local'
+import {CommunityShell} from './CommunityShell'
+import {usePreview} from './useCommunity'
+import styles from './Community.module.css'
+export function PostEditor({id}:{id?:string}){
+ const session=usePreview();const router=useRouter();const [input,setInput]=useState<PostInput>({category:'sale',title:'',body:'',images:[]});const [imageText,setImageText]=useState('');const [owner,setOwner]=useState<string|null>(null);const [ready,setReady]=useState(!id);const [error,setError]=useState('');const [busy,setBusy]=useState(false);const [draft,setDraft]=useState(false)
+ useEffect(()=>{let active=true;if(id)previewCommunity.detail(id).then(value=>{if(active){setInput(value.post);setImageText(value.post.images.join('\n'));setOwner(value.post.author.id);setReady(true)}}).catch(error=>{if(active)setError(error.message)});else if(new URLSearchParams(window.location.search).get('draft')==='photo')loadDraft();return ()=>{active=false}},[id])
+ function loadDraft(){try{const value=readSaleDraft();if(!value)throw new Error('받은 사진 초안이 없습니다.');setInput({category:'sale',title:value.title,body:value.body,images:value.images});setImageText(value.images.join('\n'));setDraft(true);setError('')}catch(cause){setError(cause instanceof Error?cause.message:'초안을 읽지 못했습니다.')}}
+ const editable=!!session.user&&(!id||owner===session.user.id)
+ async function submit(event:FormEvent){event.preventDefault();setBusy(true);setError('');try{if(!editable)throw new Error('작성할 수 있는 계정을 선택해주세요.');const data={...input,images:imageText.split('\n').map(s=>s.trim()).filter(Boolean)};const result=id?await previewCommunity.update(session.user,id,data):await previewCommunity.create(session.user,data);if(draft)clearSaleDraft();router.push(`/community/${result.id}`)}catch(cause){setError(cause instanceof Error?cause.message:'저장하지 못했습니다.')}finally{setBusy(false)}}
+ return <CommunityShell {...session}><Link href="/community" className={styles.back}>목록으로</Link><div className={styles.intro}><div><p className={styles.eyebrow}>YOUR STORY</p><h1>{id?'게시글 수정':'새 이야기 남기기'}</h1><p>서로에게 도움이 되는 정보를 나눠주세요.</p></div></div>{!session.user&&<p className={styles.notice}>글을 쓰려면 상단에서 체험 사용자를 선택해주세요. 실제 로그인은 아직 연결되지 않았습니다.</p>}{id&&ready&&session.user&&owner!==session.user.id&&<p role="alert" className={styles.error}>작성자만 수정할 수 있습니다.</p>}
+ {error&&<p role="alert" className={styles.error}>{error}</p>}{ready&&<form className={styles.editor} onSubmit={submit}>{!id&&<div className={styles.draftBar}><div><strong>사진 기능에서 받은 판매글</strong><p>초안을 불러온 뒤 내용을 확인하고 등록해주세요.</p></div><button type="button" className={styles.secondary} disabled={busy} onClick={loadDraft}>사진 초안 불러오기</button></div>}{draft&&<p role="status" className={styles.notice}>사진 초안을 불러왔습니다. 아직 게시되지 않았습니다.</p>}
+ <fieldset disabled={!editable||busy}><label>게시판<select aria-label="게시판 선택" value={input.category} disabled={!!id||draft} onChange={event=>setInput({...input,category:event.target.value as PostInput['category']})}>{Object.entries(CATEGORIES).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><label>제목<input required maxLength={100} value={input.title} onChange={event=>setInput({...input,title:event.target.value})} placeholder="제목을 입력해주세요"/></label><label>본문<textarea required rows={10} maxLength={10000} value={input.body} onChange={event=>setInput({...input,body:event.target.value})} placeholder="물품 상태나 거래 조건, 궁금한 내용을 자세히 적어주세요"/></label><label>사진 주소 (선택)<textarea rows={3} value={imageText} onChange={event=>setImageText(event.target.value)} placeholder="HTTPS 사진 주소를 한 줄에 하나씩, 최대 6개"/></label></fieldset>
+ {draft&&input.images.length>0&&<div className={styles.gallery}>{input.images.map(url=><img key={url} src={url} alt="판매글 초안 사진"/>)}</div>}<div className={styles.actions}><Link href="/community" className={styles.secondary}>취소</Link><button className={styles.primary} disabled={!editable||busy}>{busy?'저장 중…':id?'수정 저장':'등록'}</button></div></form>}</CommunityShell>
+}
