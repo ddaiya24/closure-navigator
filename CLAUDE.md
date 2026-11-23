@@ -1,0 +1,133 @@
+# 폐업 내비게이터 — 처분 물품 정리(사진) 기능
+
+팀 저장소: https://github.com/ddaiya24/closure-navigator
+이 작업 공간의 `feature/photo` 브랜치는 **사진 기반 처분 물품 정리** 기능을 담당한다(담당 정무현).
+다른 기능(폐업 로드맵, 지원제도 매칭, 재무·세금 시뮬레이터, 캘린더·커뮤니티)은 팀원들이 각자 브랜치에서 개발하며, 나중에 GitHub에서 합친다.
+
+## 기능 요약
+- 로드맵 '재고와 집기 처분' 단계에서 이 기능으로 들어온다. 주소는 `/disposal` (`src/lib/shared/routes.ts`의 `ROUTES.disposal`).
+- 흐름: 매장 사진 2~4장 업로드 → Claude가 가구·집기의 품목·수량·재질·상태 점수·위치(박스) 추출 → 사용자가 박스와 목록을 보며 수정·확정 → 중고 추천가 계산 → 사용자가 가격 확정 → 품목별 판매글 초안(복사 / 커뮤니티 판매 게시판으로 보내기).
+- 원칙: AI는 초안만 만든다. 최종 목록·상태 점수·가격은 사용자가 확정한다. 가격 계산은 AI가 아니라 코드(순수 함수)로 한다.
+
+## 스택 (팀 공통 — 2026-11-18 팀 합의, 설정은 `feature/finance-tax-nextjs`에 맞춤)
+- Next.js 16 (App Router) + React + TypeScript(strict) + Tailwind CSS v4(PostCSS)
+- 테스트: Vitest (`npm test`), 린트: oxlint (`npm run lint`), 타입 검사: `npm run typecheck`
+- 코드 스타일: 작은따옴표, 세미콜론 없음
+- import: 같은 모듈 안은 상대 경로, 다른 영역은 `@/` 별칭
+- 이 Next.js는 학습 데이터와 다를 수 있다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 확인한다(AGENTS.md).
+- AI: `@anthropic-ai/sdk`
+  - 사진 분석·판매글: 모델 `claude-opus-5-5`, 구조화 출력 `output_config.format` (type: `json_schema`)
+  - 가격 찾기: 모델 `claude-sonnet-5-5` + 웹 검색 도구(`web_search`, `max_uses` 3). 네이버 쇼핑 검색 API는 2026-07-31 종료되어 쓰지 않는다.
+
+## 브랜치 준비 (처음 한 번)
+- `feature/photo`는 README만 있는 상태다. 루트 설정 파일(`package.json`, `package-lock.json`, `next.config.ts`, `postcss.config.mjs`, `tsconfig.json`, `vitest.config.ts`, `.oxlintrc.json`, `.gitignore`)과 `src/app/layout.tsx`, `src/app/globals.css`, `public/favicon.svg`는 `origin/feature/finance-tax-nextjs`에서 그대로 가져온다(`git checkout origin/feature/finance-tax-nextjs -- <파일>`).
+- 공용 모듈 `src/lib/shared/`(routes, diagnosis, deadline)와 `src/components/shared/`는 `origin/feature/roadmap`의 것을 그대로 가져온다. 사진 기능은 이 파일들을 고치지 않는다.
+- `@anthropic-ai/sdk`만 의존성에 추가한다. 다른 패키지를 추가해야 하면 먼저 사용자에게 묻는다.
+
+## 폴더 구조 (재무·로드맵과 같은 규칙)
+```
+src/app/disposal/page.tsx              /disposal — src/components/disposal의 화면을 그리기만 한다
+src/app/api/disposal/analyze/route.ts  POST: 사진 1장 → Claude Opus → DetectedItem[]   (export const maxDuration = 60)
+src/app/api/disposal/price/route.ts    POST: searchQuery → Claude Sonnet + 웹 검색 → PriceSample[]
+src/app/api/disposal/listing/route.ts  POST: 확정 품목 → Claude Opus → 판매글 제목·본문
+src/components/disposal/               화면 ('use client'), index.ts가 공개 API, README.md
+  DisposalPage.tsx, 업로드·박스 오버레이·목록 편집·가격·판매글 화면 조각, hooks/, utils/image.ts(축소·자르기)
+src/lib/disposal/                      React에 의존하지 않는 로직, index.ts가 공개 API
+  types.ts, config.ts
+  logic/pricing.ts          중고가 계산(순수 함수)
+  logic/toDisposalItems.ts  재무 연동 데이터 변환
+  data/referencePrices.ts   품목별 기준 새 제품가(웹 검색 실패 시 대체)
+  store/disposalStore.ts    localStorage 저장소
+  __tests__/
+```
+
+## 작업 규칙
+1. 사진 기능 작업은 `src/app/disposal`, `src/app/api/disposal`, `src/components/disposal`, `src/lib/disposal` 안에서만 한다.
+2. 다른 기능의 폴더(`src/components/finance`, `src/lib/roadmap`, `community/`, `calendar/` 등)와 공용 모듈(`src/lib/shared`, `src/components/shared`)은 수정하지 않는다. 꼭 필요하면 먼저 사용자에게 묻고, 바꾸면 `SHARED_CHANGES.md`에 날짜·브랜치·내용을 기록한다.
+3. 루트 설정 파일은 재무 브랜치와 같게 유지한다. 바꾸면 브랜치를 합칠 때 충돌이 난다.
+4. localStorage 등 브라우저에서만 알 수 있는 값은 서버 렌더링을 고려해 클라이언트에서만 읽는다(로드맵 README '서버 렌더링 주의' 참고).
+5. 계산 로직은 `src/lib/disposal/logic/`에 순수 함수로 작성하고 `__tests__/`에 테스트를 붙인다.
+6. 사용자에게 보이는 문구는 한국어로, 모바일 우선 반응형으로 쓴다. 오류 메시지에는 사용자가 다음에 할 일을 함께 적는다.
+
+## 보안 규칙 (반드시)
+- API 키는 Route Handler에서 `process.env.ANTHROPIC_API_KEY`로만 읽는다. 키 이름에 `NEXT_PUBLIC_` 접두사를 절대 쓰지 않는다.
+- `.env.example`에 `ANTHROPIC_API_KEY=`를 추가하고, `.env.local`은 커밋하지 않는다.
+- 브라우저 코드에서 Anthropic API를 직접 호출하지 않는다. 항상 `/api/disposal/*`를 거친다.
+
+## 사진 처리
+- Vercel 함수의 요청 본문 한도는 4.5MB다. 브라우저에서 긴 변 1568px, JPEG 품질 0.85로 줄인 뒤 사진 1장씩 보낸다. EXIF 회전을 반영한다.
+- 박스 좌표는 "보낸(축소된) 사진 기준 픽셀 좌표 {x1, y1, x2, y2}"로 받고, 화면 표시 시 비율로 변환한다.
+
+## 데이터 형식 (src/lib/disposal/types.ts)
+```ts
+export interface Box { x1: number; y1: number; x2: number; y2: number }
+export interface DetectedItem {
+  id: string                 // 클라이언트에서 부여
+  photoIndex: number         // 몇 번째 사진에서 찾았는지
+  name: string               // '업소용 원목 4인 테이블'
+  category: string           // '테이블'
+  quantity: number
+  material: string | null
+  conditionScore: number     // 1~10 정수
+  conditionReason: string
+  confidence: 'high' | 'low'
+  searchQuery: string        // 가격 검색어
+  boxes: Box[]
+}
+export interface PriceSample { title: string; price: number; url: string }
+export interface PriceEstimate {
+  source: 'web' | 'reference' | 'manual'
+  averagePrice: number | null
+  sampleCount: number
+  samples: PriceSample[]     // 화면에 출처 링크로 보여 준다
+  recommendedPrice: number | null
+  basis: string              // '유사 상품 7개 평균 200,000원 × 80% × 상태 8점(0.9)'
+}
+```
+
+## 분석 지시문 규칙 (analyze)
+- 매장 가구·집기만 찾는다. 음식, 소모품, 사람, 간판 글자는 제외.
+- 보이는 것만 센다. 확실하지 않은 품목·수량은 confidence 'low'.
+- 같은 종류는 한 항목으로 묶고 quantity와 boxes를 여러 개로.
+- 상태 점수 기준: 10 새것과 같음 / 8 잔기스 약간 / 6 눈에 띄는 기스·변색 / 4 일부 파손 / 2 일부 기능 불가. 홀수는 중간.
+- searchQuery는 같은 종류의 새 제품이 검색되도록 짧게.
+
+## 중고가 계산
+- price API: Claude(Sonnet + 웹 검색)가 국내 쇼핑몰의 같은 종류 새 제품 가격과 출처 URL을 찾아 `PriceSample[]`로만 돌려준다. 계산은 하지 않는다. 출처 URL이 없는 가격은 버린다.
+- `logic/pricing.ts` (AI 사용 금지):
+  1. 다른 품목으로 보이는 표본(부속품·부품·세트·묶음) 제외
+  2. 가격 상·하위 10% 제외 후 평균
+  3. 표본 5개 미만이면 `data/referencePrices.ts`의 품목별 기준가 사용(source 'reference'), 그것도 없으면 null → 사용자가 직접 입력(source 'manual')
+  4. 추천가 = 평균가 × RATE × (BASE + PER_POINT × 상태 점수), 1,000원 단위 반올림
+  - `config.ts`: RATE 0.8, BASE 0.5, PER_POINT 0.05, DAILY_ANALYSIS_LIMIT 20
+  - 테스트: 200,000원·8점 → 144,000원 / 표본 4개 → 기준가 사용 / 10점 → 평균가의 80%
+- 같은 searchQuery의 가격 결과는 localStorage에 저장해 다시 검색하지 않는다(비용 절약).
+
+## 다른 기능과의 연동 (이미 정해진 형식 — 그대로 맞춘다)
+- 재무·세금 시뮬레이터: 재무 모듈의 `DisposalItem`(`src/lib/finance/types/integrations.ts`)을 받는다. 팀 앱에서 `<FinancePage disposalItems={...} />`로 넘긴다.
+  ```ts
+  { itemId: string, itemName: string, estimatedPrice: number /* 원 */,
+    actualSalePrice: number | null, status: 'pending' | 'listed' | 'reserved' | 'sold' | 'discarded' }
+  ```
+  - `src/lib/disposal`의 공개 API로 `getDisposalItems(): DisposalItem[]`를 제공한다(가격 확정된 품목만, 수량을 곱한 금액).
+  - 재무 모듈은 이 브랜치에 없으므로 같은 모양의 타입을 `types.ts`에 두고 "출처: src/lib/finance/types/integrations.ts" 주석을 단다. 통합 때 재무 타입 import로 바꾼다.
+- 커뮤니티 판매 게시판: 커뮤니티 모듈의 `saveSaleDraft({ version: 1, title, body, images })` 후 `router.push('/community/new?draft=photo')`.
+  - title ≤ 100자, body ≤ 10,000자, images는 HTTPS 사진 URL 최대 6개(base64 불가). 사진 저장소가 없을 때는 `images: []`로 보낸다.
+  - 커뮤니티 모듈이 이 브랜치에 없으므로 같은 키(`closure-navigator:community-sale-draft:v1`)·형식으로 저장하는 작은 함수를 `src/lib/disposal`에 두고, 통합 때 `saveSaleDraft`로 바꾼다.
+- 로드맵: `/disposal` 주소만 맞으면 된다(로드맵이 `ROUTES.disposal`로 연결).
+- 사진 기능의 localStorage 키는 팀 규칙대로 `closure-navigator:disposal:v1` 형식을 쓴다.
+
+## 운영
+- 브라우저별 하루 분석 20장 제한, 남은 횟수 표시. 사진·결과 '전체 삭제' 버튼 제공.
+
+## Git 협업
+- 작업 브랜치는 `feature/photo`. main이나 다른 팀원 브랜치에 커밋·push하지 않는다.
+- 단계가 끝날 때마다 한국어 메시지로 커밋한다(예: `feat(disposal): 사진 업로드와 축소`).
+- push, Pull Request 생성 전에는 사용자에게 먼저 확인한다.
+- 충돌이 나면 다른 팀원 코드를 지우지 말고, 충돌 파일과 양쪽 차이를 먼저 설명한다.
+
+## 명령어
+- `npm run dev` — 개발 서버 (http://localhost:3000/disposal)
+- `npm run build` — 타입 검사 + 프로덕션 빌드, `npm run typecheck`, `npm run lint`
+- `npm test` — 테스트 1회 실행 (`npm run test:watch`로 감시 모드)
+- 커밋 전에 `npm run typecheck`, `npm test`, `npm run build`가 통과하는지 확인한다.

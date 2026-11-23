@@ -1,0 +1,137 @@
+# 공용 모듈(src/shared) 변경 기록
+
+`src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
+
+## 2026-11-23 · feature/photo — 브랜치 준비
+- 루트 설정 파일, `src/app/layout.tsx`, `src/app/globals.css`, `public/favicon.svg`를 `feature/finance-tax-nextjs`에서 그대로 가져옴
+- `src/lib/shared/`, `src/components/shared/`를 `feature/roadmap`에서 그대로 가져옴 (수정 없음)
+- `src/components/finance/styles/financeTokens.css`를 `feature/finance-tax-nextjs`에서 그대로 복사
+  (`globals.css`가 이 파일을 import해서 없으면 빌드가 실패함. 내용이 같아 합칠 때 충돌 없음, 사진 기능은 이 파일을 고치지 않음)
+- `package.json`에 `@anthropic-ai/sdk` 추가, `.env.example`에 `ANTHROPIC_API_KEY=` 추가
+
+## 2026-11-18 · feature/roadmap — 설정·폴더 구조를 재무 모듈(feature/finance-tax-nextjs)에 맞춤
+> **공용 모듈 위치가 바뀌었다.** 내용은 그대로이고 경로만 바뀌었다.
+- 공용 모듈 이동
+  - `src/shared/diagnosis/` → `src/lib/shared/diagnosis/`
+  - `src/shared/deadline/` → `src/lib/shared/deadline/` (`holidays.json` 포함, `scripts/fetch-holidays.mjs` 경로도 수정)
+  - `src/shared/routes.ts` → `src/lib/shared/routes.ts`
+  - `src/shared/diagnosis/useDiagnosis.ts` → `src/components/shared/hooks/useDiagnosis.ts`
+    (lib은 React에 의존하지 않게 하려고 분리. **`@/lib/shared/diagnosis`에서는 더 이상 `useDiagnosis`를 내보내지 않는다**)
+  - 테스트는 각 모듈의 `__tests__/`로 옮김
+- 로드맵 이동: `src/features/roadmap/` → `src/components/roadmap/`(화면·훅·CSS) + `src/lib/roadmap/`(데이터·로직·저장소)
+  - 공개 API: 화면은 `@/components/roadmap`, 서버에서도 쓸 계산은 `@/lib/roadmap`
+- import: 같은 모듈 안은 상대 경로, 다른 영역은 `@/` 별칭
+- 설정 파일을 재무 브랜치와 같게: `package.json`(`"type": "module"` 제거, `typecheck` 스크립트, `@tailwindcss/turbopack` → `@tailwindcss/postcss`),
+  `postcss.config.mjs` 추가, `next.config.ts` 비움, `tsconfig.json`(`strict: true`, `@/*` 별칭, `src/**`만 검사),
+  `vitest.config.ts`(`@` 별칭), `.oxlintrc.json` 추가, `.gitignore`
+  - 다른 점 하나: `tsconfig.json` `exclude`에 `.next/dev` (개발 서버가 만든 타입 파일 때문에 빌드가 깨지는 문제)
+- `src/app/layout.tsx`: 재무 쪽처럼 `icons: { icon: '/favicon.svg' }` (아이콘을 `src/app/icon.svg` → `public/favicon.svg`로 되돌림)
+
+## 2026-11-18 · feature/roadmap — Vite → Next.js 전환 (팀 합의)
+> 다른 브랜치(finance-tax, community-calendar, photo)도 합치기 전에 같은 방식으로 옮겨야 한다.
+- 패키지: `vite`, `@vitejs/plugin-react`, `@tailwindcss/vite` 제거 / `next@16.4.6`, `@tailwindcss/turbopack@4.3.4` 추가
+- `package.json` 스크립트: `dev`=`next dev`, `build`=`next build`, `start`=`next start` (`preview` 삭제). `test`·`lint`(oxlint)는 그대로
+- 삭제: `index.html`, `src/main.tsx`, `src/App.tsx`, `vite.config.ts`, `tsconfig.app.json`, `tsconfig.node.json`
+- 추가: `next.config.ts`(Tailwind를 Turbopack으로 처리), `vitest.config.ts`(vite.config.ts에 있던 테스트 설정을 옮김)
+- `tsconfig.json`을 하나로 합침. 기존 린트 옵션(noUnusedLocals 등)은 유지,
+  Next.js가 요구하는 `esModuleInterop`, `isolatedModules`, `resolveJsonModule`, `plugins: next` 추가, `strict: false`(기존과 같음).
+  `exclude`에 `.next/dev` 추가 — 개발 서버가 만드는 타입 파일이 noUnusedLocals에 걸려 빌드가 실패하기 때문
+- `.gitignore`: `.next`, `out`, `next-env.d.ts` 추가
+- `src/app/`: `layout.tsx`(lang="ko", 제목), `globals.css`(기존 `src/index.css`, `#root` 선택자 제거),
+  `icon.svg`(기존 `public/favicon.svg`), `page.tsx`(/ → /roadmap으로 보냄), `roadmap/page.tsx`
+- `diagnosis/useDiagnosis.ts`: 맨 위에 `'use client'` 추가. 서버 컴포넌트가 `shared/diagnosis`를 import 해도
+  빌드가 깨지지 않게 한다 (훅은 클라이언트 컴포넌트에서만 호출)
+
+## 2026-11-18 · feature/roadmap — 가입한 제도에 중소기업 사업주 산재보험 추가
+> 선택(optional) 필드만 추가했다. 예전 저장값도 그대로 읽히고, 값이 없으면 미가입(답 없음)으로 본다.
+- `diagnosis/types.ts`
+  - `EnrolledPrograms`에 `industrialAccidentInsurance?: boolean` 추가 ('예'일 때만 true)
+  - `EnrollmentAnswers`에 `industrialAccidentInsurance?: Answer` 추가 (예/아니오/모름)
+
+## 2026-11-12 · feature/roadmap — 상황 진단 입력 폼용 진단 필드 추가
+> 기존 필드 이름·의미는 바꾸지 않았다. 새 필드는 모두 선택(optional)이라 예전 저장값도 그대로 읽힌다.
+> 공통 필드명은 팀 통합 때 따로 정할 예정.
+- `diagnosis/types.ts`
+  - `Industry`에 `'service'`(서비스) 값 추가
+  - 새 타입: `Answer`(`'yes' | 'no' | 'unknown'`), `StoreType`, `ClosureStatus`, `BusinessLoan`, `ContractKind`,
+    `EnrollmentAnswers`, `BusinessLocation`
+  - `Diagnosis`에 선택 필드 추가: `businessName`, `location`, `openingDate`, `storeType`, `closureStatus`,
+    `closureDateUndecided`, `storeAreaM2`, `hasEmployees`, `businessLoan`, `contractsToClose`, `enrollmentAnswers`,
+    `selfEmployedInsuranceMonths`
+  - **'모름'은 `enrollmentAnswers`에만 저장된다.** `enrolledPrograms`(boolean)는 '예'일 때만 true로 함께 채운다
+  - 무점포면 `isLeased: false`, 직원 수 미입력이면 `employeeCount: 0` + `hasEmployees: true`
+  - 개업일이 있으면 `operatingYears`는 개업일로 계산한 값
+- `diagnosis/helpers.ts` 추가: `hasEmployees(d)`, `hasPhysicalStore(d)` — 새 필드를 먼저 보고, 없으면 기존 필드로 판단.
+  **직원·점포 여부는 필드를 직접 읽지 말고 이 함수를 쓴다**
+- `diagnosis/labels.ts`: 새 라벨 `ANSWER_LABELS`, `STORE_TYPE_LABELS`, `CLOSURE_STATUS_LABELS`, `LEASE_LABELS`,
+  `EMPLOYEE_LABELS`, `BUSINESS_LOAN_LABELS`, `CONTRACT_LABELS`, `TAX_TYPE_UNKNOWN_LABEL`, `SIDO_NAMES`, 업종 '서비스'
+- `diagnosis/industry.ts`: 서비스 업종의 허가·신고 업종 기본값은 false
+- `diagnosis/mockDiagnosis.ts`: 예시 데이터에 새 필드 값 추가
+
+## 2026-11-12 · feature/roadmap — 특일정보 API 공휴일 데이터
+- `deadline/holidays.json` 추가: 한국천문연구원 특일 정보 API(getRestDeInfo)로 받은 공휴일 `'YYYY-MM-DD'` 배열
+  - 갱신: `node scripts/fetch-holidays.mjs [연도...]` (자세한 방법은 `src/features/roadmap/README.md`)
+  - 인증키는 `.env.local`의 `HOLIDAY_API_KEY` (커밋 금지, `.env.example` 참고)
+- `getHolidays()` 동작 변경
+  - `holidays.json`에 있는 연도는 그 데이터만 쓰고, 없는 연도는 기존 기본 목록을 쓴다 (연도 단위로 선택, 섞지 않음)
+  - 노동절(5/1)이 빠진 연도는 신고기한 계산을 위해 채워 넣는다 (2026년부터는 API에 포함)
+  - JSON이 비어 있어도 기본 목록으로 정상 동작한다
+- 2026~2027년 API 데이터(46일)를 받아 커밋했다. 직접 계산했던 기본 목록과 달라서 기본 목록을 API에 맞게 고쳤다
+  - **제헌절(7/17)이 공휴일**로 추가됨 (2027-07-19 대체공휴일 포함)
+  - **노동절(5/1)이 공휴일**로 바뀜 (2027-05-03 대체공휴일 포함)
+  - 2027년 설 연휴를 2/6~2/8 + 대체공휴일 2/9로 바로잡음 (전에는 2/5~2/8로 잘못 계산)
+- `mergeHolidaySources(apiDates, defaults)` 추가 (위 규칙을 담은 순수 함수)
+- `setHolidays()`를 인자 없이 부르면 기본 목록이 아니라 처음 상태(JSON + 기본 목록)로 되돌린다
+- 루트 변경: `scripts/fetch-holidays.mjs`, `.env.example` 추가, `.gitignore`에 `!.env.example` 추가
+  (`package.json`은 바꾸지 않음)
+
+## 2026-11-12 · feature/roadmap — 마감일 계산 모듈
+> **마감일 계산은 반드시 `src/shared/deadline`의 함수로만 한다.** (로드맵과 세금 신고 가이드가 같은 날짜를 보여주기 위해)
+- `deadline/calculate.ts` 추가
+  - `calculateDeadline(rule, diagnosis, holidays)` → `{ date, originalDate, adjusted } | null`
+    - 기준일을 알 수 없으면 `null` (예: 임차 중이 아닌데 임대 만료일 기준 규칙, 폐업 예정일 미입력)
+    - `retireDate`는 폐업 예정일과 같다고 본다
+    - 주말·공휴일이면 `shift`에 따라 다음(forward) / 이전(backward) 영업일로 옮긴다
+  - `isBusinessDay(date, holidays)`, `adjustToBusinessDay(date, shift, holidays)`
+- `deadline/holidays.ts` 추가: 2026~2027년 공휴일 기본 목록
+  - 반드시 `getHolidays()`로 읽는다. `getHolidayName(date)`, `setHolidays(목록)`(API 연동·테스트용)
+  - 근로자의 날(5/1)은 국세기본법상 신고기한 연장 사유라 포함
+  - 음력 공휴일·대체공휴일은 직접 계산한 값 → 한국천문연구원 API로 교체할 때 대조 필요
+  - 2028년 이후는 주말만 반영됨
+- `deadline/rules.ts` 추가: 이름 붙은 법정 기한 `DEADLINE_RULES`
+  - `businessClosure`, `vatFinal`, `incomeTax`, `withholdingTax`, `dismissalNotice`, `finalPay`,
+    `insuranceLoss`, `insuranceWorkplaceWithdraw`, `leaseNotice`
+  - 사용 예: `calculateDeadline(DEADLINE_RULES.vatFinal, diagnosis, getHolidays())`
+- 기존 함수(`addDays`, `addMonths`, `endOfMonth`, `daysBetween`, `todayString`)의 이름·동작은 그대로
+
+## 2026-11-12 · feature/roadmap — 마감일 규칙 타입
+- `deadline/types.ts` 추가: `DeadlineRule` 타입 (계산 함수는 다음 단계에서 추가)
+  - `base`: `'closureDate' | 'retireDate' | 'leaseEndDate'` (퇴직일은 폐업 예정일과 같다고 본다)
+  - `kind`: `'offsetDays' | 'offsetMonths' | 'nextMonthDay' | 'nextYearMay'`
+  - `value`: 숫자, 또는 진단 정보에서 읽는 값 `{ fromDiagnosis: 'leaseNoticeMonths', sign: -1 }`
+  - `shift`: 휴일이면 `'forward'`(다음 영업일, 법정 신고 마감) / `'backward'`(직전 영업일, "○일 전까지" 할 일)
+  - `recommended?`: true면 법정 기한이 아닌 권장 시점
+- `deadline/index.ts`에서 위 타입들을 export
+
+## 2026-11-12 · feature/roadmap — 공용 진단 데이터 타입과 저장소
+- `diagnosis/types.ts`: `Diagnosis` 타입 재정의 (**기존 필드 변경 주의**)
+  - 추가: `isLicensedIndustry`, `businessNumber?`, `leaseEndDate?`, `leaseNoticeMonths`(기본 2), `operatingYears`,
+    `employeeCount`, `enrolledPrograms { yellowUmbrella, selfEmployedInsurance }`, `afterPlan`
+  - 변경: `industry` string → `Industry` 유니온 (`restaurant | beauty | retail | online | other`),
+    `taxType`에 `null`(모름) 허용
+  - 삭제: `hasEmployees` → `employeeCount > 0`으로 판단
+  - 유지: `businessType`, `closureDate`, `isLeased` (finance 모듈 `BusinessProfile`과 같은 이름·값)
+  - 값은 영문 코드로 저장하고 한국어 문구는 `labels.ts`의 라벨 맵(`INDUSTRY_LABELS` 등)을 쓴다
+- `diagnosis/industry.ts`: `inferLicensedIndustry(industry)` — 업종으로 허가·신고 업종 여부 기본값 계산
+- `diagnosis/store.ts`: localStorage 저장소 (키 `closure-navigator:diagnosis:v1`)
+  - `getDiagnosis`, `saveDiagnosis`, `updateDiagnosis`, `clearDiagnosis`, `subscribeDiagnosis`
+  - 진단 정보는 이 함수들로만 읽고 쓴다 (나중에 서버 DB로 바꿀 때 이 파일만 교체)
+- `diagnosis/useDiagnosis.ts`: React 훅 — 한 컴포넌트에서 수정하면 다른 컴포넌트·다른 탭에도 반영
+- `diagnosis/mockDiagnosis.ts`: 예시 데이터 `mockDiagnosis`, `createMockDiagnosis(기준일)`
+- `deadline/date.ts`: `todayString()` 추가 — 기기 시간대 기준 오늘 날짜(YYYY-MM-DD)
+
+## 2026-11-12 · feature/roadmap — 최초 생성
+- 최초 생성
+  - `diagnosis/`: 진단 정보 타입 `Diagnosis` (사업자 유형, 과세 유형, 업종, 폐업 예정일, 직원 고용 여부, 사업장 임차 여부)
+  - `deadline/`: 날짜 유틸 `addDays`, `addMonths`, `endOfMonth`, `daysBetween` (YYYY-MM-DD 문자열, UTC 기준) + 테스트
+  - `routes.ts`: 기능별 페이지 주소 `ROUTES` (home, roadmap, supportMatching, simulator, taxGuide, disposal)
