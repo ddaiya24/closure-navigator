@@ -35,8 +35,8 @@ async function requestAnalysis(photo: Photo): Promise<Outcome> {
 type OnItems = (photoIndex: number, items: AnalyzedItem[]) => void
 
 // 사진마다 /api/disposal/analyze를 따로, 1장씩 호출한다. 상태는 사진 id로 저장한다.
-export function useAnalysis() {
-  const [statuses, setStatuses] = useState<Record<string, AnalysisStatus>>({})
+export function useAnalysis(initial: Record<string, AnalysisStatus> = {}) {
+  const [statuses, setStatuses] = useState<Record<string, AnalysisStatus>>(initial)
   const [running, setRunning] = useState(0)
 
   const run = useCallback(async (targets: { photo: Photo; index: number }[], onItems: OnItems) => {

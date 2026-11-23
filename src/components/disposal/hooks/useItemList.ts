@@ -17,9 +17,9 @@ import {
 import { createId } from '../utils/id'
 
 // 분석 결과 목록의 편집 상태. 확정 후에 고치면 확정이 풀린다.
-export function useItemList() {
-  const [items, setItems] = useState<DetectedItem[]>([])
-  const [confirmed, setConfirmed] = useState(false)
+export function useItemList(initialItems: DetectedItem[] = [], initialConfirmed = false) {
+  const [items, setItems] = useState<DetectedItem[]>(initialItems)
+  const [confirmed, setConfirmed] = useState(initialConfirmed)
   const [problems, setProblems] = useState<ConfirmProblem[]>([])
 
   const edit = useCallback((fn: (list: DetectedItem[]) => DetectedItem[]) => {

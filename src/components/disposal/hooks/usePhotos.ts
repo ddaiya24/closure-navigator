@@ -12,13 +12,13 @@ export interface Photo extends ResizedImage {
   originalBytes: number
 }
 
-// 업로드한 사진을 1장씩 줄여서 목록에 담는다. 최대 4장.
-export function usePhotos() {
-  const [photos, setPhotos] = useState<Photo[]>([])
+// 업로드한 사진을 1장씩 줄여서 목록에 담는다. 최대 4장. initial은 저장해 둔 사진
+export function usePhotos(initial: Photo[] = []) {
+  const [photos, setPhotos] = useState<Photo[]>(initial)
   const [processing, setProcessing] = useState(0)
   const [error, setError] = useState<string | null>(null)
   // 연속으로 고를 때도 4장을 넘지 않도록, 처리 중인 장수까지 포함해 센다
-  const reserved = useRef(0)
+  const reserved = useRef(initial.length)
 
   const addFiles = useCallback(async (files: File[]) => {
     setError(null)

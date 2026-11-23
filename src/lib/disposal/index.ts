@@ -36,7 +36,35 @@ export {
   type EstimateInput,
 } from './logic/pricing'
 export { findReferencePrice, REFERENCE_PRICES, type ReferencePrice } from './data/referencePrices'
-export { DISPOSAL_STORAGE_KEY, getCachedSamples, normalizeQuery, saveCachedSamples } from './store/disposalStore'
+export {
+  addAnalysisUsage,
+  clearDisposalData,
+  DISPOSAL_CHANGE_EVENT,
+  DISPOSAL_STORAGE_KEY,
+  getAnalysisUsage,
+  getCachedSamples,
+  getRemainingAnalyses,
+  loadSession,
+  localDateString,
+  MAX_STORAGE_CHARS,
+  normalizeQuery,
+  saveCachedSamples,
+  saveSession,
+  stripPhotos,
+  subscribeDisposal,
+  type SaveResult,
+} from './store/disposalStore'
 export type { ListingItemInput, ListingRequest, ListingResponse, SaleDraft } from './types'
 export { allowedNumbers, extractNumbers, findUnknownNumbers } from './listing/numbers'
 export { buildSaleDraft, saveSaleDraft } from './integrations/communityDraft'
+export type {
+  DisposalItem,
+  DisposalSession,
+  SaleRecord,
+  SaleStatus,
+  StoredAnalysisStatus,
+  StoredPhoto,
+} from './types'
+export { toDisposalItems } from './logic/toDisposalItems'
+
+export { getDisposalItems } from './integrations/finance'

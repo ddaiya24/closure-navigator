@@ -43,7 +43,10 @@ export function PricingPanel({
   onUnlock,
 }: PricingPanelProps) {
   // 사용자가 직접 고친 가격(1개 기준). 없으면 추천가를 쓴다.
-  const [overrides, setOverrides] = useState<Record<string, string>>({})
+  // 확정했던 가격이 있으면(새로고침 후 등) 그 값으로 시작해, '가격 수정하기'를 눌러도 고친 가격이 유지되게 한다
+  const [overrides, setOverrides] = useState<Record<string, string>>(() =>
+    confirmedPrices ? Object.fromEntries(Object.entries(confirmedPrices).map(([id, p]) => [id, String(p)])) : {},
+  )
   const [problem, setProblem] = useState<string | null>(null)
   const locked = confirmedPrices !== null
 

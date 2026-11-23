@@ -11,6 +11,8 @@ import {
   saveSaleDraft,
   type DetectedItem,
   type ListingItemInput,
+  type SaleRecord,
+  type SaleStatus,
 } from '@/lib/disposal'
 import type { ListingState } from './hooks/useListings'
 import type { Photo } from './hooks/usePhotos'
@@ -26,7 +28,21 @@ interface ListingPanelProps {
   onGenerate: (itemId: string, input: ListingItemInput) => void
   onGenerateMissing: (targets: { itemId: string; input: ListingItemInput }[]) => void
   onEdit: (itemId: string, patch: { title?: string; body?: string }) => void
+  /** 품목 id → 직접 넣은 대표 사진. 있으면 자동으로 자른 사진 대신 쓴다 */
+  customCovers: Record<string, string>
+  onCustomCover: (itemId: string, dataUrl: string | null) => void
+  sales: Record<string, SaleRecord>
+  onSale: (itemId: string, patch: Partial<SaleRecord>) => void
 }
+
+const SALE_STATUS_LABEL: Record<SaleStatus, string> = {
+  pending: '처분 대기',
+  listed: '게시',
+  reserved: '예약',
+  sold: '판매 완료',
+  discarded: '폐기',
+}
+const SALE_STATUSES = Object.keys(SALE_STATUS_LABEL) as SaleStatus[]
 
 function toInput(item: DetectedItem, unitPrice: number): ListingItemInput {
   return {
@@ -41,12 +57,22 @@ function toInput(item: DetectedItem, unitPrice: number): ListingItemInput {
 }
 
 // 품목별 판매글 초안과 대표 사진. 복사·사진 저장·커뮤니티에 올리기.
-export function ListingPanel({ items, photos, prices, listings, onGenerate, onGenerateMissing, onEdit }: ListingPanelProps) {
+export function ListingPanel({
+  items,
+  photos,
+  prices,
+  listings,
+  onGenerate,
+  onGenerateMissing,
+  onEdit,
+  customCovers,
+  onCustomCover,
+  sales,
+  onSale,
+}: ListingPanelProps) {
   const router = useRouter()
   // 박스로 자동으로 자른 사진(없으면 null)
   const [covers, setCovers] = useState<Record<string, string | null>>({})
-  // 사용자가 직접 넣거나 바꾼 사진. 있으면 자동 사진 대신 쓴다
-  const [customCovers, setCustomCovers] = useState<Record<string, string>>({})
   const [loadingCover, setLoadingCover] = useState<Record<string, boolean>>({})
   const [notice, setNotice] = useState<Record<string, { text: string; error?: boolean }>>({})
 
@@ -62,7 +88,8 @@ export function ListingPanel({ items, photos, prices, listings, onGenerate, onGe
       const next: Record<string, string | null> = {}
       for (const item of items) {
         const picked = pickCropBoxes(item)
-        const photo = picked ? photos[picked.photoIndex] : undefined
+        // 저장 공간 때문에 사진이 빠진 경우(dataUrl 없음)는 자를 수 없다
+        const photo = picked && photos[picked.photoIndex]?.dataUrl ? photos[picked.photoIndex] : undefined
         const rect = picked && photo ? cropRect(picked.boxes, photo.width, photo.height, CROP_MARGIN) : null
         try {
           next[item.id] = photo && rect ? await cropImage(photo.dataUrl, rect) : null
@@ -97,7 +124,7 @@ export function ListingPanel({ items, photos, prices, listings, onGenerate, onGe
     try {
       // 업로드 사진과 같은 방식으로 줄인다(긴 변 1568px, EXIF 회전 반영)
       const resized = await resizeImage(file)
-      setCustomCovers((prev) => ({ ...prev, [itemId]: resized.dataUrl }))
+      onCustomCover(itemId, resized.dataUrl)
       say(itemId, '대표 사진을 바꿨어요.')
     } catch {
       say(itemId, '사진을 열지 못했어요. JPG나 PNG 사진으로 다시 골라 주세요.', true)
@@ -107,11 +134,7 @@ export function ListingPanel({ items, photos, prices, listings, onGenerate, onGe
   }
 
   function resetCover(itemId: string) {
-    setCustomCovers((prev) => {
-      const next = { ...prev }
-      delete next[itemId]
-      return next
-    })
+    onCustomCover(itemId, null)
     say(itemId, covers[itemId] ? '자동으로 자른 사진으로 되돌렸어요.' : '직접 넣은 사진을 뺐어요.')
   }
 
@@ -134,6 +157,8 @@ export function ListingPanel({ items, photos, prices, listings, onGenerate, onGe
       say(itemId, '초안을 저장하지 못했어요. 브라우저 저장 공간을 확인하거나 복사하기로 옮겨 주세요.', true)
       return
     }
+    // 게시판으로 넘기면 '게시' 상태로 바꾼다(이미 예약·판매 완료면 그대로)
+    if ((sales[itemId]?.status ?? 'pending') === 'pending') onSale(itemId, { status: 'listed' })
     router.push(COMMUNITY_NEW_DRAFT_PATH)
   }
 
@@ -266,10 +291,78 @@ export function ListingPanel({ items, photos, prices, listings, onGenerate, onGe
                   </div>
                 </>
               )}
+
+              <SaleFields
+                item={item}
+                unitPrice={price}
+                sale={sales[item.id] ?? { status: 'pending', actualSalePrice: null }}
+                onChange={(patch) => onSale(item.id, patch)}
+              />
             </li>
           )
         })}
       </ul>
     </section>
+  )
+}
+
+// 판매 상태와 실제 판매액(수량 전체 합계). 재무·세금 시뮬레이터로 넘어간다.
+function SaleFields({
+  item,
+  unitPrice,
+  sale,
+  onChange,
+}: {
+  item: DetectedItem
+  unitPrice: number
+  sale: SaleRecord
+  onChange: (patch: Partial<SaleRecord>) => void
+}) {
+  const estimated = unitPrice * item.quantity
+  return (
+    <div className="mt-3 border-t border-line pt-3 text-sm">
+      <div className="flex flex-wrap items-center gap-2">
+        <label className="flex items-center gap-2">
+          <span className="text-ink-soft">판매 상태</span>
+          <select
+            value={sale.status}
+            onChange={(e) => {
+              const status = e.target.value as SaleStatus
+              // 판매 완료로 바꾸면 실제 판매액 기본값을 확정 가격 합계로 채운다
+              onChange(status === 'sold' && sale.actualSalePrice === null ? { status, actualSalePrice: estimated } : { status })
+            }}
+            className="rounded-lg border border-line bg-card px-2 py-2"
+          >
+            {SALE_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {SALE_STATUS_LABEL[status]}
+              </option>
+            ))}
+          </select>
+        </label>
+        {sale.status === 'sold' && (
+          <label className="flex items-center gap-2">
+            <span className="text-ink-soft">실제 판매액{item.quantity > 1 ? `(${item.quantity}개 합계)` : ''}</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              value={sale.actualSalePrice ?? ''}
+              placeholder="판 금액"
+              onChange={(e) => {
+                const digits = e.target.value.replace(/[^\d]/g, '')
+                onChange({ actualSalePrice: digits ? Number(digits) : null })
+              }}
+              className="w-32 rounded-lg border border-line bg-card px-2 py-2 text-right tabular"
+            />
+            <span>원</span>
+          </label>
+        )}
+      </div>
+      {sale.status === 'sold' && sale.actualSalePrice !== null && sale.actualSalePrice !== estimated && (
+        <p className="mt-1 text-xs text-ink-muted tabular">
+          확정 가격 합계 {estimated.toLocaleString('ko-KR')}원과 {Math.abs(sale.actualSalePrice - estimated).toLocaleString('ko-KR')}원 차이
+        </p>
+      )}
+    </div>
   )
 }

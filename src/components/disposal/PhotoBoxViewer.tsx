@@ -61,7 +61,17 @@ export function PhotoBoxViewer({
       )}
 
       <div className="relative overflow-hidden rounded-xl bg-surface">
-        <img src={photo.dataUrl} alt={`${activePhoto + 1}번째 매장 사진`} className="block h-auto w-full" />
+        {photo.dataUrl ? (
+          <img src={photo.dataUrl} alt={`${activePhoto + 1}번째 매장 사진`} className="block h-auto w-full" />
+        ) : (
+          // 저장 공간이 모자라 사진을 빼고 저장한 경우. 박스 위치는 같은 비율의 빈 칸 위에 그린다
+          <div
+            className="flex w-full items-center justify-center p-4 text-center text-sm text-ink-muted"
+            style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+          >
+            사진이 저장되지 않아 보여 드릴 수 없어요. 목록과 박스 위치는 그대로예요.
+          </div>
+        )}
         {items.map((item, itemIndex) =>
           item.boxes.map((box, boxIndex) => {
             if (boxPhotoIndex(item, box) !== activePhoto) return null
@@ -106,7 +116,7 @@ export function PhotoBoxViewer({
           <button
             type="button"
             onClick={() => onRetry(activePhoto)}
-            disabled={retryDisabled}
+            disabled={retryDisabled || !photo.dataUrl}
             className="mt-2 rounded-lg bg-loss-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
           >
             이 사진 다시 분석하기

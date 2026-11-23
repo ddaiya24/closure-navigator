@@ -22,12 +22,15 @@ async function requestListing(item: ListingItemInput): Promise<ListingResponse> 
   }
 }
 
-// 품목별 판매글 초안. 사용자가 제목·본문을 고칠 수 있다.
-export function useListings() {
-  const [listings, setListings] = useState<Record<string, ListingState>>({})
+// 품목별 판매글 초안. 사용자가 제목·본문을 고칠 수 있다. initial은 저장해 둔 판매글
+export function useListings(initial: Record<string, { title: string; body: string }> = {}) {
+  const [listings, setListings] = useState<Record<string, ListingState>>(() =>
+    Object.fromEntries(Object.entries(initial).map(([id, l]) => [id, { status: 'done' as const, ...l }])),
+  )
   const inFlight = useRef(new Set<string>())
   // 한 번이라도 만들기를 요청한 품목. 자동 생성이 같은 품목을 다시 만들지 않게 한다
-  const requested = useRef(new Set<string>())
+  // 저장해 둔 판매글이 있는 품목은 자동으로 다시 만들지 않는다
+  const requested = useRef(new Set<string>(Object.keys(initial)))
 
   const generate = useCallback(async (itemId: string, input: ListingItemInput) => {
     if (inFlight.current.has(itemId)) return

@@ -89,3 +89,59 @@ export interface SaleDraft {
   body: string // 10,000자 이하
   images: string[] // HTTPS 사진 URL 최대 6개, base64 불가. 사진 저장소가 없어 지금은 []
 }
+
+// ── 판매 상태와 재무 연동 ──
+export type SaleStatus = 'pending' | 'listed' | 'reserved' | 'sold' | 'discarded'
+
+export interface SaleRecord {
+  status: SaleStatus
+  /** 실제로 판 금액(원, 수량 전체 합계). 판매 완료 전에는 null */
+  actualSalePrice: number | null
+}
+
+/**
+ * 재무·세금 시뮬레이터가 받는 처분 물품 형식.
+ * 출처: src/lib/finance/types/integrations.ts (재무 모듈, 이 브랜치에는 없음). 통합 때 재무 타입 import로 바꾼다.
+ */
+export interface DisposalItem {
+  itemId: string
+  itemName: string
+  estimatedPrice: number // 원
+  actualSalePrice: number | null
+  status: SaleStatus
+}
+
+// ── 저장 형식 (localStorage 'closure-navigator:disposal:v1'의 session) ──
+export interface StoredPhoto {
+  id: string
+  fileName: string
+  originalBytes: number
+  width: number
+  height: number
+  bytes: number
+  mediaType: 'image/jpeg'
+  /** 축소 사진 data URL. 저장 공간이 모자라 빼고 저장했으면 null */
+  dataUrl: string | null
+}
+
+export type StoredAnalysisStatus = { status: 'done'; count: number } | { status: 'error'; error: string }
+
+export interface DisposalSession {
+  photos: StoredPhoto[]
+  /** 사진 id → 분석 결과 상태 */
+  analysis: Record<string, StoredAnalysisStatus>
+  items: DetectedItem[]
+  itemsConfirmed: boolean
+  step: 'list' | 'price'
+  /** 품목 id → 확정한 판매가(1개 기준) */
+  confirmedPrices: Record<string, number> | null
+  /** 품목 id → 판매글 */
+  listings: Record<string, { title: string; body: string }>
+  /** 품목 id → 직접 넣은 대표 사진 data URL */
+  customCovers: Record<string, string>
+  /** 품목 id → 판매 상태 */
+  sales: Record<string, SaleRecord>
+  /** 사진을 빼고 저장했는지 */
+  photosDropped: boolean
+  updatedAt: string
+}
