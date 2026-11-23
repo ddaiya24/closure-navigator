@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useRef, useState } from 'react'
+import { createId } from '../utils/id'
 import { resizeImage, type ResizedImage } from '../utils/image'
 
 export const MAX_PHOTOS = 4
@@ -9,14 +10,6 @@ export interface Photo extends ResizedImage {
   id: string
   fileName: string
   originalBytes: number
-}
-
-// crypto.randomUUID는 보안 연결(https·localhost)에서만 있다. 같은 와이파이의 http 주소로 열 때를 위해 대체 값을 쓴다.
-let fallbackSeq = 0
-function createId(): string {
-  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') return crypto.randomUUID()
-  fallbackSeq += 1
-  return `photo-${Date.now().toString(36)}-${fallbackSeq}-${Math.random().toString(36).slice(2, 8)}`
 }
 
 // 업로드한 사진을 1장씩 줄여서 목록에 담는다. 최대 4장.
@@ -73,5 +66,11 @@ export function usePhotos() {
     setError(null)
   }, [])
 
-  return { photos, processing, error, addFiles, removePhoto }
+  const clearPhotos = useCallback(() => {
+    setPhotos([])
+    reserved.current = 0
+    setError(null)
+  }, [])
+
+  return { photos, processing, error, addFiles, removePhoto, clearPhotos }
 }

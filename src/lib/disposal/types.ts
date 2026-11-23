@@ -6,6 +6,8 @@ export interface Box {
   y1: number
   x2: number
   y2: number
+  /** 합친 품목에서 다른 사진의 박스일 때 그 사진 번호. 없으면 품목의 photoIndex 사진이다. (CLAUDE.md 형식에 추가한 선택 필드) */
+  photoIndex?: number
 }
 
 export type Confidence = 'high' | 'low'

@@ -11,3 +11,17 @@ export type {
 } from './types'
 export * from './config'
 export { normalizeBox, normalizeDetections } from './logic/normalizeDetections'
+export {
+  appendAnalyzed,
+  boxPhotoIndex,
+  createManualItem,
+  findConfirmProblems,
+  finalizeItems,
+  mergeItems,
+  removeItem,
+  updateItem,
+  MAX_SCORE,
+  MIN_SCORE,
+  type ConfirmProblem,
+  type ItemPatch,
+} from './logic/itemList'
