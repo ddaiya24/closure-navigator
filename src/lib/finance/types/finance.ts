@@ -1,5 +1,6 @@
 import type { DepositSettlement, DepositSettlementSummary } from './deposit'
 import type { LoanSettlement, LoanSettlementResult } from './loan'
+import type { CashFlowSchedule } from './cashflow'
 
 /**
  * 금액 입력값.
@@ -61,6 +62,11 @@ export interface FinanceInputs {
    * 없거나 mode가 'simple'이거나 등록된 대출이 없으면 기존 expenses.loanRepayment·remainingLoan 값을 그대로 사용한다.
    */
   loanSettlement?: LoanSettlement
+  /**
+   * 현금 이동 예정일 (선택). 금액·정산 방식과 분리해 '언제' 이동하는지만 저장한다.
+   * 없으면 모든 항목이 '날짜 미확정'으로 표시된다.
+   */
+  cashFlow?: CashFlowSchedule
 }
 
 export type LineStatus = 'entered' | 'actual' | 'unknown' | 'empty' | 'notApplicable'

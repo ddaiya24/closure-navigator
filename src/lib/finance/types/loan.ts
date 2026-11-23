@@ -27,8 +27,10 @@ export interface LoanEntry {
   interest: MoneyInput
   /** 중도상환수수료 및 기타 정산 비용 */
   fees: MoneyInput
-  /** 상환 예정일 YYYY-MM-DD (선택) */
+  /** 상환 예정일 YYYY-MM-DD (선택) — 원금 상환 현금흐름 날짜 */
   repayDate: string | null
+  /** 이자·수수료 지급 예정일 YYYY-MM-DD (선택). 이전 데이터에는 없을 수 있음 */
+  costDate?: string | null
   condition: LoanRepayCondition
 }
 

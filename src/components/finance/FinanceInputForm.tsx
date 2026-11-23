@@ -5,6 +5,7 @@ import type { FinanceController } from './hooks/useFinance'
 import type { BusinessType, TaxType } from '@/lib/finance/types/finance'
 import { formatMoney } from '@/lib/finance/utils/format'
 import { summarizeDisposal } from '@/lib/finance/utils/integrationCalculator'
+import { CashFlowScheduleCard } from './CashFlowScheduleCard'
 import { DepositSettlementField } from './DepositSettlementField'
 import { IntegrationPanel } from './IntegrationPanel'
 import { LoanSettlementSection } from './LoanSettlementSection'
@@ -159,6 +160,8 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
       </div>
 
       <LoanSettlementSection finance={finance} />
+
+      <CashFlowScheduleCard finance={finance} />
 
       <IntegrationPanel finance={finance} />
 

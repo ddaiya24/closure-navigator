@@ -3,6 +3,7 @@
 import { AlertTriangle, ChevronDown, Info, Scale } from 'lucide-react'
 import { useId, useState } from 'react'
 import type { FinanceController } from './hooks/useFinance'
+import { useCashFlowActions } from './hooks/useCashFlow'
 import type { DepositOverlap, DepositOverlapDecision } from '@/lib/finance/types/deposit'
 import type { DisplayUnit } from '@/lib/finance/types/finance'
 import {
@@ -34,6 +35,7 @@ export function DepositSettlementField({ finance, label, hint }: DepositSettleme
   const settlement = summary.depositSettlement
   const [open, setOpen] = useState(true)
   const panelId = useId()
+  const { setDate } = useCashFlowActions(finance)
 
   const setMode = (mode: 'simple' | 'detailed') => {
     actions.setDepositSettlement((cur) => switchDepositMode(cur, mode, inputs.assets.depositReturn))
@@ -137,6 +139,19 @@ export function DepositSettlementField({ finance, label, hint }: DepositSettleme
           )}
         </div>
       )}
+
+      <label className="mt-4 block">
+        <span className="mb-1.5 block text-[13px] font-medium text-ink-soft">임대보증금 반환 예정일 (선택)</span>
+        <input
+          type="date"
+          value={inputs.cashFlow?.dates.depositReturn ?? ''}
+          min="2000-01-01"
+          max="2100-12-31"
+          onChange={(e) => setDate({ type: 'schedule', key: 'depositReturn' }, e.target.value || null)}
+          className="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-[15px] text-ink outline-none focus:border-brand-500"
+        />
+        <span className="mt-1.5 block text-xs text-ink-muted">날짜별 현금흐름에 반영됩니다. 비워 두면 &lsquo;날짜 미확정&rsquo;입니다.</span>
+      </label>
     </div>
   )
 }

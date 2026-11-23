@@ -6,12 +6,14 @@ import { createDemoState } from '@/lib/finance/data/demoData'
 import { createLocalStorageRepository, type FinanceRepository, type FinanceState } from '@/lib/finance/services/financeStorage'
 import type { DepositSettlement } from '@/lib/finance/types/deposit'
 import type { LoanSettlement } from '@/lib/finance/types/loan'
+import type { CashFlowSchedule } from '@/lib/finance/types/cashflow'
 import type { AssetKey, BusinessProfile, DisplayUnit, ExpenseKey, FinanceInputs, MoneyInput } from '@/lib/finance/types/finance'
 import type { CalendarEvent, DisposalItem, IntegrationData, SubsidyRecord } from '@/lib/finance/types/integrations'
 import type { AdjustableScenarioKey, ScenarioAdjustment, ScenarioVariable } from '@/lib/finance/types/scenario'
 import type { TaxFilingId } from '@/lib/finance/types/tax'
 import { createEmptyDepositSettlement } from '@/lib/finance/utils/depositSettlement'
 import { createEmptyLoanSettlement } from '@/lib/finance/utils/loanSettlement'
+import { createEmptyCashFlowSchedule } from '@/lib/finance/utils/cashFlow'
 import { calculateFinance } from '@/lib/finance/utils/financeCalculator'
 import { calculateScenarios, createDefaultScenarioSettings } from '@/lib/finance/utils/scenarioCalculator'
 import { buildTaxFilings, sortByDeadline, toCalendarEvents } from '@/lib/finance/utils/taxDeadlineCalculator'
@@ -121,6 +123,13 @@ export function useFinance(options: UseFinanceOptions = {}) {
     [update],
   )
 
+  /** 현금 이동 예정일·기준일 변경 (금액·정산 방식과 별도로 저장) */
+  const setCashFlow = useCallback(
+    (fn: (current: CashFlowSchedule) => CashFlowSchedule) =>
+      update((s) => ({ ...s, inputs: { ...s.inputs, cashFlow: fn(s.inputs.cashFlow ?? createEmptyCashFlowSchedule()) } })),
+    [update],
+  )
+
   const setScenarioAdjustment = useCallback(
     (scenario: AdjustableScenarioKey, variable: ScenarioVariable, adj: ScenarioAdjustment) =>
       update((s) => ({
@@ -194,6 +203,7 @@ export function useFinance(options: UseFinanceOptions = {}) {
       setEquipmentSource,
       setDepositSettlement,
       setLoanSettlement,
+      setCashFlow,
       setScenarioAdjustment,
       resetScenarios,
       toggleChecklist,

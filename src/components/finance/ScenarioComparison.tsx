@@ -2,6 +2,7 @@
 
 import { AlertOctagon, BarChart3, Info, RotateCcw, SlidersHorizontal, Target, Zap } from 'lucide-react'
 import { useState } from 'react'
+import { CashFlowCard } from './CashFlowCard'
 import type { FinanceController } from './hooks/useFinance'
 import type { DisplayUnit } from '@/lib/finance/types/finance'
 import type { AdjustableScenarioKey, ScenarioResult, ScenarioVariable } from '@/lib/finance/types/scenario'
@@ -299,6 +300,9 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
           </ul>
         </Card>
       </div>
+
+      {/* 선택한 시나리오 가정에 따른 날짜별 현금흐름 (대출 원금·이자·잔여 채무는 조정하지 않음) */}
+      <CashFlowCard finance={finance} defaultScenario="conservative" />
     </div>
   )
 

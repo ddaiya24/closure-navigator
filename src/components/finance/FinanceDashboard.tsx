@@ -13,6 +13,7 @@ import type { DisplayUnit, LineItem } from '@/lib/finance/types/finance'
 import { netCashLabel } from '@/lib/finance/utils/financeCalculator'
 import { formatDateKo, formatMoney } from '@/lib/finance/utils/format'
 import { daysUntil } from '@/lib/finance/utils/taxDeadlineCalculator'
+import { CashFlowCard } from './CashFlowCard'
 import { ExpenseBreakdownChart } from './FinancialCharts'
 import { Badge } from './ui/Badge'
 import { Card } from './ui/Card'
@@ -131,6 +132,9 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
           )}
         </div>
       </section>
+
+      {/* 1-1. 날짜별 현금흐름 (잔여 현금 합계와 별도 분석) */}
+      <CashFlowCard finance={finance} onNavigateInput={() => onNavigate('input')} />
 
       {/* 2. 회수 / 지출 요약 */}
       <div className="grid gap-5 md:grid-cols-2">

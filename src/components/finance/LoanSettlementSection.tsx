@@ -30,7 +30,10 @@ export const LOAN_NOTICE =
 const newLoanId = () => `loan-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
 const hasAnyValue = (l: LoanEntry) =>
-  l.name.trim() !== '' || [l.principalBalance, l.repayPrincipal, l.interest, l.fees].some((v) => v !== null) || l.repayDate !== null
+  l.name.trim() !== '' ||
+  [l.principalBalance, l.repayPrincipal, l.interest, l.fees].some((v) => v !== null) ||
+  l.repayDate !== null ||
+  !!l.costDate
 
 /** '폐업 후 남는 채무' 카드를 확장한 대출 정산 영역 */
 export function LoanSettlementSection({ finance }: { finance: FinanceController }) {
@@ -272,7 +275,7 @@ function LoanCard({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-1.5 block text-[13px] font-medium text-ink-soft">상환 예정일 (선택)</span>
+          <span className="mb-1.5 block text-[13px] font-medium text-ink-soft">원금 상환 예정일 (선택)</span>
           <input
             type="date"
             value={loan.repayDate ?? ''}
@@ -283,16 +286,35 @@ function LoanCard({
           />
         </label>
         <div>
-          <p className="mb-1.5 text-[13px] font-medium text-ink-soft">상환 조건</p>
-          <SegmentedControl
-            size="sm"
-            ariaLabel={`${label} 상환 조건`}
-            value={loan.condition}
-            options={LOAN_CONDITIONS}
-            onChange={(condition) => onChange({ condition })}
-          />
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-medium text-ink-soft">이자·수수료 지급 예정일 (선택)</span>
+            <input
+              type="date"
+              value={loan.costDate ?? ''}
+              min="2000-01-01"
+              max="2100-12-31"
+              onChange={(e) => onChange({ costDate: e.target.value || null })}
+              className="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-[15px] text-ink outline-none focus:border-brand-500"
+            />
+          </label>
+          {loan.repayDate && loan.costDate !== loan.repayDate && (
+            <button type="button" onClick={() => onChange({ costDate: loan.repayDate })} className="mt-1 text-xs font-medium text-brand-600 hover:underline">
+              원금 상환일과 같게
+            </button>
+          )}
         </div>
       </div>
+      <div>
+        <p className="mb-1.5 text-[13px] font-medium text-ink-soft">상환 조건</p>
+        <SegmentedControl
+          size="sm"
+          ariaLabel={`${label} 상환 조건`}
+          value={loan.condition}
+          options={LOAN_CONDITIONS}
+          onChange={(condition) => onChange({ condition })}
+        />
+      </div>
+      <p className="text-[11px] text-ink-muted">날짜를 비워 두면 현금흐름에서 &lsquo;날짜 미확정&rsquo;으로 남습니다.</p>
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-surface p-3 text-xs">
         <div>

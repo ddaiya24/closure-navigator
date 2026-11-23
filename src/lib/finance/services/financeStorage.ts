@@ -5,6 +5,7 @@ import type { ScenarioSettings } from '../types/scenario'
 import type { TaxChecklistState } from '../types/tax'
 import { sanitizeDepositSettlement } from '../utils/depositSettlement'
 import { sanitizeLoanSettlement } from '../utils/loanSettlement'
+import { sanitizeCashFlowSchedule } from '../utils/cashFlow'
 
 export interface FinanceState {
   version: 1
@@ -69,6 +70,8 @@ export function sanitizeState(raw: unknown): FinanceState | null {
       depositSettlement: sanitizeDepositSettlement(rawInputs.depositSettlement),
       // 이전 버전 데이터에는 없으므로 undefined → 기존 대출 상환액·잔여 채무 입력 유지
       loanSettlement: sanitizeLoanSettlement(rawInputs.loanSettlement),
+      // 이전 버전 데이터에는 없으므로 undefined → 모든 항목 '날짜 미확정'
+      cashFlow: sanitizeCashFlowSchedule(rawInputs.cashFlow),
     },
     scenarios: {
       optimistic: { ...d.scenarios.optimistic, ...(r.scenarios?.optimistic ?? {}) },

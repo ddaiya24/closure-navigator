@@ -8,6 +8,7 @@ import type {
   LoanSettlement,
   LoanSettlementResult,
 } from '../types/loan'
+import { isValidDateString } from './cashFlow'
 import { MAX_AMOUNT } from './format'
 
 export const LOAN_KINDS: { value: LoanKind; label: string }[] = [
@@ -50,6 +51,7 @@ export function createLoanEntry(id: string): LoanEntry {
     interest: null,
     fees: null,
     repayDate: null,
+    costDate: null,
     condition: 'unconfirmed',
   }
 }
@@ -125,8 +127,7 @@ const isMoney = (v: unknown): v is MoneyInput =>
   (typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= MAX_AMOUNT)
 
 const money = (v: unknown): MoneyInput => (isMoney(v) ? v : null)
-const isDate = (v: unknown): v is string =>
-  typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v))
+const isDate = isValidDateString
 
 /**
  * 저장된 대출 정산 데이터 보정.
@@ -153,6 +154,7 @@ export function sanitizeLoanSettlement(raw: unknown): LoanSettlement | undefined
       interest: money(l.interest),
       fees: money(l.fees),
       repayDate: isDate(l.repayDate) ? l.repayDate : null,
+      costDate: isDate(l.costDate) ? l.costDate : null,
       condition: LOAN_CONDITIONS.some((c) => c.value === l.condition) ? (l.condition as LoanRepayCondition) : 'unconfirmed',
     })
   })
