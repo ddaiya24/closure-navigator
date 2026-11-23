@@ -5,6 +5,7 @@ import type { FinanceController } from './hooks/useFinance'
 import type { BusinessType, TaxType } from '@/lib/finance/types/finance'
 import { formatMoney } from '@/lib/finance/utils/format'
 import { summarizeDisposal } from '@/lib/finance/utils/integrationCalculator'
+import { DepositSettlementField } from './DepositSettlementField'
 import { IntegrationPanel } from './IntegrationPanel'
 import { Card } from './ui/Card'
 import { Money } from './ui/Money'
@@ -55,6 +56,14 @@ function Notice({ children }: { children: ReactNode }) {
 export function FinanceInputForm({ finance }: { finance: FinanceController }) {
   const { state, summary, integrations, actions } = finance
   const { profile, inputs, displayUnit: unit } = state
+
+  // 보증금 공제와 겹치는 지출 항목 안내 (입력값은 그대로 두고 계산에서만 제외)
+  const overlapHint = (key: string) => {
+    const o = summary.depositSettlement?.overlaps.find((x) => x.expenseKey === key)
+    if (!o) return undefined
+    if (o.decision === 'separateCash') return '보증금 공제와 별개로 현금 지급하는 비용으로 확인했습니다.'
+    return `보증금에서 공제되는 ${formatMoney(o.excludedFromExpense, unit)}은 중복 차감되지 않도록 계산에서 제외합니다${o.decision === null ? ' — 보증금 정산에서 확인해 주세요' : ''}.`
+  }
 
   const hiddenNotes: string[] = []
   if (profile.hasEmployees === false) hiddenNotes.push('직원 정산')
@@ -117,6 +126,8 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
             {ASSET_FIELDS.filter((f) => isFieldApplicable(f.key, profile)).map((f) =>
               f.key === 'equipmentSale' ? (
                 <EquipmentField key={f.key} finance={finance} />
+              ) : f.key === 'depositReturn' ? (
+                <DepositSettlementField key={f.key} finance={finance} label={f.label} hint={f.hint} />
               ) : (
                 <MoneyInputField key={f.key} label={f.label} hint={f.hint} tone="gain" value={inputs.assets[f.key]} onChange={(v) => actions.setAsset(f.key, v)} />
               ),
@@ -132,7 +143,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
         >
           <div className="space-y-4">
             {EXPENSE_FIELDS.filter((f) => isFieldApplicable(f.key, profile)).map((f) => (
-              <MoneyInputField key={f.key} label={f.label} hint={f.hint} tone="loss" value={inputs.expenses[f.key]} onChange={(v) => actions.setExpense(f.key, v)} />
+              <MoneyInputField key={f.key} label={f.label} hint={overlapHint(f.key) ?? f.hint} tone="loss" value={inputs.expenses[f.key]} onChange={(v) => actions.setExpense(f.key, v)} />
             ))}
             {hiddenNotes.length > 0 && (
               <p className="text-xs text-ink-muted">사업장 정보에 따라 {hiddenNotes.join(', ')} 항목은 숨겨졌으며 계산에서 제외됩니다.</p>

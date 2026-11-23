@@ -3,6 +3,7 @@ import type { BusinessProfile, DisplayUnit, FinanceInputs, MoneyInput } from '..
 import type { IntegrationData } from '../types/integrations'
 import type { ScenarioSettings } from '../types/scenario'
 import type { TaxChecklistState } from '../types/tax'
+import { sanitizeDepositSettlement } from '../utils/depositSettlement'
 
 export interface FinanceState {
   version: 1
@@ -63,6 +64,8 @@ export function sanitizeState(raw: unknown): FinanceState | null {
       remainingLoan: isMoney(rawInputs.remainingLoan) ? rawInputs.remainingLoan : null,
       actualRecovered: rawInputs.actualRecovered ?? {},
       equipmentSource: rawInputs.equipmentSource === 'photo' ? 'photo' : 'manual',
+      // 이전 버전 데이터에는 없으므로 undefined → 기존 단일 보증금 입력 방식 유지
+      depositSettlement: sanitizeDepositSettlement(rawInputs.depositSettlement),
     },
     scenarios: {
       optimistic: { ...d.scenarios.optimistic, ...(r.scenarios?.optimistic ?? {}) },

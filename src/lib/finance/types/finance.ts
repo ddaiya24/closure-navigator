@@ -1,3 +1,5 @@
+import type { DepositSettlement, DepositSettlementSummary } from './deposit'
+
 /**
  * 금액 입력값.
  * - number   : 사용자가 입력한 금액 (0원 포함)
@@ -48,11 +50,16 @@ export interface FinanceInputs {
   actualRecovered: Partial<Record<AssetKey, number>>
   /** 집기 처분 수익을 직접 입력할지, 사진 인식 모듈 결과를 쓸지 */
   equipmentSource: 'manual' | 'photo'
+  /**
+   * 보증금 정산 상세 계산 (선택).
+   * 없거나 mode가 'simple'이면 기존 assets.depositReturn 값을 그대로 사용한다 — 이전 저장 데이터 호환.
+   */
+  depositSettlement?: DepositSettlement
 }
 
 export type LineStatus = 'entered' | 'actual' | 'unknown' | 'empty' | 'notApplicable'
 
-export type LineSource = 'input' | 'actual' | 'photo' | 'subsidy'
+export type LineSource = 'input' | 'actual' | 'photo' | 'subsidy' | 'depositSettlement'
 
 export interface LineItem {
   key: string
@@ -62,7 +69,15 @@ export interface LineItem {
   amount: number | null
   status: LineStatus
   source: LineSource
+  /** 보증금 정산 상세 계산으로 금액이 정해졌거나 조정된 경우의 근거 */
+  adjustment?: LineAdjustment
 }
+
+export type LineAdjustment =
+  /** 예상 반환 보증금 = 계약상 보증금 − 공제 합계 */
+  | { kind: 'depositNet'; contractDeposit: number; totalDeduction: number; excessDeduction: number; hasUnknownDeduction: boolean }
+  /** 보증금에서 공제되는 비용과 겹쳐 지출 계산에서 제외한 금액 (입력값은 그대로) */
+  | { kind: 'depositOverlap'; enteredAmount: number; excludedAmount: number; confirmed: boolean }
 
 export type ResultConfidence =
   /** 모든 항목이 입력됨 */
@@ -93,6 +108,8 @@ export interface FinanceSummary {
   remainingLoanStatus: LineStatus
   largestExpense: ExpenseShare | null
   expenseBreakdown: ExpenseShare[]
+  /** 보증금 정산 상세 계산 결과와 지출 중복 판정. 상세 계산을 쓰지 않으면 null */
+  depositSettlement: DepositSettlementSummary | null
 }
 
 export type DisplayUnit = 'won' | 'manwon'

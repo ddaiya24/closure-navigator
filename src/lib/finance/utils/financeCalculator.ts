@@ -10,7 +10,9 @@ import type {
   MoneyInput,
   ResultConfidence,
 } from '../types/finance'
+import type { DepositSettlementSummary } from '../types/deposit'
 import type { IntegrationData } from '../types/integrations'
+import { calculateDepositSettlement, resolveDepositOverlaps } from './depositSettlement'
 import { summarizeDisposal, summarizeSubsidies } from './integrationCalculator'
 
 export function moneyStatus(value: MoneyInput): LineStatus {
@@ -49,11 +51,33 @@ function buildAssetLine(
   profile: BusinessProfile,
   inputs: FinanceInputs,
   integrations: IntegrationData | undefined,
+  settlement: DepositSettlementSummary | null,
 ): LineItem {
   const applicable = isFieldApplicable(key, profile)
   const actual = inputs.actualRecovered[key]
   if (applicable && actual !== undefined) {
     return { key, label, category: 'asset', amount: actual, status: 'actual', source: 'actual' }
+  }
+  if (key === 'depositReturn' && applicable && settlement) {
+    const { result } = settlement
+    if (result.expectedReturn === null) {
+      return { key, label, category: 'asset', amount: null, status: result.contractStatus, source: 'depositSettlement' }
+    }
+    return {
+      key,
+      label,
+      category: 'asset',
+      amount: result.expectedReturn,
+      status: 'entered',
+      source: 'depositSettlement',
+      adjustment: {
+        kind: 'depositNet',
+        contractDeposit: result.contractDeposit!,
+        totalDeduction: result.totalDeduction,
+        excessDeduction: result.excessDeduction,
+        hasUnknownDeduction: result.hasUnknownDeduction,
+      },
+    }
   }
   if (key === 'equipmentSale' && inputs.equipmentSource === 'photo') {
     const items = integrations?.disposalItems ?? []
@@ -84,7 +108,8 @@ export function calculateFinance(
   inputs: FinanceInputs,
   integrations?: IntegrationData,
 ): FinanceSummary {
-  const assetItems = ASSET_FIELDS.map((f) => buildAssetLine(f.key, f.label, profile, inputs, integrations))
+  const settlement = buildDepositSettlement(profile, inputs)
+  const assetItems = ASSET_FIELDS.map((f) => buildAssetLine(f.key, f.label, profile, inputs, integrations, settlement))
 
   if (integrations && integrations.subsidies.length > 0) {
     const subsidy = summarizeSubsidies(integrations.subsidies)
@@ -111,12 +136,26 @@ export function calculateFinance(
   }
 
   const expenseItems = EXPENSE_FIELDS.map((f) =>
-    buildLine(f.key, f.label, 'expense', inputs.expenses[f.key], isFieldApplicable(f.key, profile)),
+    applyDepositOverlap(
+      buildLine(f.key, f.label, 'expense', inputs.expenses[f.key], isFieldApplicable(f.key, profile)),
+      settlement,
+    ),
   )
 
   const totalAssets = sum(assetItems.filter(isCounted))
   const totalExpenses = sum(expenseItems.filter(isCounted))
   const unresolvedItems = [...assetItems, ...expenseItems].filter(isUnresolved)
+  // 미확정 보증금 공제 항목은 반환액 계산에서 빠져 있으므로 '반영되지 않은 항목'으로 알린다
+  if (settlement?.result.hasUnknownDeduction) {
+    unresolvedItems.push({
+      key: 'depositDeductionUnknown',
+      label: '보증금 공제 항목',
+      category: 'asset',
+      amount: null,
+      status: 'unknown',
+      source: 'depositSettlement',
+    })
+  }
 
   const taxItem = expenseItems.find((i) => i.key === 'estimatedTax')!
   let confidence: ResultConfidence = 'complete'
@@ -145,6 +184,32 @@ export function calculateFinance(
     remainingLoanStatus: moneyStatus(inputs.remainingLoan),
     largestExpense: expenseBreakdown[0] ?? null,
     expenseBreakdown,
+    depositSettlement: settlement,
+  }
+}
+
+/** 보증금 상세 계산을 쓰는 경우에만 정산 결과와 지출 중복 판정을 만든다 */
+function buildDepositSettlement(profile: BusinessProfile, inputs: FinanceInputs): DepositSettlementSummary | null {
+  const deposit = inputs.depositSettlement
+  if (deposit?.mode !== 'detailed' || !isFieldApplicable('depositReturn', profile)) return null
+  const result = calculateDepositSettlement(deposit)
+  return { result, overlaps: resolveDepositOverlaps(result, inputs.expenses, deposit.overlapDecisions) }
+}
+
+/** 보증금에서 이미 공제되는 금액을 지출 계산에서 제외 (입력값은 변경하지 않음) */
+function applyDepositOverlap(line: LineItem, settlement: DepositSettlementSummary | null): LineItem {
+  const overlap = settlement?.overlaps.find((o) => o.expenseKey === line.key)
+  if (!overlap || line.amount === null) return line
+  if (overlap.excludedFromExpense === 0 && overlap.decision === 'separateCash') return line
+  return {
+    ...line,
+    amount: line.amount - overlap.excludedFromExpense,
+    adjustment: {
+      kind: 'depositOverlap',
+      enteredAmount: line.amount,
+      excludedAmount: overlap.excludedFromExpense,
+      confirmed: overlap.decision !== null,
+    },
   }
 }
 

@@ -31,6 +31,26 @@ const SOURCE_BADGE: Partial<Record<LineItem['source'], string>> = {
   photo: '사진 연동',
   actual: '실제 회수',
   subsidy: '지원금',
+  depositSettlement: '공제 후',
+}
+
+/** 보증금 정산 상세 계산으로 정해지거나 조정된 금액의 근거 */
+function AdjustmentNote({ adjustment: a, unit }: { adjustment: NonNullable<LineItem['adjustment']>; unit: DisplayUnit }) {
+  if (a.kind === 'depositNet') {
+    return (
+      <p className="tabular mt-1 text-[11px] leading-relaxed text-ink-muted">
+        계약 {formatMoney(a.contractDeposit, unit)} − 공제 예정 {formatMoney(a.totalDeduction, unit)}
+        {a.excessDeduction > 0 && <span className="text-loss-600"> · 추가 정산 가능 {formatMoney(a.excessDeduction, unit)} (미포함)</span>}
+        {a.hasUnknownDeduction && <span className="text-caution-700"> · 미확정 공제 제외</span>}
+      </p>
+    )
+  }
+  return (
+    <p className="tabular mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-relaxed text-ink-muted">
+      입력 {formatMoney(a.enteredAmount, unit)} 중 보증금 공제분 {formatMoney(a.excludedAmount, unit)} 제외
+      {!a.confirmed && <Badge tone="caution">중복 확인 필요</Badge>}
+    </p>
+  )
 }
 
 function LineList({ items, unit }: { items: LineItem[]; unit: DisplayUnit }) {
@@ -39,12 +59,15 @@ function LineList({ items, unit }: { items: LineItem[]; unit: DisplayUnit }) {
       {items
         .filter((i) => i.status !== 'notApplicable')
         .map((i) => (
-          <li key={i.key} className="flex items-center justify-between gap-3 py-2.5">
-            <span className="flex min-w-0 items-center gap-1.5 text-ink-soft">
-              <span className="truncate">{i.label}</span>
-              {SOURCE_BADGE[i.source] && <Badge tone="brand">{SOURCE_BADGE[i.source]}</Badge>}
-            </span>
-            <StatusValue item={i} unit={unit} />
+          <li key={i.key} className="py-2.5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-1.5 text-ink-soft">
+                <span className="truncate">{i.label}</span>
+                {SOURCE_BADGE[i.source] && <Badge tone="brand">{SOURCE_BADGE[i.source]}</Badge>}
+              </span>
+              <StatusValue item={i} unit={unit} />
+            </div>
+            {i.adjustment && <AdjustmentNote adjustment={i.adjustment} unit={unit} />}
           </li>
         ))}
     </ul>
