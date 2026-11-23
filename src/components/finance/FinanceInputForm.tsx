@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react'
-import { Building2, Info, Landmark, ReceiptText, Wallet } from 'lucide-react'
-import { ASSET_FIELDS, EXPENSE_FIELDS, isFieldApplicable, REMAINING_LOAN_FIELD } from '@/lib/finance/data/financeFields'
+import { Building2, Info, Link2, ReceiptText, Wallet } from 'lucide-react'
+import { ASSET_FIELDS, EXPENSE_FIELDS, isFieldApplicable } from '@/lib/finance/data/financeFields'
 import type { FinanceController } from './hooks/useFinance'
 import type { BusinessType, TaxType } from '@/lib/finance/types/finance'
 import { formatMoney } from '@/lib/finance/utils/format'
 import { summarizeDisposal } from '@/lib/finance/utils/integrationCalculator'
 import { DepositSettlementField } from './DepositSettlementField'
 import { IntegrationPanel } from './IntegrationPanel'
+import { LoanSettlementSection } from './LoanSettlementSection'
+import { Badge } from './ui/Badge'
 import { Card } from './ui/Card'
 import { Money } from './ui/Money'
 import { MoneyInputField } from './ui/MoneyInputField'
@@ -142,9 +144,13 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
           action={<Money value={summary.totalExpenses} unit={unit} className="text-sm font-semibold text-loss-600" />}
         >
           <div className="space-y-4">
-            {EXPENSE_FIELDS.filter((f) => isFieldApplicable(f.key, profile)).map((f) => (
-              <MoneyInputField key={f.key} label={f.label} hint={overlapHint(f.key) ?? f.hint} tone="loss" value={inputs.expenses[f.key]} onChange={(v) => actions.setExpense(f.key, v)} />
-            ))}
+            {EXPENSE_FIELDS.filter((f) => isFieldApplicable(f.key, profile)).map((f) =>
+              f.key === 'loanRepayment' && summary.loanSettlement ? (
+                <LoanRepaymentLinked key={f.key} finance={finance} label={f.label} />
+              ) : (
+                <MoneyInputField key={f.key} label={f.label} hint={overlapHint(f.key) ?? f.hint} tone="loss" value={inputs.expenses[f.key]} onChange={(v) => actions.setExpense(f.key, v)} />
+              ),
+            )}
             {hiddenNotes.length > 0 && (
               <p className="text-xs text-ink-muted">사업장 정보에 따라 {hiddenNotes.join(', ')} 항목은 숨겨졌으며 계산에서 제외됩니다.</p>
             )}
@@ -152,16 +158,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
         </Card>
       </div>
 
-      <Card icon={<Landmark size={18} />} title="폐업 후 남는 채무" subtitle="잔여 현금 계산과 별도로 관리합니다.">
-        <div className="max-w-xl">
-          <MoneyInputField
-            label={REMAINING_LOAN_FIELD.label}
-            hint={REMAINING_LOAN_FIELD.hint}
-            value={inputs.remainingLoan}
-            onChange={actions.setRemainingLoan}
-          />
-        </div>
-      </Card>
+      <LoanSettlementSection finance={finance} />
 
       <IntegrationPanel finance={finance} />
 
@@ -217,6 +214,42 @@ function EquipmentField({ finance }: { finance: FinanceController }) {
           )}
         </div>
       )}
+    </div>
+  )
+}
+
+/** 대출 정산 상세 계산을 쓰는 동안 '폐업 시 상환할 대출 금액'은 대출 목록 합계로 대체된다 (기존 입력값은 보존) */
+function LoanRepaymentLinked({ finance, label }: { finance: FinanceController; label: string }) {
+  const { summary, state } = finance
+  const loan = summary.loanSettlement!
+  const unit = state.displayUnit
+  const legacy = state.inputs.expenses.loanRepayment
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium text-ink-soft">{label}</p>
+        <Badge tone="brand" icon={<Link2 size={11} />}>
+          대출 정산 연동
+        </Badge>
+      </div>
+      <div className="tabular space-y-1 rounded-xl bg-surface px-3.5 py-3 text-[13px]">
+        <p className="flex justify-between gap-2 text-ink-soft">
+          <span>원금 상환</span>
+          <Money value={loan.totalRepayPrincipal} unit={unit} className="text-ink" />
+        </p>
+        <p className="flex justify-between gap-2 text-ink-soft">
+          <span>이자·중도상환수수료</span>
+          <Money value={loan.totalInterestAndFees} unit={unit} className="text-ink" />
+        </p>
+        <p className="flex justify-between gap-2 border-t border-line pt-1 font-semibold text-loss-600">
+          <span>대출 관련 현금 지출</span>
+          <Money value={loan.totalCashOutflow} unit={unit} />
+        </p>
+      </div>
+      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+        아래 &lsquo;대출 정산&rsquo;에서 대출별로 수정합니다.
+        {legacy !== null && ` 기존 입력값(${legacy === 'unknown' ? '미확정' : formatMoney(legacy, unit)})은 보존되며, 이중 차감되지 않도록 계산에는 쓰지 않습니다.`}
+      </p>
     </div>
   )
 }

@@ -32,6 +32,7 @@ const SOURCE_BADGE: Partial<Record<LineItem['source'], string>> = {
   actual: '실제 회수',
   subsidy: '지원금',
   depositSettlement: '공제 후',
+  loanSettlement: '대출 정산',
 }
 
 /** 보증금 정산 상세 계산으로 정해지거나 조정된 금액의 근거 */
@@ -42,6 +43,15 @@ function AdjustmentNote({ adjustment: a, unit }: { adjustment: NonNullable<LineI
         계약 {formatMoney(a.contractDeposit, unit)} − 공제 예정 {formatMoney(a.totalDeduction, unit)}
         {a.excessDeduction > 0 && <span className="text-loss-600"> · 추가 정산 가능 {formatMoney(a.excessDeduction, unit)} (미포함)</span>}
         {a.hasUnknownDeduction && <span className="text-caution-700"> · 미확정 공제 제외</span>}
+      </p>
+    )
+  }
+  if (a.kind === 'loanSettlement') {
+    return (
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-relaxed text-ink-muted">
+        대출 {a.loanCount}건 상세 계산 · 이자·수수료는 별도 항목
+        {a.errorCount > 0 && <Badge tone="loss">입력 오류 {a.errorCount}건 제외</Badge>}
+        {a.incompleteCount > 0 && <Badge tone="caution">일부 미반영 {a.incompleteCount}건</Badge>}
       </p>
     )
   }
@@ -116,7 +126,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
           )}
           {summary.remainingLoan !== null && summary.remainingLoan > 0 && (
             <p className="mt-3 text-[13px] text-white/75">
-              + 폐업 후에도 계속 상환할 대출 잔액 <strong className="text-white">{formatMoney(summary.remainingLoan, unit)}</strong> (위 금액에 미포함)
+              + 폐업 후에도 계속 상환할 대출 잔액 <strong className="text-white">{formatMoney(summary.remainingLoan, unit)}</strong> (위 금액에 미포함{summary.loanSettlement ? ` · 대출 ${summary.loanSettlement.loans.length}건 상세 계산` : ''})
             </p>
           )}
         </div>

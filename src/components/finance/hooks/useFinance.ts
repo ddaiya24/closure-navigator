@@ -5,11 +5,13 @@ import { createEmptyState } from '@/lib/finance/data/defaults'
 import { createDemoState } from '@/lib/finance/data/demoData'
 import { createLocalStorageRepository, type FinanceRepository, type FinanceState } from '@/lib/finance/services/financeStorage'
 import type { DepositSettlement } from '@/lib/finance/types/deposit'
+import type { LoanSettlement } from '@/lib/finance/types/loan'
 import type { AssetKey, BusinessProfile, DisplayUnit, ExpenseKey, FinanceInputs, MoneyInput } from '@/lib/finance/types/finance'
 import type { CalendarEvent, DisposalItem, IntegrationData, SubsidyRecord } from '@/lib/finance/types/integrations'
 import type { AdjustableScenarioKey, ScenarioAdjustment, ScenarioVariable } from '@/lib/finance/types/scenario'
 import type { TaxFilingId } from '@/lib/finance/types/tax'
 import { createEmptyDepositSettlement } from '@/lib/finance/utils/depositSettlement'
+import { createEmptyLoanSettlement } from '@/lib/finance/utils/loanSettlement'
 import { calculateFinance } from '@/lib/finance/utils/financeCalculator'
 import { calculateScenarios, createDefaultScenarioSettings } from '@/lib/finance/utils/scenarioCalculator'
 import { buildTaxFilings, sortByDeadline, toCalendarEvents } from '@/lib/finance/utils/taxDeadlineCalculator'
@@ -109,6 +111,16 @@ export function useFinance(options: UseFinanceOptions = {}) {
     [update],
   )
 
+  /** 대출 정산 상세 입력 변경 (기존 loanRepayment·remainingLoan 값은 건드리지 않음) */
+  const setLoanSettlement = useCallback(
+    (fn: (current: LoanSettlement) => LoanSettlement) =>
+      update((s) => ({
+        ...s,
+        inputs: { ...s.inputs, loanSettlement: fn(s.inputs.loanSettlement ?? createEmptyLoanSettlement()) },
+      })),
+    [update],
+  )
+
   const setScenarioAdjustment = useCallback(
     (scenario: AdjustableScenarioKey, variable: ScenarioVariable, adj: ScenarioAdjustment) =>
       update((s) => ({
@@ -181,6 +193,7 @@ export function useFinance(options: UseFinanceOptions = {}) {
       setRemainingLoan,
       setEquipmentSource,
       setDepositSettlement,
+      setLoanSettlement,
       setScenarioAdjustment,
       resetScenarios,
       toggleChecklist,

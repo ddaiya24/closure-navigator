@@ -11,8 +11,10 @@ import type {
   ResultConfidence,
 } from '../types/finance'
 import type { DepositSettlementSummary } from '../types/deposit'
+import type { LoanSettlementResult } from '../types/loan'
 import type { IntegrationData } from '../types/integrations'
 import { calculateDepositSettlement, resolveDepositOverlaps } from './depositSettlement'
+import { calculateLoanSettlement, isLoanSettlementActive } from './loanSettlement'
 import { summarizeDisposal, summarizeSubsidies } from './integrationCalculator'
 
 export function moneyStatus(value: MoneyInput): LineStatus {
@@ -135,11 +137,17 @@ export function calculateFinance(
     }
   }
 
-  const expenseItems = EXPENSE_FIELDS.map((f) =>
-    applyDepositOverlap(
-      buildLine(f.key, f.label, 'expense', inputs.expenses[f.key], isFieldApplicable(f.key, profile)),
-      settlement,
+  const loanSettlement = isLoanSettlementActive(inputs.loanSettlement)
+    ? calculateLoanSettlement(inputs.loanSettlement.loans)
+    : null
+  const expenseItems = applyLoanSettlement(
+    EXPENSE_FIELDS.map((f) =>
+      applyDepositOverlap(
+        buildLine(f.key, f.label, 'expense', inputs.expenses[f.key], isFieldApplicable(f.key, profile)),
+        settlement,
+      ),
     ),
+    loanSettlement,
   )
 
   const totalAssets = sum(assetItems.filter(isCounted))
@@ -156,6 +164,19 @@ export function calculateFinance(
       source: 'depositSettlement',
     })
   }
+  // 대출 정산에서 미입력·미확정·오류로 계산하지 못한 금액
+  loanSettlement?.loans.forEach((loan) => {
+    if (loan.issues.length === 0) return
+    const onlyEmpty = loan.issues.every((i) => i === 'balanceEmpty' || i === 'repayEmpty')
+    unresolvedItems.push({
+      key: `loan:${loan.id}`,
+      label: `대출 정산 · ${loan.label}${loan.issues.includes('repayExceedsBalance') ? ' (입력 오류)' : ''}`,
+      category: 'expense',
+      amount: null,
+      status: onlyEmpty ? 'empty' : 'unknown',
+      source: 'loanSettlement',
+    })
+  })
 
   const taxItem = expenseItems.find((i) => i.key === 'estimatedTax')!
   let confidence: ResultConfidence = 'complete'
@@ -180,12 +201,54 @@ export function calculateFinance(
     expenseItems,
     unresolvedItems,
     confidence,
-    remainingLoan: typeof inputs.remainingLoan === 'number' ? inputs.remainingLoan : null,
-    remainingLoanStatus: moneyStatus(inputs.remainingLoan),
+    // 대출 정산 상세 계산을 쓰면 잔여 채무는 '폐업 후 총 잔여 대출 원금'으로 대체 (잔여 현금 계산에는 포함하지 않음)
+    remainingLoan: loanSettlement
+      ? loanSettlement.totalRemainingPrincipal
+      : typeof inputs.remainingLoan === 'number'
+        ? inputs.remainingLoan
+        : null,
+    remainingLoanStatus: loanSettlement ? 'entered' : moneyStatus(inputs.remainingLoan),
     largestExpense: expenseBreakdown[0] ?? null,
     expenseBreakdown,
     depositSettlement: settlement,
+    loanSettlement,
   }
+}
+
+/**
+ * 대출 정산 상세 계산 결과를 지출에 반영.
+ * 기존 '폐업 시 상환할 대출 금액' 입력값 대신 상환 예정 원금 합계를 쓰고(같은 대출 비용의 이중 차감 방지),
+ * 이자·수수료는 원금과 분리된 지출 항목으로 추가한다. 입력값 자체는 변경하지 않는다.
+ */
+function applyLoanSettlement(items: LineItem[], loan: LoanSettlementResult | null): LineItem[] {
+  if (!loan) return items
+  const adjustment = {
+    kind: 'loanSettlement' as const,
+    loanCount: loan.loans.length,
+    errorCount: loan.errorCount,
+    incompleteCount: loan.incompleteCount,
+  }
+  return items.flatMap((item) => {
+    if (item.key !== 'loanRepayment') return [item]
+    return [
+      {
+        ...item,
+        label: '폐업 시 상환할 대출 원금',
+        amount: loan.totalRepayPrincipal,
+        status: 'entered',
+        source: 'loanSettlement',
+        adjustment,
+      },
+      {
+        key: 'loanInterestFees',
+        label: '대출 이자·중도상환수수료',
+        category: 'expense',
+        amount: loan.totalInterestAndFees,
+        status: 'entered',
+        source: 'loanSettlement',
+      },
+    ]
+  })
 }
 
 /** 보증금 상세 계산을 쓰는 경우에만 정산 결과와 지출 중복 판정을 만든다 */

@@ -1,4 +1,5 @@
 import type { DepositSettlement, DepositSettlementSummary } from './deposit'
+import type { LoanSettlement, LoanSettlementResult } from './loan'
 
 /**
  * 금액 입력값.
@@ -55,11 +56,16 @@ export interface FinanceInputs {
    * 없거나 mode가 'simple'이면 기존 assets.depositReturn 값을 그대로 사용한다 — 이전 저장 데이터 호환.
    */
   depositSettlement?: DepositSettlement
+  /**
+   * 대출 정산 상세 계산 (선택).
+   * 없거나 mode가 'simple'이거나 등록된 대출이 없으면 기존 expenses.loanRepayment·remainingLoan 값을 그대로 사용한다.
+   */
+  loanSettlement?: LoanSettlement
 }
 
 export type LineStatus = 'entered' | 'actual' | 'unknown' | 'empty' | 'notApplicable'
 
-export type LineSource = 'input' | 'actual' | 'photo' | 'subsidy' | 'depositSettlement'
+export type LineSource = 'input' | 'actual' | 'photo' | 'subsidy' | 'depositSettlement' | 'loanSettlement'
 
 export interface LineItem {
   key: string
@@ -78,6 +84,8 @@ export type LineAdjustment =
   | { kind: 'depositNet'; contractDeposit: number; totalDeduction: number; excessDeduction: number; hasUnknownDeduction: boolean }
   /** 보증금에서 공제되는 비용과 겹쳐 지출 계산에서 제외한 금액 (입력값은 그대로) */
   | { kind: 'depositOverlap'; enteredAmount: number; excludedAmount: number; confirmed: boolean }
+  /** 대출 정산 상세 계산 결과로 대체된 금액 */
+  | { kind: 'loanSettlement'; loanCount: number; errorCount: number; incompleteCount: number }
 
 export type ResultConfidence =
   /** 모든 항목이 입력됨 */
@@ -110,6 +118,8 @@ export interface FinanceSummary {
   expenseBreakdown: ExpenseShare[]
   /** 보증금 정산 상세 계산 결과와 지출 중복 판정. 상세 계산을 쓰지 않으면 null */
   depositSettlement: DepositSettlementSummary | null
+  /** 대출 정산 상세 계산 결과. 상세 계산을 쓰지 않으면 null */
+  loanSettlement: LoanSettlementResult | null
 }
 
 export type DisplayUnit = 'won' | 'manwon'

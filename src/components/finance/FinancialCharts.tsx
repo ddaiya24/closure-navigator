@@ -20,6 +20,7 @@ import { formatCompact, formatMoney, formatSignedMoney } from '@/lib/finance/uti
 
 const SHORT_LABELS: Record<string, string> = {
   loanRepayment: '대출 상환',
+  loanInterestFees: '대출 이자·수수료',
   demolition: '철거·원상복구',
   unpaidRent: '미지급 임대료',
   employeeSettlement: '직원 정산',
