@@ -1,3 +1,52 @@
+# 모바일 캘린더 선택 동작 수정 — 최종 검증
+
+검증일: 2026-11-23. 작업 브랜치 feature/community-calendar. 변경은 calendar/ 안에서만 진행했으며 이번 수정은 아직 커밋·푸시하지 않았습니다.
+
+## 검사 결과
+
+| 검사 | 최종 결과 |
+| --- | --- |
+| npm run typecheck | 통과 |
+| 캘린더 단위 테스트 | 7/7 통과 |
+| 기존 HTML/JS 테스트 | 7/7 통과 |
+| 캘린더 단독 Next.js 빌드 | 통과 |
+| 실제 로드맵 검증본 타입 검사·전체 테스트 | 182/182 통과 |
+| 로드맵+캘린더 Next.js 빌드 | 통과 |
+| 실제 팀 연결 Chrome 테스트 | 6/6 통과, skipped 없음 |
+| 단독 Chrome 검사 | 해당 4개 통과, 팀 의존 2개는 설계상 건너뜀 (팀 검증에서는 전부 통과) |
+| git diff --check | 통과 |
+
+## 재현 경로 검증
+
+- 375px, hasTouch/isMobile의 실제 Chrome 터치 문맥에서 같은 날 개인 일정 3개를 준비했습니다.
+- 월간 일정 제목 탭 → 같은 일정의 상세만 열림. 빈 등록창 없음, 완료 변경 없음.
+- +N개 더 보기/날짜 빈칸 → 날짜 전체 목록만 열림. 3번째 일정 제목으로 상세 진입 가능.
+- 상세/날짜별 목록 제목 탭 → 상세 열림. 체크박스를 탭한 일정만 완료 상태 변경.
+- 상단·날짜 목록의 추가 버튼 → 선택 날짜가 입력된 등록창만 열림.
+- 실제 로드맵과 개인 일정이 같은 날짜에 3개 이상인 경우 월간 로드맵 제목·날짜 목록 로드맵 제목·인라인 목록 제목을 각각 확인했습니다.
+- 로드맵 상세 체크박스로 완료 → 실제 로드맵 done. 원본에서 todo → 열린 상세 체크 해제. 원본에서 done → 체크 표시. 상세에서 해제 → 원본 todo. 제목 탭 자체는 상태 변경 없음.
+- 데스크톱 호버/키보드 포커스의 요약 내용과 화면 내 표시, 클릭/Enter의 상세 열기 확인.
+- 기존 CRUD, 중요 여부, 새로고침, D-day, 날짜 변경, 로드맵 진단 필터·중복 방지·스타일 검사도 통과.
+
+## 변경 파일
+
+- src/components/calendar/MonthCalendar.tsx
+- src/components/calendar/ScheduleCard.tsx
+- src/components/calendar/CalendarPage.tsx
+- src/components/calendar/Calendar.module.css
+- src/components/calendar/CalendarDialog.tsx (신규)
+- browser-tests-next/calendar.spec.ts / roadmap.spec.ts
+- browser-tests-next/mobile.spec.ts (신규)
+- README.md / TEST_RESULTS.md / VALIDATED_FILES.sha256
+
+## 검증본과 보존 범위
+
+임시 팀 검증 폴더: /private/tmp/closure-calendar-mobile-check-20261123. 원래 feature/roadmap의 f2884e5a3d48b2cde837658c3c3fa3a6300f4170을 읽어 복사한 후 새 캘린더 파일만 추가했습니다. 원래 팀 폴더·로드맵 소스·공통 설정·커뮤니티·기존 영구 검증본은 수정하지 않았습니다. 캘린더 데이터 저장 구조·키·원본 ID·마감일 계산·공통 progress 연동도 그대로입니다. 공통 메뉴 연결은 이번 범위가 아닙니다.
+
+---
+
+## 이전 검증 기록
+
 # Next.js 캘린더 복구 후 재검증 결과
 
 검증일: 2026-11-21 (한국 시간)

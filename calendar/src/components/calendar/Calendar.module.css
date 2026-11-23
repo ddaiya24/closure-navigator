@@ -7,3 +7,22 @@
 .root :global(.roadmap-status) {margin-top:12px;font-size:12px;}
 .root :global(.roadmap-status select){border:1px solid var(--border);padding:5px;border-radius:5px;color:inherit;background:white;}
 .root :global(strong.schedule-title){font-size:14px;}
+
+.root :global(.day-cell){position:relative;cursor:default;}
+.root :global(.day-hit-area){position:absolute;inset:0;z-index:0;border:0;background:transparent;border-radius:0;width:100%;height:100%;}
+.root :global(.day-number){position:relative;z-index:1;pointer-events:none;}
+.root :global(.event-chip),.root :global(.more){position:relative;z-index:2;min-height:28px;cursor:pointer;text-align:left;}
+.root :global(button.event-chip){border:0;border-left:2px solid var(--dot);font-size:11px;}
+.root :global(button.more){border:0;background:transparent;font-size:11px;}
+.root :global(.title-button){border:0;background:none;color:inherit;font:inherit;font-weight:600;text-align:left;padding:0;min-height:24px;overflow-wrap:anywhere;}
+.root :global(.completion){cursor:default;align-items:flex-start;}
+.root :global(.completion input){cursor:pointer;}
+.root :global(.completion h3){margin:0;font-size:14px;font-weight:600;overflow-wrap:anywhere;}
+.root :global(.schedule-dialog){width:min(560px,calc(100vw - 28px));max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:16px;padding:24px;color:#26362f;background:white;}
+.root :global(.schedule-dialog::backdrop){background:#142b2259;backdrop-filter:blur(3px);}
+.root :global(.schedule-dialog .card-actions){flex-wrap:wrap;}
+.root :global(.event-hover){position:fixed;z-index:50;width:260px;display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #d8e2da;border-radius:9px;background:white;color:#26362f;box-shadow:0 6px 24px #142b2230;font-size:13px;line-height:1.5;text-align:left;white-space:normal;overflow-wrap:anywhere;pointer-events:none;text-decoration:none;}
+.root :global(.event-hover strong){font-size:14px;}
+.root :global(.done .event-hover){text-decoration:none;}
+@media(hover:none){.root :global(.event-hover){display:none;}}
+@media(max-width:420px){.root :global(button.event-chip),.root :global(button.more){font-size:10px;min-height:30px;}.root :global(.schedule-dialog){padding:20px 16px;}}
