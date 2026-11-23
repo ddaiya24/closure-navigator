@@ -33,6 +33,8 @@ export interface PriceSample {
   title: string
   price: number
   url: string
+  /** 검색 결과에 보이는 리뷰 수 또는 구매 수, 없으면 null */
+  popularity: number | null
 }
 
 export interface PriceEstimate {
@@ -54,3 +56,10 @@ export interface AnalyzeRequest {
 }
 
 export type AnalyzeResponse = { ok: true; items: AnalyzedItem[] } | { ok: false; error: string }
+
+// ── /api/disposal/price ──
+export interface PriceRequest {
+  searchQuery: string
+}
+
+export type PriceResponse = { ok: true; samples: PriceSample[] } | { ok: false; error: string }

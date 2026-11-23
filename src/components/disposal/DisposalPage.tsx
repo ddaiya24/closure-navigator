@@ -5,8 +5,10 @@ import { boxPhotoIndex } from '@/lib/disposal'
 import { ItemList } from './ItemList'
 import { PhotoBoxViewer } from './PhotoBoxViewer'
 import { PhotoUploader } from './PhotoUploader'
+import { PricingPanel } from './PricingPanel'
 import { useAnalysis } from './hooks/useAnalysis'
 import { useItemList } from './hooks/useItemList'
+import { usePricing } from './hooks/usePricing'
 import { usePhotos } from './hooks/usePhotos'
 
 type Step = 'list' | 'price'
@@ -19,6 +21,9 @@ export function DisposalPage() {
   const [activePhoto, setActivePhoto] = useState(0)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [step, setStep] = useState<Step>('list')
+  const pricing = usePricing()
+  // 품목 id → 확정한 판매가(1개 기준). null이면 아직 확정 전
+  const [confirmedPrices, setConfirmedPrices] = useState<Record<string, number> | null>(null)
 
   const canAnalyze = photos.length > 0 && processing === 0 && !analysis.running
 
@@ -43,6 +48,7 @@ export function DisposalPage() {
     setSelectedId(null)
     setActivePhoto(0)
     setStep('list')
+    setConfirmedPrices(null)
   }
 
   // 박스를 누르면 목록의 품목으로 스크롤해 강조한다
@@ -138,21 +144,35 @@ export function DisposalPage() {
               onUnlock={() => {
                 list.unlock()
                 setStep('list')
+                setConfirmedPrices(null)
               }}
               busy={analysis.running}
             />
 
-            <button
-              type="button"
-              disabled={!list.confirmed}
-              onClick={() => setStep('price')}
-              className="flex min-h-14 w-full items-center justify-center rounded-xl bg-brand-600 px-4 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
-            >
-              {list.confirmed ? '다음: 중고 가격 정하기' : "'목록 확정'을 누르면 다음 단계로 갈 수 있어요"}
-            </button>
+            {step === 'list' && (
+              <button
+                type="button"
+                disabled={!list.confirmed}
+                onClick={() => setStep('price')}
+                className="flex min-h-14 w-full items-center justify-center rounded-xl bg-brand-600 px-4 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
+              >
+                {list.confirmed ? '다음: 중고 가격 정하기' : "'목록 확정'을 누르면 다음 단계로 갈 수 있어요"}
+              </button>
+            )}
             {step === 'price' && list.confirmed && (
+              <PricingPanel
+                items={list.items}
+                stateOf={pricing.stateOf}
+                onSearch={pricing.search}
+                onSearchAll={pricing.searchAll}
+                confirmedPrices={confirmedPrices}
+                onConfirm={setConfirmedPrices}
+                onUnlock={() => setConfirmedPrices(null)}
+              />
+            )}
+            {step === 'price' && confirmedPrices && (
               <section className="rounded-[var(--radius-card)] bg-card p-5 text-sm text-ink-soft shadow-sm">
-                가격 정하기 단계는 다음 작업에서 만들어요. 확정한 품목 {list.items.length}개로 진행합니다.
+                판매글 만들기 단계는 다음 작업에서 만들어요.
               </section>
             )}
 

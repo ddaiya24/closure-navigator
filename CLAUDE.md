@@ -74,7 +74,12 @@ export interface DetectedItem {
   searchQuery: string        // 가격 검색어
   boxes: Box[]
 }
-export interface PriceSample { title: string; price: number; url: string }
+export interface PriceSample {
+  title: string
+  price: number
+  url: string
+  popularity: number | null  // 검색 결과에 보이는 리뷰 수 또는 구매 수, 없으면 null
+}
 export interface PriceEstimate {
   source: 'web' | 'reference' | 'manual'
   averagePrice: number | null
@@ -93,14 +98,20 @@ export interface PriceEstimate {
 - searchQuery는 같은 종류의 새 제품이 검색되도록 짧게.
 
 ## 중고가 계산
-- price API: Claude(Sonnet + 웹 검색)가 국내 쇼핑몰의 같은 종류 새 제품 가격과 출처 URL을 찾아 `PriceSample[]`로만 돌려준다. 계산은 하지 않는다. 출처 URL이 없는 가격은 버린다.
-- `logic/pricing.ts` (AI 사용 금지):
+- price API: Claude(`claude-sonnet-5-5` + 웹 검색 도구 `web_search`, `max_uses` 3)가 국내 쇼핑몰(네이버 스마트스토어, 쿠팡, 11번가 등)에서 같은 종류 새 제품을 찾아 `PriceSample[]`(title, price, url, popularity)로만 돌려준다. 최대 15개.
+  - 계산은 하지 않는다. 출처 URL이 없는 가격은 버린다.
+  - 쇼핑몰 페이지를 자동으로 긁지 않는다(웹 페이지 가져오기 도구 사용 안 함). 웹 검색 결과만 쓴다.
+- `logic/pricing.ts` (순수 함수, AI 사용 금지):
   1. 다른 품목으로 보이는 표본(부속품·부품·세트·묶음) 제외
-  2. 가격 상·하위 10% 제외 후 평균
-  3. 표본 5개 미만이면 `data/referencePrices.ts`의 품목별 기준가 사용(source 'reference'), 그것도 없으면 null → 사용자가 직접 입력(source 'manual')
-  4. 추천가 = 평균가 × RATE × (BASE + PER_POINT × 상태 점수), 1,000원 단위 반올림
+  2. popularity가 큰 순서로 최대 10개 선택(popularity가 없는 표본은 뒤로)
+  3. 가격 상·하위 10% 제외 후 평균 → 기준가
+  4. 1번 뒤 표본이 1개 이상이면 그 표본으로 계산한다(5개 미만이면 근거 문구에 '표본이 적어 참고용'을 붙인다). 표본이 0개일 때만 `data/referencePrices.ts`의 품목별 기준가 사용(source 'reference'), 그것도 없으면 null → 사용자가 직접 입력(source 'manual')
+  5. 추천가 = 기준가 × RATE × (BASE + PER_POINT × 상태 점수), 1,000원 단위 반올림
+  - 근거 문구 예: '인기 상품 10개 평균 200,000원 × 80% × 상태 8점(0.9)'
   - `config.ts`: RATE 0.8, BASE 0.5, PER_POINT 0.05, DAILY_ANALYSIS_LIMIT 20
-  - 테스트: 200,000원·8점 → 144,000원 / 표본 4개 → 기준가 사용 / 10점 → 평균가의 80%
+  - `data/referencePrices.ts`: 자주 나오는 품목 목록만 두고 가격은 사용자가 직접 채운다.
+  - 테스트: 200,000원·8점 → 144,000원 / 표본 1~4개 → 그 표본 평균 사용(참고용 표시) / 표본 0개 → 기준가 사용 / popularity 상위 10개만 쓰는지 / 10점 → 기준가의 80%
+- 화면: 추천가, 근거 문구, 출처 링크와 리뷰·구매 수, 직접 수정, '가격 확정'.
 - 같은 searchQuery의 가격 결과는 localStorage에 저장해 다시 검색하지 않는다(비용 절약).
 
 ## 다른 기능과의 연동 (이미 정해진 형식 — 그대로 맞춘다)
