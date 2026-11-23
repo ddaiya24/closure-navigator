@@ -51,6 +51,32 @@ describe('estimatePrice', () => {
     expect(est).toMatchObject({ source: 'web', averagePrice: 200_000, recommendedPrice: 144_000, sampleCount: 1 })
   })
 
+  it('표본 1~2개이고 기준가가 있으면 기준가를 쓰고 찾은 표본은 참고로 보여 준다', () => {
+    const one = estimatePrice({ samples: [sample(300_000)], searchQuery: query, conditionScore: 8, referencePrice: 200_000 })
+    expect(one).toMatchObject({ source: 'reference', averagePrice: 200_000, recommendedPrice: 144_000, sampleCount: 1 })
+    expect(one.samples).toHaveLength(1)
+    expect(one.basis).toBe('찾은 상품이 1개뿐이라 기준가 200,000원 사용 × 80% × 상태 8점(0.9) · 찾은 상품 가격 300,000원은 참고만 해 주세요')
+
+    const two = estimatePrice({
+      samples: [sample(300_000), sample(500_000)],
+      searchQuery: query,
+      conditionScore: 8,
+      referencePrice: 200_000,
+    })
+    expect(two).toMatchObject({ source: 'reference', recommendedPrice: 144_000, sampleCount: 2 })
+    expect(two.basis).toContain('찾은 상품 평균 400,000원은 참고만 해 주세요')
+  })
+
+  it('표본 3개면 기준가가 있어도 찾은 표본 평균을 쓴다', () => {
+    const est = estimatePrice({
+      samples: [sample(100_000), sample(200_000), sample(300_000)],
+      searchQuery: query,
+      conditionScore: 8,
+      referencePrice: 999_000,
+    })
+    expect(est).toMatchObject({ source: 'web', averagePrice: 200_000, sampleCount: 3 })
+  })
+
   it('표본 0개면 기준가를 쓴다', () => {
     const est = estimatePrice({ samples: [], searchQuery: query, conditionScore: 8, referencePrice: 200_000 })
     expect(est).toMatchObject({ source: 'reference', averagePrice: 200_000, recommendedPrice: 144_000, sampleCount: 0 })
@@ -102,8 +128,18 @@ describe('trimmedMean', () => {
     expect(trimmedMean(prices)).toBe(100)
   })
 
-  it('9개 이하면 빼지 않는다', () => {
-    expect(trimmedMean([100, 200, 300, 400, 500])).toBe(300)
+  it('5개 이상이면 위아래 최소 1개씩 뺀다', () => {
+    expect(trimmedMean([1, 100, 100, 100, 10_000])).toBe(100)
+    expect(trimmedMean([1, 100, 100, 100, 100, 100, 100, 100, 10_000])).toBe(100)
+  })
+
+  it('4개 이하면 빼지 않는다', () => {
+    expect(trimmedMean([100, 200, 300, 400])).toBe(250)
+  })
+
+  it('20개면 10%(2개)씩 뺀다', () => {
+    const prices = [1, 2, ...Array.from({ length: 16 }, () => 100), 10_000, 20_000]
+    expect(trimmedMean(prices)).toBe(100)
   })
 })
 

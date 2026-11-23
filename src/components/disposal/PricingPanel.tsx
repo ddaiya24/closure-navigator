@@ -124,7 +124,9 @@ export function PricingPanel({
             {state?.status === 'done' && state.samples.length > 0 && (
               <details className="mt-2 text-sm">
                 <summary className="cursor-pointer text-ink-soft">
-                  출처 {state.samples.length}개 보기{estimate?.source === 'web' && ` (평균에 ${estimate.samples.length}개 사용)`}
+                  출처 {state.samples.length}개 보기
+                  {estimate?.source === 'web' && ` (평균에 ${estimate.samples.length}개 사용)`}
+                  {estimate?.source === 'reference' && ' (기준가를 써서 참고용)'}
                   {state.fromCache && ' · 저장된 검색 결과'}
                 </summary>
                 <ul className="mt-2 space-y-1.5">
@@ -199,6 +201,12 @@ export function PricingPanel({
       {problem && !locked && (
         <p role="alert" className="mt-2 rounded-lg bg-loss-50 px-3 py-2 text-sm text-loss-700">
           {problem}
+        </p>
+      )}
+
+      {!locked && (
+        <p className="mt-3 rounded-lg bg-caution-50 px-3 py-2 text-sm text-caution-700">
+          가격은 출처 링크에서 한 번 확인해 주세요. 검색 결과의 가격은 할인·품절 등으로 실제와 다를 수 있어요.
         </p>
       )}
 

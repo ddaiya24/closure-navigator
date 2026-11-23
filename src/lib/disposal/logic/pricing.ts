@@ -1,4 +1,13 @@
-import { BASE, FEW_SAMPLES, PER_POINT, RATE, TOP_SAMPLES, TRIM_RATIO } from '../config'
+import {
+  BASE,
+  FEW_SAMPLES,
+  MIN_TRIM_SAMPLES,
+  PER_POINT,
+  RATE,
+  REFERENCE_PREFERRED_MAX,
+  TOP_SAMPLES,
+  TRIM_RATIO,
+} from '../config'
 import type { PriceEstimate, PriceSample } from '../types'
 
 // 중고 추천가 계산. AI를 쓰지 않는 순수 함수다.
@@ -32,11 +41,14 @@ export function pickPopular(samples: PriceSample[], limit = TOP_SAMPLES): PriceS
     .map(({ sample }) => sample)
 }
 
-/** 가격 상·하위 TRIM_RATIO씩 빼고 평균. 10개면 위아래 1개씩 뺀다. */
+/**
+ * 가격 상·하위를 빼고 평균. 5개 이상이면 위아래 최소 1개씩, 10개 이상이면 10%씩 뺀다.
+ * 4개 이하면 빼지 않는다.
+ */
 export function trimmedMean(prices: number[]): number | null {
   if (prices.length === 0) return null
   const sorted = [...prices].sort((a, b) => a - b)
-  const cut = Math.floor(sorted.length * TRIM_RATIO)
+  const cut = sorted.length >= MIN_TRIM_SAMPLES ? Math.max(1, Math.floor(sorted.length * TRIM_RATIO)) : 0
   const kept = sorted.slice(cut, sorted.length - cut)
   return kept.reduce((sum, p) => sum + p, 0) / kept.length
 }
@@ -67,7 +79,23 @@ export interface EstimateInput {
 export function estimatePrice({ samples, searchQuery, conditionScore, referencePrice }: EstimateInput): PriceEstimate {
   const valid = samples.filter((s) => s.price > 0 && !isOtherProduct(s.title, searchQuery))
 
-  // 찾은 표본이 1개라도 있으면 그 평균으로 추천가를 낸다. 기준가는 표본이 하나도 없을 때만 쓴다.
+  const hasReference = referencePrice !== null && referencePrice > 0
+
+  // 표본이 1~2개이고 기준가가 있으면 기준가를 쓴다. 찾은 표본은 참고로 함께 보여 준다.
+  if (hasReference && valid.length > 0 && valid.length <= REFERENCE_PREFERRED_MAX) {
+    const used = pickPopular(valid)
+    const found = trimmedMean(used.map((s) => s.price)) as number
+    return {
+      source: 'reference',
+      averagePrice: referencePrice,
+      sampleCount: used.length,
+      samples: used,
+      recommendedPrice: recommendPrice(referencePrice, conditionScore),
+      basis: `찾은 상품이 ${used.length}개뿐이라 기준가 ${won(referencePrice)} 사용 ${factorText(conditionScore)} · 찾은 상품 ${used.length === 1 ? '가격' : '평균'} ${won(found)}은 참고만 해 주세요`,
+    }
+  }
+
+  // 그 밖에는 찾은 표본이 1개라도 있으면 그 평균으로 추천가를 낸다.
   if (valid.length > 0) {
     const used = pickPopular(valid)
     const average = trimmedMean(used.map((s) => s.price))
@@ -84,7 +112,7 @@ export function estimatePrice({ samples, searchQuery, conditionScore, referenceP
     }
   }
 
-  if (referencePrice !== null && referencePrice > 0) {
+  if (hasReference) {
     return {
       source: 'reference',
       averagePrice: referencePrice,

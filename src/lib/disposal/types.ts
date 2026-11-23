@@ -63,3 +63,29 @@ export interface PriceRequest {
 }
 
 export type PriceResponse = { ok: true; samples: PriceSample[] } | { ok: false; error: string }
+
+// ── /api/disposal/listing ──
+/** 판매글을 만들 확정 품목. unitPrice는 사용자가 확정한 1개 가격(원) */
+export interface ListingItemInput {
+  name: string
+  category: string
+  quantity: number
+  material: string | null
+  conditionScore: number
+  conditionReason: string
+  unitPrice: number
+}
+
+export interface ListingRequest {
+  item: ListingItemInput
+}
+
+export type ListingResponse = { ok: true; title: string; body: string } | { ok: false; error: string }
+
+// ── 커뮤니티 판매 게시판 연동 (커뮤니티 모듈의 saveSaleDraft 입력과 같은 형식) ──
+export interface SaleDraft {
+  version: 1
+  title: string // 100자 이하
+  body: string // 10,000자 이하
+  images: string[] // HTTPS 사진 URL 최대 6개, base64 불가. 사진 저장소가 없어 지금은 []
+}

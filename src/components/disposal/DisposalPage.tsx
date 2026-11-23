@@ -5,9 +5,11 @@ import { boxPhotoIndex } from '@/lib/disposal'
 import { ItemList } from './ItemList'
 import { PhotoBoxViewer } from './PhotoBoxViewer'
 import { PhotoUploader } from './PhotoUploader'
+import { ListingPanel } from './ListingPanel'
 import { PricingPanel } from './PricingPanel'
 import { useAnalysis } from './hooks/useAnalysis'
 import { useItemList } from './hooks/useItemList'
+import { useListings } from './hooks/useListings'
 import { usePricing } from './hooks/usePricing'
 import { usePhotos } from './hooks/usePhotos'
 
@@ -23,7 +25,13 @@ export function DisposalPage() {
   const [step, setStep] = useState<Step>('list')
   const pricing = usePricing()
   // 품목 id → 확정한 판매가(1개 기준). null이면 아직 확정 전
-  const [confirmedPrices, setConfirmedPrices] = useState<Record<string, number> | null>(null)
+  const [confirmedPrices, setConfirmedPricesState] = useState<Record<string, number> | null>(null)
+  const listings = useListings()
+  // 가격이 바뀌면 이미 만든 판매글은 옛 가격을 담고 있으므로 지운다
+  function setConfirmedPrices(prices: Record<string, number> | null) {
+    setConfirmedPricesState(prices)
+    listings.reset()
+  }
 
   const canAnalyze = photos.length > 0 && processing === 0 && !analysis.running
 
@@ -170,10 +178,16 @@ export function DisposalPage() {
                 onUnlock={() => setConfirmedPrices(null)}
               />
             )}
-            {step === 'price' && confirmedPrices && (
-              <section className="rounded-[var(--radius-card)] bg-card p-5 text-sm text-ink-soft shadow-sm">
-                판매글 만들기 단계는 다음 작업에서 만들어요.
-              </section>
+            {step === 'price' && list.confirmed && confirmedPrices && (
+              <ListingPanel
+                items={list.items}
+                photos={photos}
+                prices={confirmedPrices}
+                listings={listings.listings}
+                onGenerate={listings.generate}
+                onGenerateMissing={listings.generateMissing}
+                onEdit={listings.edit}
+              />
             )}
 
             <button type="button" onClick={restart} className="w-full py-2 text-sm text-ink-muted underline">

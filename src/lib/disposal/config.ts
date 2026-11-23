@@ -8,6 +8,7 @@ export const DAILY_ANALYSIS_LIMIT = 20
 
 export const ANALYZE_MODEL = 'claude-opus-5-5'
 export const PRICE_MODEL = 'claude-sonnet-5-5'
+export const LISTING_MODEL = 'claude-opus-5-5'
 /** 가격 찾기 웹 검색 횟수 상한 */
 export const PRICE_SEARCH_MAX_USES = 3
 /** price API가 돌려주는 표본 최대 개수 */
@@ -18,6 +19,10 @@ export const TOP_SAMPLES = 10
 export const FEW_SAMPLES = 5
 /** 평균 낼 때 위·아래에서 각각 빼는 비율 */
 export const TRIM_RATIO = 0.1
+/** 표본이 이 개수 이상이면 위·아래에서 최소 1개씩은 뺀다 */
+export const MIN_TRIM_SAMPLES = 5
+/** 표본이 이 개수 이하이고 기준가가 있으면 기준가를 쓴다(표본은 참고로만 보여 준다) */
+export const REFERENCE_PREFERRED_MAX = 2
 export const MAX_SEARCH_QUERY_LENGTH = 100
 /** Vercel 함수 요청 본문 한도 4.5MB */
 export const MAX_REQUEST_BYTES = 4.5 * 1024 * 1024
@@ -37,3 +42,11 @@ export const CONDITION_LABELS: Record<number, string> = {
   2: '일부 기능 불가',
   1: '대부분 기능 불가',
 }
+
+// 판매글·커뮤니티 연동 (CLAUDE.md '다른 기능과의 연동')
+export const LISTING_TITLE_MAX = 100
+export const LISTING_BODY_MAX = 10_000
+export const COMMUNITY_DRAFT_KEY = 'closure-navigator:community-sale-draft:v1'
+export const COMMUNITY_NEW_DRAFT_PATH = '/community/new?draft=photo'
+/** 대표 사진을 자를 때 박스 둘레에 더하는 여백(박스 크기 대비) */
+export const CROP_MARGIN = 0.1

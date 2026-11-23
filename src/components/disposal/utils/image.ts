@@ -91,3 +91,27 @@ export async function resizeImage(file: Blob): Promise<ResizedImage> {
     image.close()
   }
 }
+
+/** 사진(data URL)에서 rect 영역만 잘라 JPEG data URL로 만든다. 대표 사진용 */
+export async function cropImage(
+  dataUrl: string,
+  rect: { x: number; y: number; width: number; height: number },
+  quality = 0.9,
+): Promise<string> {
+  const img = new Image()
+  img.src = dataUrl
+  await img.decode()
+  const canvas = document.createElement('canvas')
+  canvas.width = rect.width
+  canvas.height = rect.height
+  const ctx = canvas.getContext('2d')
+  if (!ctx) throw new Error('canvas 2d context를 만들 수 없습니다')
+  ctx.drawImage(img, rect.x, rect.y, rect.width, rect.height, 0, 0, rect.width, rect.height)
+  return canvas.toDataURL('image/jpeg', quality)
+}
+
+/** data URL → Blob (사진 저장·공유용) */
+export async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
+  const res = await fetch(dataUrl)
+  return res.blob()
+}
