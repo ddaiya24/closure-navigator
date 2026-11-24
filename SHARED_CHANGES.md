@@ -2,6 +2,13 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-23 · feature/photo — 브랜치 준비
+- 루트 설정 파일, `src/app/layout.tsx`, `src/app/globals.css`, `public/favicon.svg`를 `feature/finance-tax-nextjs`에서 그대로 가져옴
+- `src/lib/shared/`, `src/components/shared/`를 `feature/roadmap`에서 그대로 가져옴 (수정 없음)
+- `src/components/finance/styles/financeTokens.css`를 `feature/finance-tax-nextjs`에서 그대로 복사
+  (`globals.css`가 이 파일을 import해서 없으면 빌드가 실패함. 내용이 같아 합칠 때 충돌 없음, 사진 기능은 이 파일을 고치지 않음)
+- `package.json`에 `@anthropic-ai/sdk` 추가, `.env.example`에 `ANTHROPIC_API_KEY=` 추가
+
 ## 2026-11-22 · feature/support — /roadmap 페이지가 AI 구조화 공고도 판정에 넣음
 - `src/app/roadmap/page.tsx`: async 서버 컴포넌트로 바꾸고, `loadStructuredPrograms()`(`@/lib/support/server/loadStructuredPrograms`)로
   `src/lib/support/data/announcements.structured.json`을 읽어 `RoadmapWithSupport`의 `structured` prop으로 넘긴다.
