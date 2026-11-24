@@ -158,11 +158,12 @@ describe('mergePrograms', () => {
     expect(groups.check.map((m) => m.programId)).toContain('bizinfo-PBLN_1')
   })
 
-  it('조건을 모두 만족하는 구조화 공고는 예상 수령액에도 들어간다', () => {
+  it('조건을 모두 만족해도 구조화 공고 금액은 검토 전이라 예상 수령액 합계에 넣지 않는다', () => {
     const program = aiProgram({ unmappedConditions: [], region: undefined })
     const { programs } = mergePrograms(SUPPORT_PROGRAMS, [entry('PBLN_1', program)])
     const estimate = getExpectedSupport(createMockDiagnosis(TODAY), {}, TODAY, programs)
-    expect(estimate.items.map((i) => i.programId)).toContain('bizinfo-PBLN_1')
+    expect(estimate.items.map((i) => i.programId)).not.toContain('bizinfo-PBLN_1')
+    expect(estimate.unreviewedPrograms.map((p) => p.programId)).toEqual(['bizinfo-PBLN_1'])
   })
 })
 

@@ -36,6 +36,8 @@ export interface SupportEstimate {
   items: EstimateItem[]
   /** 금액을 알 수 없어 합계에서 뺀 제도 (최대 금액·평당 금액 모두 없음, 또는 평당 금액만 있는데 면적을 모름) */
   excludedPrograms: ExcludedProgram[]
+  /** 사람이 검토하기 전인 AI 구조화 공고(origin 'ai-structured')라 금액을 믿을 수 없어 합계에서 뺀 제도 */
+  unreviewedPrograms: ExcludedProgram[]
   /** 합계에 최대 금액 기준으로 계산한 제도가 있으면 true (실제 수령액은 더 적을 수 있다) */
   isMaxBased: boolean
 }
@@ -67,9 +69,15 @@ export function estimateMatches(
   const byId = new Map(programs.map((p) => [p.id, p]))
   const items: EstimateItem[] = []
   const excludedPrograms: ExcludedProgram[] = []
+  const unreviewedPrograms: ExcludedProgram[] = []
   for (const match of matches) {
     const program = byId.get(match.programId)
     if (!program) continue
+    // AI가 공고문에서 뽑은 금액은 사람이 검토하기 전이라 합계에 넣지 않는다
+    if (program.origin === 'ai-structured') {
+      unreviewedPrograms.push({ programId: program.id, programName: program.name })
+      continue
+    }
     const estimate = estimateProgram(program, diagnosis, extraInfo)
     if (estimate) items.push({ programId: program.id, programName: program.name, ...estimate })
     else excludedPrograms.push({ programId: program.id, programName: program.name })
@@ -78,6 +86,7 @@ export function estimateMatches(
     total: items.reduce((sum, item) => sum + item.amount, 0),
     items,
     excludedPrograms,
+    unreviewedPrograms,
     isMaxBased: items.some((item) => item.basis === 'max'),
   }
 }

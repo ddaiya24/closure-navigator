@@ -167,7 +167,8 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
  * 받을 수 있는 지원이 있으면 그 합계, 없으면 '확인 필요'까지 포함한 합계임을 밝혀서 보여 준다.
  */
 function EstimateSummary({ estimate, includesCheck }: { estimate: SupportEstimate; includesCheck: boolean }) {
-  if (estimate.items.length === 0 && estimate.excludedPrograms.length === 0) return null
+  if (estimate.items.length === 0 && estimate.excludedPrograms.length === 0 && estimate.unreviewedPrograms.length === 0)
+    return null
   const amount = formatWon(estimate.total)
   return (
     <div className="sp-estimate">
@@ -189,6 +190,12 @@ function EstimateSummary({ estimate, includesCheck }: { estimate: SupportEstimat
         <p className="sp-muted sp-small">
           금액 미확인 제도 {estimate.excludedPrograms.length}개 ({estimate.excludedPrograms.map((p) => p.programName).join(', ')})는
           합계에서 뺐어요.
+        </p>
+      )}
+      {estimate.unreviewedPrograms.length > 0 && (
+        <p className="sp-muted sp-small">
+          자동 정리된 공고 {estimate.unreviewedPrograms.length}개 ({estimate.unreviewedPrograms.map((p) => p.programName).join(', ')})는
+          금액을 아직 검토하지 않아 합계에서 뺐어요.
         </p>
       )}
       {estimate.isMaxBased && <p className="sp-muted sp-small">공고의 최대 금액 기준이라 실제 받는 금액은 더 적을 수 있어요.</p>}

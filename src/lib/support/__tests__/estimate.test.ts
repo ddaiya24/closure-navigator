@@ -80,6 +80,7 @@ describe('getExpectedSupport', () => {
         { programId: 'allowance', programName: 'allowance 지원', amount: 1_000_000, basis: 'max' },
       ],
       excludedPrograms: [{ programId: 'own-money', programName: 'own-money 지원' }],
+      unreviewedPrograms: [],
       isMaxBased: true,
     })
   })
@@ -90,7 +91,13 @@ describe('getExpectedSupport', () => {
   })
 
   it('받을 수 있는 지원이 없으면 0원, 빈 목록', () => {
-    expect(getExpectedSupport(diagnosis(), {}, TODAY, [])).toEqual({ total: 0, items: [], excludedPrograms: [], isMaxBased: false })
+    expect(getExpectedSupport(diagnosis(), {}, TODAY, [])).toEqual({
+      total: 0,
+      items: [],
+      excludedPrograms: [],
+      unreviewedPrograms: [],
+      isMaxBased: false,
+    })
   })
 
   it('실제 데이터: 지금은 모든 제도에 직접 확인할 조건이 있어 받을 수 있음 0개 → 0원', () => {
@@ -106,11 +113,25 @@ describe('getExpectedSupport', () => {
   })
 })
 
+describe('검토 전 AI 구조화 공고', () => {
+  it('금액이 있어도 합계에 넣지 않고 unreviewedPrograms로 따로 알린다', () => {
+    const ai = { ...SUPPORT_PROGRAMS[0], id: 'bizinfo-X', name: '자동 정리 공고', rules: [], unmappedConditions: [], origin: 'ai-structured' as const, needsReview: true, benefit: { summary: '-', maxAmount: 1_000_000, perPyeong: null }, recruitPeriod: undefined }
+    const estimate = getExpectedSupport(diagnosis(), {}, TODAY, [ai])
+    expect(estimate).toEqual({
+      total: 0,
+      items: [],
+      excludedPrograms: [],
+      unreviewedPrograms: [{ programId: 'bizinfo-X', programName: '자동 정리 공고' }],
+      isMaxBased: false,
+    })
+  })
+})
+
 describe('예상 수령액 저장소', () => {
   afterEach(() => vi.unstubAllGlobals())
 
   it('서버(localStorage 없음)에서는 저장을 건너뛰고 읽으면 null', () => {
-    expect(() => saveSupportEstimate({ total: 1, items: [], excludedPrograms: [], isMaxBased: false }, TODAY)).not.toThrow()
+    expect(() => saveSupportEstimate({ total: 1, items: [], excludedPrograms: [], unreviewedPrograms: [], isMaxBased: false }, TODAY)).not.toThrow()
     expect(getStoredSupportEstimate()).toBeNull()
   })
 

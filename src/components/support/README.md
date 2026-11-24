@@ -87,6 +87,7 @@ interface SupportEstimate {
     basis: 'area' | 'max'       // area: 면적 × 평당 금액(최대 금액 이하) / max: 공고의 최대 금액
   }[]
   excludedPrograms: { programId: string; programName: string }[]  // 금액을 알 수 없어 합계에서 뺀 제도
+  unreviewedPrograms: { programId: string; programName: string }[]  // 검토 전 AI 구조화 공고라 합계에서 뺀 제도 (2026-11-23 추가)
   isMaxBased: boolean           // 최대 금액 기준 항목이 있으면 true (실제 수령액은 더 적을 수 있음)
 }
 // 저장된 값은 여기에 calculatedOn: 'YYYY-MM-DD' (계산한 날짜)가 더해진다
@@ -97,6 +98,8 @@ interface SupportEstimate {
   면적을 모르면 최대 금액으로 계산하고 `basis: 'max'`.
 - 최대 금액만 있는 제도: 최대 금액, `basis: 'max'`.
 - 최대 금액도 평당 금액도 없는 제도(노란우산 공제금처럼 본인이 낸 돈을 돌려받는 제도 등): `excludedPrograms`.
+- AI가 공고문에서 정리한 제도(`origin: 'ai-structured'`)는 금액을 사람이 검토하기 전이라 합계에 넣지 않는다: `unreviewedPrograms`.
+  검토를 마친 제도는 직접 입력 데이터(`programs.ts`)로 옮기면 합계에 들어간다.
 
 ### 재무 모듈의 `SubsidyRecord`로 바꾸기 (예시)
 

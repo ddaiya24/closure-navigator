@@ -28,7 +28,8 @@ export function getStoredSupportEstimate(): StoredSupportEstimate | null {
   try {
     const data = JSON.parse(raw) as Partial<StoredSupportEstimate>
     if (typeof data.total !== 'number' || !Array.isArray(data.items) || !Array.isArray(data.excludedPrograms)) return null
-    return data as StoredSupportEstimate
+    // unreviewedPrograms는 2026-11-23에 추가 — 그 전에 저장된 값에는 없다
+    return { ...data, unreviewedPrograms: Array.isArray(data.unreviewedPrograms) ? data.unreviewedPrograms : [] } as StoredSupportEstimate
   } catch {
     return null
   }
