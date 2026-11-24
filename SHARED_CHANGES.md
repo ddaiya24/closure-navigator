@@ -2,6 +2,15 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-25 · feature/integration — 브라우저 테스트(Playwright)를 메인 앱 기준으로
+- `package.json`: 개발 의존성 `@playwright/test` 1.65.1 추가(커뮤니티 앱이 쓰던 버전), 스크립트 `test:browser` 추가
+  실행: `PLAYWRIGHT_CHANNEL=chrome npm run test:browser` (PC의 크롬 사용, 브라우저 따로 내려받지 않음)
+- `playwright.config.ts` (새 파일): 테스트 전에 빌드하고 3200번 포트로 켬. 캘린더는 원래대로 시간대 America/Los_Angeles
+- 테스트 위치: `calendar/browser-tests-next/*` → `e2e/calendar/`, `community/browser-tests/*` → `e2e/community/` (`git mv`)
+  각 폴더의 Playwright 설정은 삭제. 옛 HTML 버전용 `calendar/browser-tests/`·`calendar/playwright.config.js`는 그대로 둠
+- 실제 로드맵이 없어 건너뛰던 캘린더 테스트 2개(로드맵 연동)를 이제 항상 실행 → 12개 모두 통과
+- `tsconfig.json`: `include`에 `e2e/**/*.ts`, `playwright.config.ts` 추가 / `.gitignore`: `test-results`, `playwright-report`
+
 ## 2026-11-25 · feature/integration — 캘린더·커뮤니티를 메인 앱으로 옮김
 - 별도 앱이던 `calendar/`·`community/`의 코드를 메인 앱 `src/`로 이동 (`git mv`, 내용은 그대로)
   - 캘린더: `src/components/calendar/`, `src/lib/calendar/`, `src/components/calendar/RoadmapCalendarPage.tsx`(원래 `calendar/integration/`),

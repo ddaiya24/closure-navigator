@@ -1,5 +1,6 @@
 import { test,expect } from '@playwright/test'
-const enabled=process.env.CALENDAR_TEAM_VALIDATION==='1'
+// 2026-11-25 메인 앱으로 옮기면서 실제 로드맵과 같은 앱이 되어 항상 실행한다 (예전: 팀 스냅샷 검증 때만)
+const enabled=true
 const diagnosis={industry:'restaurant',isLicensedIndustry:true,businessType:'individual',taxType:'general',closureDate:'2026-12-25',isLeased:true,leaseEndDate:'2027-05-25',leaseNoticeMonths:2,operatingYears:4,employeeCount:2,hasEmployees:true,enrolledPrograms:{yellowUmbrella:true,selfEmployedInsurance:false},afterPlan:'reemployment',storeType:'store',closureStatus:'decided'}
 test('actual roadmap dates, original-ID progress, diagnosis filtering, no duplicate storage and CSS isolation',async({page,context})=>{
   test.skip(!enabled,'Requires the read-only roadmap snapshot')

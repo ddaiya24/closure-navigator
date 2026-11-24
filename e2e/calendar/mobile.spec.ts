@@ -24,7 +24,7 @@ test.describe('375px touch interaction',()=>{
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(errors).toEqual([])
  })
  test('roadmap title/detail/checkbox sync at 375px with three or more same-day schedules',async({page,context})=>{
-  test.skip(process.env.CALENDAR_TEAM_VALIDATION!=='1','Requires actual roadmap snapshot')
+  // 2026-11-25 메인 앱으로 옮기면서 실제 로드맵과 같은 앱이 되어 항상 실행한다 (예전: 팀 스냅샷 검증 때만)
   await page.goto('/calendar')
   const diagnosis={industry:'restaurant',isLicensedIndustry:true,businessType:'individual',taxType:'general',closureDate:'2026-12-25',isLeased:true,leaseEndDate:'2027-05-25',leaseNoticeMonths:2,operatingYears:4,employeeCount:2,hasEmployees:true,enrolledPrograms:{yellowUmbrella:true,selfEmployedInsurance:false},afterPlan:'reemployment',storeType:'store',closureStatus:'decided'}
   await page.evaluate(d=>{localStorage.setItem('closure-navigator:diagnosis:v1',JSON.stringify(d));localStorage.setItem('closure-support.schedules.v1',JSON.stringify(['하 개인 A','하 개인 B'].map((title,i)=>({id:`p-${i}`,title,date:'2026-12-28',description:'개인 메모',category:'other',completed:false,is_important:false,createdAt:'2026-11-01T00:00:00Z',updatedAt:'2026-11-01T00:00:00Z'}))))},diagnosis);await page.reload()
