@@ -6,5 +6,6 @@
  */
 export { SupportPage } from './SupportPage'
 export { RoadmapWithSupport } from './RoadmapWithSupport'
+export { CalendarWithSupport } from './CalendarWithSupport'
 export { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
 export * from '@/lib/support'

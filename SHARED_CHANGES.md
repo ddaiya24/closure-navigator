@@ -2,6 +2,28 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-25 · feature/integration — 캘린더·커뮤니티를 메인 앱으로 옮김
+- 별도 앱이던 `calendar/`·`community/`의 코드를 메인 앱 `src/`로 이동 (`git mv`, 내용은 그대로)
+  - 캘린더: `src/components/calendar/`, `src/lib/calendar/`, `src/components/calendar/RoadmapCalendarPage.tsx`(원래 `calendar/integration/`),
+    `src/components/calendar/__tests__/roadmap.test.ts`, `src/app/calendar/page.tsx`, `src/app/calendar/integration-test/page.tsx`
+  - 커뮤니티: `src/components/community/`, `src/lib/community/`, `src/app/community/`, `src/app/api/community/`
+- 단독 실행용 파일(각 폴더의 `package.json`·`package-lock.json`·`next.config.ts`·`tsconfig.json`·`vitest.config.ts`, `src/app/layout.tsx`·`page.tsx`)은 삭제.
+  README·테스트 기록·옛 HTML 버전(`calendar/dist`, `server.js`)·브라우저 테스트(Playwright)는 각 폴더에 그대로 둠
+- `/calendar`는 로드맵 화면과 같은 할 일(지원제도 할 일 포함)을 받도록 `CalendarWithSupport`(`@/components/support`)로 그림
+  (로드맵과 캘린더가 같은 값을 쓰게 `useSupportRoadmapLinks` 훅으로 묶음)
+- `src/lib/shared/routes.ts`: `calendar: '/calendar'`, `community: '/community'` 추가. 공통 메뉴에 캘린더·커뮤니티 추가
+
+## 2026-11-25 · feature/integration — 모든 페이지 위에 공통 메뉴
+- `src/lib/shared/navigation.ts` (새 파일): 메뉴 항목 `NAV_ITEMS`(로드맵·지원제도·재무·세금·물품 정리, 주소는 `ROUTES`)와 `isActiveNav`
+- `src/components/shared/AppNav.tsx` (새 파일): 공통 메뉴 화면. 위에 고정하지 않는다(재무 화면의 고정 탭 줄과 겹치지 않게), 좁은 화면은 가로로 밀어 보기
+- `src/app/layout.tsx`: `<body>` 맨 위에 `<AppNav />`를 그린다
+- 세금 신고 가이드(페이지 없음)와 캘린더·커뮤니티(별도 앱)는 아직 메뉴에 없다. 색·모양은 전체 디자인 때 다듬는다
+
+## 2026-11-25 · feature/integration — 재무 시뮬레이터 주소를 실제 페이지에 맞춤
+- `src/lib/shared/routes.ts`: `ROUTES.simulator`를 `'/simulator'` → `'/finance'` (재무 페이지는 `src/app/finance`).
+  로드맵의 '재무·세금 시뮬레이터로 가기' 버튼이 없는 주소(404)로 가던 문제. 키 이름 `simulator`는 그대로 둔다.
+- `ROUTES.taxGuide`(`/tax-guide`)는 아직 페이지가 없다 — 재무 담당 확인 후 정한다.
+
 ## 2026-11-23 · feature/photo — 브랜치 준비
 - 루트 설정 파일, `src/app/layout.tsx`, `src/app/globals.css`, `public/favicon.svg`를 `feature/finance-tax-nextjs`에서 그대로 가져옴
 - `src/lib/shared/`, `src/components/shared/`를 `feature/roadmap`에서 그대로 가져옴 (수정 없음)
