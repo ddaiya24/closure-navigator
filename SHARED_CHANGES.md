@@ -2,6 +2,12 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-25 · feature/integration — 모든 페이지 위에 공통 메뉴
+- `src/lib/shared/navigation.ts` (새 파일): 메뉴 항목 `NAV_ITEMS`(로드맵·지원제도·재무·세금·물품 정리, 주소는 `ROUTES`)와 `isActiveNav`
+- `src/components/shared/AppNav.tsx` (새 파일): 공통 메뉴 화면. 위에 고정하지 않는다(재무 화면의 고정 탭 줄과 겹치지 않게), 좁은 화면은 가로로 밀어 보기
+- `src/app/layout.tsx`: `<body>` 맨 위에 `<AppNav />`를 그린다
+- 세금 신고 가이드(페이지 없음)와 캘린더·커뮤니티(별도 앱)는 아직 메뉴에 없다. 색·모양은 전체 디자인 때 다듬는다
+
 ## 2026-11-25 · feature/integration — 재무 시뮬레이터 주소를 실제 페이지에 맞춤
 - `src/lib/shared/routes.ts`: `ROUTES.simulator`를 `'/simulator'` → `'/finance'` (재무 페이지는 `src/app/finance`).
   로드맵의 '재무·세금 시뮬레이터로 가기' 버튼이 없는 주소(404)로 가던 문제. 키 이름 `simulator`는 그대로 둔다.
