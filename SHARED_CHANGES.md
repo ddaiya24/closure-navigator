@@ -2,6 +2,11 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-25 · feature/integration — 재무 시뮬레이터 주소를 실제 페이지에 맞춤
+- `src/lib/shared/routes.ts`: `ROUTES.simulator`를 `'/simulator'` → `'/finance'` (재무 페이지는 `src/app/finance`).
+  로드맵의 '재무·세금 시뮬레이터로 가기' 버튼이 없는 주소(404)로 가던 문제. 키 이름 `simulator`는 그대로 둔다.
+- `ROUTES.taxGuide`(`/tax-guide`)는 아직 페이지가 없다 — 재무 담당 확인 후 정한다.
+
 ## 2026-11-23 · feature/photo — 브랜치 준비
 - 루트 설정 파일, `src/app/layout.tsx`, `src/app/globals.css`, `public/favicon.svg`를 `feature/finance-tax-nextjs`에서 그대로 가져옴
 - `src/lib/shared/`, `src/components/shared/`를 `feature/roadmap`에서 그대로 가져옴 (수정 없음)

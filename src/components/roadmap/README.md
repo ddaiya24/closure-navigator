@@ -82,7 +82,7 @@ export function RoadmapClient() {
 ```
 
 - 항목 상세의 "○○로 이동" 버튼이 `onNavigate(path)`를 부른다. 주소는 `src/lib/shared/routes.ts` 값만 쓴다.
-  (재무·세금 시뮬레이터 `/simulator`, 세금 신고 가이드 `/tax-guide`, 처분 물품 정리 `/disposal`, 지원제도 매칭 `/support`)
+  (재무·세금 시뮬레이터 `/finance`, 세금 신고 가이드 `/tax-guide`, 처분 물품 정리 `/disposal`, 지원제도 매칭 `/support`)
 - `onNavigate`가 없으면 버튼을 눌렀을 때 "아직 연결되지 않은 기능이에요" 안내를 보여 준다.
   (지금은 이동할 페이지가 아직 없어서 일부러 연결하지 않았다. 연결하면 404 화면으로 가게 된다)
 

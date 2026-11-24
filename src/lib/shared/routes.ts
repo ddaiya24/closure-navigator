@@ -7,7 +7,7 @@ export const ROUTES = {
   home: '/',
   roadmap: '/roadmap',
   supportMatching: '/support',
-  simulator: '/simulator',
+  simulator: '/finance',
   taxGuide: '/tax-guide',
   disposal: '/disposal',
 } as const
