@@ -2,6 +2,17 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-25 · feature/integration — 캘린더·커뮤니티를 메인 앱으로 옮김
+- 별도 앱이던 `calendar/`·`community/`의 코드를 메인 앱 `src/`로 이동 (`git mv`, 내용은 그대로)
+  - 캘린더: `src/components/calendar/`, `src/lib/calendar/`, `src/components/calendar/RoadmapCalendarPage.tsx`(원래 `calendar/integration/`),
+    `src/components/calendar/__tests__/roadmap.test.ts`, `src/app/calendar/page.tsx`, `src/app/calendar/integration-test/page.tsx`
+  - 커뮤니티: `src/components/community/`, `src/lib/community/`, `src/app/community/`, `src/app/api/community/`
+- 단독 실행용 파일(각 폴더의 `package.json`·`package-lock.json`·`next.config.ts`·`tsconfig.json`·`vitest.config.ts`, `src/app/layout.tsx`·`page.tsx`)은 삭제.
+  README·테스트 기록·옛 HTML 버전(`calendar/dist`, `server.js`)·브라우저 테스트(Playwright)는 각 폴더에 그대로 둠
+- `/calendar`는 로드맵 화면과 같은 할 일(지원제도 할 일 포함)을 받도록 `CalendarWithSupport`(`@/components/support`)로 그림
+  (로드맵과 캘린더가 같은 값을 쓰게 `useSupportRoadmapLinks` 훅으로 묶음)
+- `src/lib/shared/routes.ts`: `calendar: '/calendar'`, `community: '/community'` 추가. 공통 메뉴에 캘린더·커뮤니티 추가
+
 ## 2026-11-25 · feature/integration — 모든 페이지 위에 공통 메뉴
 - `src/lib/shared/navigation.ts` (새 파일): 메뉴 항목 `NAV_ITEMS`(로드맵·지원제도·재무·세금·물품 정리, 주소는 `ROUTES`)와 `isActiveNav`
 - `src/components/shared/AppNav.tsx` (새 파일): 공통 메뉴 화면. 위에 고정하지 않는다(재무 화면의 고정 탭 줄과 겹치지 않게), 좁은 화면은 가로로 밀어 보기

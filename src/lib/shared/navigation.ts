@@ -13,13 +13,14 @@ export interface NavItem {
 /**
  * 지금 앱에 페이지가 있는 기능만 넣는다.
  * - 세금 신고 가이드(ROUTES.taxGuide)는 페이지가 아직 없다
- * - 캘린더·커뮤니티는 아직 calendar/·community/의 별도 앱이라 이 앱의 주소가 없다 (연결 후 추가)
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { href: ROUTES.roadmap, label: '로드맵' },
   { href: ROUTES.supportMatching, label: '지원제도' },
   { href: ROUTES.simulator, label: '재무·세금' },
   { href: ROUTES.disposal, label: '물품 정리' },
+  { href: ROUTES.calendar, label: '캘린더' },
+  { href: ROUTES.community, label: '커뮤니티' },
 ]
 
 /** 지금 주소가 메뉴 항목의 페이지(또는 그 아래 주소)인지. '/finance/x'도 '/finance' 메뉴로 본다 */

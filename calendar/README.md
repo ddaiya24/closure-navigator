@@ -1,5 +1,7 @@
 # 캘린더 — Next.js App Router / TypeScript
 
+> **2026-11-25 메인 앱으로 옮김:** 캘린더 코드는 이제 저장소 루트의 `src/` 아래에 있고, 메인 앱(`npm run dev` → http://localhost:3000/calendar)에서 실행한다. 이 폴더에서 따로 실행하던 설정은 지웠다. 아래 내용 중 경로·실행 방법은 옮기기 전 기준이다. 자세한 내용은 루트 `SHARED_CHANGES.md` 참고.
+
 캘린더 전용 worktree의 `feature/community-calendar`에서 작업했습니다. 이 브랜치는 공통 Next.js 기반이 없는 상태이므로 `calendar/` 내부에만 실행 구조·React 모듈·팀용 연결 파일을 추가했습니다. 기존 HTML/JS는 `dist/`에 그대로 보존했습니다. 다른 팀원 코드·공통 파일·원본 캘린더 프로젝트는 수정하지 않았습니다.
 
 ## 실행

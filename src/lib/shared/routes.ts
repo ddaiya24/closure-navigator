@@ -10,6 +10,8 @@ export const ROUTES = {
   simulator: '/finance',
   taxGuide: '/tax-guide',
   disposal: '/disposal',
+  calendar: '/calendar',
+  community: '/community',
 } as const
 
 export type RouteKey = keyof typeof ROUTES
