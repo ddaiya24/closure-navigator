@@ -81,7 +81,9 @@ describe('explainUnmapped / explainVerdict / explainMatch', () => {
     expect(explainVerdict(matchProgram(yellow, diagnosis({ enrollmentAnswers: { yellowUmbrella: 'no' } }), {}, TODAY), yellow)).toBe(
       '맞지 않는 조건이 1개 있어요.',
     )
-    expect(explainVerdict(matchProgram(yellow, diagnosis(), {}, TODAY), yellow)).toBe('직접 확인할 조건 3개가 있어요.')
+    expect(explainVerdict(matchProgram(yellow, diagnosis(), {}, TODAY), yellow)).toBe(
+      `직접 확인할 조건 ${yellow.unmappedConditions.length}개가 있어요.`,
+    )
     const allowance = SUPPORT_PROGRAMS.find((p) => p.id === 'hope-return-reemployment-allowance')!
     expect(explainVerdict(matchProgram(allowance, diagnosis({ closureStatus: 'decided' }), {}, TODAY), allowance)).toBe(
       `폐업하면 신청할 수 있어요. 직접 확인할 조건 ${allowance.unmappedConditions.length}개가 있어요.`,

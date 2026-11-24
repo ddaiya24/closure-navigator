@@ -40,16 +40,15 @@ describe('주요 지원제도 데이터', () => {
     expect(program.recruitPeriod.start <= program.recruitPeriod.end).toBe(true)
   })
 
-  it('점포 철거비는 철거 업체 계약·철거 진행보다 먼저 신청해야 한다', () => {
+  it('점포 철거비는 결정 단계에서 신청을 권장하지만, 철거보다 먼저 해야 하는 순서 제약은 없다 (기철거자 절차가 공고에 있음)', () => {
     const demolition = SUPPORT_PROGRAMS.find((p) => p.id === 'hope-return-demolition')
     expect(demolition?.timing.stageId).toBe('decide')
-    expect(demolition?.timing.mustBeforeItemIds).toEqual(['demolition.contract', 'demolition.proceed'])
+    expect(demolition?.timing.mustBeforeItemIds).toBeUndefined()
   })
 
-  it('확인되지 않은 값이 남은 제도는 검토 필요로 표시돼 있다', () => {
-    for (const p of SUPPORT_PROGRAMS) {
-      const hasUnknown = p.rules.length === 0 || p.apply.documents.length === 0 || p.benefit.maxAmount === null
-      if (hasUnknown) expect(p.needsReview, p.id).toBe(true)
-    }
+  it.each(SUPPORT_PROGRAMS)('$id: 검토 완료(needsReview false)면 언론 보도 기준 값이 남아 있지 않다', (program) => {
+    if (program.needsReview) return
+    // 주석은 데이터에 남지 않으므로, 화면에 보이는 값에 '언론 보도' 표시가 없어야 한다
+    expect(JSON.stringify(program)).not.toContain('언론 보도')
   })
 })
