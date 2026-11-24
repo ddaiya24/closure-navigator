@@ -1,0 +1,203 @@
+'use client'
+
+import { useState } from 'react'
+import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
+import { createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
+import { DependencyWarningModal } from './DependencyWarningModal'
+import { DiagnosisForm } from './DiagnosisForm'
+import { ItemDetailPanel } from './ItemDetailPanel'
+import { OverdueListModal } from './OverdueListModal'
+import { RoadmapSummary } from './RoadmapSummary'
+import { ScheduleChangeNotice } from './ScheduleChangeNotice'
+import { StageSection } from './StageSection'
+import { useHydrated } from './hooks/useHydrated'
+import { useRoadmapInteractions } from './hooks/useRoadmapInteractions'
+import { useRoadmapProgress } from './hooks/useRoadmapProgress'
+import { useRoadmapView } from './hooks/useRoadmapView'
+import { useScheduleChangeNotice } from './hooks/useScheduleChangeNotice'
+import type { RoadmapItem } from '@/lib/roadmap/data/types'
+import type { RelatedLinks } from '@/lib/roadmap/logic/relatedLinks'
+import { getCheckedItems, getItemStatus } from '@/lib/roadmap/logic/progress'
+import { countOverdueByLevel } from '@/lib/roadmap/logic/stats'
+import './styles/roadmap.css'
+
+/** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
+const loadMock = process.env.NODE_ENV === 'development' ? () => saveDiagnosis(createMockDiagnosis()) : undefined
+
+export interface RoadmapPageProps {
+  /**
+   * 다른 기능 화면으로 이동하는 함수 (다른 기능 페이지가 합쳐지면 연결한다).
+   * 예: 'use client' 컴포넌트에서 <RoadmapPage onNavigate={(path) => router.push(path)} /> (router = useRouter())
+   * 없으면 이동 버튼을 눌렀을 때 '아직 연결되지 않은 기능이에요' 안내를 보여준다.
+   */
+  onNavigate?: (path: string) => void
+  /**
+   * 다른 기능(예: 지원제도 매칭)이 로드맵에 끼워 넣는 항목.
+   * 기본 항목과 똑같이 진단 조건·단계 순서·의존 관계 검사를 받는다. ID가 겹치면 기본 항목이 우선한다.
+   * 렌더링마다 새 배열을 만들지 말고 모듈 상수나 useMemo로 넘긴다.
+   */
+  extraItems?: readonly RoadmapItem[]
+  /**
+   * 다른 기능이 항목 상세에 덧붙이는 링크 (항목 ID → 링크 목록). 예: 기본 항목에 지원제도 상세 링크.
+   * url이 '/'로 시작하면 같은 탭에서 연다. 렌더링마다 새 객체를 만들지 말고 useMemo로 넘긴다.
+   */
+  relatedLinks?: RelatedLinks
+}
+
+export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPageProps = {}) {
+  const hydrated = useHydrated()
+  const { diagnosis, update } = useDiagnosis()
+  const [editing, setEditing] = useState(false)
+  const showForm = hydrated && (!diagnosis || editing)
+
+  return (
+    <main className="rm-page">
+      <div className="rm-container">
+        <header className="rm-header">
+          <div className="rm-header__text">
+            <h1 className="rm-header__title">폐업 로드맵</h1>
+            <p className="rm-header__lead">폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요.</p>
+          </div>
+          {diagnosis && !editing && (
+            <button type="button" className="rm-small-button" onClick={() => setEditing(true)}>
+              진단 정보 수정
+            </button>
+          )}
+        </header>
+
+        {!hydrated && (
+          <p className="rm-muted" role="status">
+            저장된 정보를 불러오는 중이에요…
+          </p>
+        )}
+
+        {hydrated && !diagnosis && loadMock && (
+          <p className="rm-dev">
+            <button type="button" className="rm-small-button" onClick={loadMock}>
+              mockDiagnosis 불러오기
+            </button>
+            <span className="rm-tag">개발용</span>
+          </p>
+        )}
+
+        {showForm && (
+          <DiagnosisForm
+            key={editing ? 'edit' : 'new'}
+            initial={diagnosis}
+            onSaved={() => setEditing(false)}
+            onCancel={diagnosis ? () => setEditing(false) : undefined}
+          />
+        )}
+
+        {/* 수정 중에도 로드맵을 숨겨 둔 채 유지한다: 폐업일 변경 알림이 이전 값을 기억해야 하기 때문 */}
+        {diagnosis && (
+          <div className="rm-roadmap" hidden={editing}>
+            <Roadmap
+              diagnosis={diagnosis}
+              extraItems={extraItems}
+              relatedLinks={relatedLinks}
+              onNavigate={onNavigate}
+              onChangeClosureDate={(closureDate) => update({ closureDate })}
+            />
+          </div>
+        )}
+        <p className="rm-footnote">
+          마감일은 법령과 공휴일 기준으로 계산한 안내예요. 최종 기한은 홈택스·관할 기관에서 확인해 주세요.
+        </p>
+      </div>
+    </main>
+  )
+}
+
+interface RoadmapProps {
+  diagnosis: Diagnosis
+  /** 폐업 예정일 변경 (updateDiagnosis로만 저장) */
+  onChangeClosureDate: (date: string) => void
+  onNavigate?: (path: string) => void
+  extraItems?: readonly RoadmapItem[]
+  relatedLinks?: RelatedLinks
+}
+
+function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relatedLinks }: RoadmapProps) {
+  const { progress, setStatus, toggleCheck } = useRoadmapProgress()
+  const view = useRoadmapView(diagnosis, progress, extraItems, relatedLinks)
+  const ui = useRoadmapInteractions(view.items, progress, setStatus)
+  const notice = useScheduleChangeNotice(diagnosis, view.groups, progress, view.overdueIds)
+  const stages = new Map(view.groups.map((group) => [group.stage.id as string, group.stage]))
+
+  const openItem = ui.openItemId ? view.items.find((item) => item.id === ui.openItemId) : undefined
+
+  return (
+    <>
+      {notice.ids.length > 0 && (
+        <ScheduleChangeNotice count={notice.ids.length} onShow={ui.showOverdueList} onDismiss={notice.dismiss} />
+      )}
+      <RoadmapSummary
+        closureDate={diagnosis.closureDate}
+        overall={view.overall}
+        thisWeek={view.thisWeek}
+        overdueCounts={countOverdueByLevel(view.overdue)}
+        today={view.today}
+        onChangeClosureDate={onChangeClosureDate}
+      />
+      {view.groups.map((group) => (
+        <StageSection
+          key={group.stage.id}
+          stage={group.stage}
+          items={group.items}
+          rate={view.stageProgress.get(group.stage.id)}
+          progress={progress}
+          deadlines={view.deadlines}
+          overdueIds={view.overdueIds}
+          dueSoonIds={view.dueSoonIds}
+          today={view.today}
+          onOpenItem={ui.openItem}
+          onChangeStatus={ui.requestStatus}
+        />
+      ))}
+
+      {openItem && (
+        <ItemDetailPanel
+          key={openItem.id}
+          item={openItem}
+          stage={view.groups.find((group) => group.stage.id === openItem.stageId)?.stage}
+          deadline={view.deadlines.get(openItem.id)}
+          status={getItemStatus(progress, openItem.id)}
+          overdue={view.overdueIds.has(openItem.id)}
+          today={view.today}
+          checked={getCheckedItems(progress, openItem.id)}
+          prerequisites={(openItem.dependsOn ?? []).flatMap((id) => {
+            const prereq = view.items.find((item) => item.id === id)
+            return prereq ? [{ item: prereq, status: getItemStatus(progress, id) }] : []
+          })}
+          onChangeStatus={(status) => ui.requestStatus(openItem, status)}
+          onToggleCheck={(text) => toggleCheck(openItem.id, text)}
+          onOpenItem={ui.openItem}
+          onNavigate={onNavigate}
+          onClose={ui.closeItem}
+        />
+      )}
+
+      {ui.overdueListOpen && notice.ids.length > 0 && (
+        <OverdueListModal
+          entries={view.overdue.filter((entry) => notice.ids.includes(entry.item.id))}
+          stages={stages}
+          today={view.today}
+          onOpenItem={ui.openItem}
+          onClose={ui.closeOverdueList}
+        />
+      )}
+
+      {ui.pendingDone?.check.message && (
+        <DependencyWarningModal
+          item={ui.pendingDone.item}
+          message={ui.pendingDone.check.message}
+          blockers={ui.pendingDone.check.blockers}
+          onShowBlocker={ui.showBlocker}
+          onConfirm={ui.confirmDone}
+          onClose={ui.cancelDone}
+        />
+      )}
+    </>
+  )
+}
