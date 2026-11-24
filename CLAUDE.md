@@ -5,6 +5,7 @@
 아래는 각 브랜치에서 쓰던 작업 지침을 그대로 모은 것이다. 팀 공통 지침으로 정리하기 전까지는 자기 기능 부분을 따른다.
 공통: Next.js 16 (App Router) + React + TypeScript(strict) + Tailwind CSS v4, Vitest, oxlint, 작은따옴표·세미콜론 없음,
 API 키는 서버 라우트에서만 읽고 `NEXT_PUBLIC_` 접두사를 붙이지 않는다. 공용 모듈을 바꾸면 `SHARED_CHANGES.md`에 기록한다.
+브라우저 테스트(Playwright, `e2e/`): `PLAYWRIGHT_CHANNEL=chrome npm run test:browser` (빌드 후 3200번 포트에서 실행).
 
 ## 폐업 내비게이터 — 폐업 로드맵 기능
 

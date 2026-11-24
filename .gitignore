@@ -23,6 +23,10 @@ dist-ssr
 *.sln
 *.sw?
 
+# 브라우저 테스트 결과 (Playwright)
+test-results
+playwright-report
+
 # next.js
 .next
 out
