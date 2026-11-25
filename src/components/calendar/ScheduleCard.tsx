@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { Check } from 'lucide-react'
 import { CATEGORIES } from '@/lib/calendar/types'
 import type { CalendarSchedule, PersonalSchedule, RoadmapStatus } from '@/lib/calendar/types'
 import { dDayLabel } from '@/lib/calendar/dates'
@@ -29,4 +30,4 @@ export function ScheduleCard({row,actions,showDate=false,days,detail=false}:{row
     </>:<div className="card-actions"><button className="text-button" disabled={actions.busy} onClick={()=>actions.onEdit(row)}>수정</button><button className="text-button danger" disabled={actions.busy} onClick={()=>actions.onDelete(row)}>삭제</button></div>}
   </article>
 }
-export function EmptyState(){return <div className="empty-state"><div className="empty-icon">✓</div><strong>등록된 일정이 없어요</strong><p>새 일정을 추가해 다음 걸음을 준비하세요.</p></div>}
+export function EmptyState(){return <div className="empty-state"><div className="empty-icon"><Check size={18} strokeWidth={1.5} aria-hidden="true"/></div><strong>등록된 일정이 없어요</strong><p>새 일정을 추가해 다음 걸음을 준비하세요.</p></div>}

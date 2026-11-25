@@ -36,7 +36,8 @@ test('actual roadmap dates, original-ID progress, diagnosis filtering, no duplic
   await expect(page.locator('#day-list [data-schedule-id="report.business-closure"]')).toHaveCount(0)
   // The calendar's styles must not leak into the roadmap after client-side navigation.
   const baseline=await roadmap.locator('.rm-header__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))
-  await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'로드맵',exact:true}).click()
+  // 2026-11-25 디자인 통일: 캘린더 자체 메뉴('주 메뉴')를 없애고 앱 공통 메뉴('주요 메뉴')로 이동한다
+  await page.getByRole('navigation',{name:'주요 메뉴'}).getByRole('link',{name:'로드맵',exact:true}).click()
   await expect(page.locator('.rm-header__title')).toBeVisible()
   expect(await page.locator('.rm-header__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))).toEqual(baseline)
   // Hidden employee and tax items must disappear from the current diagnosis calendar.

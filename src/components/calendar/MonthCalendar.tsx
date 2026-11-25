@@ -1,5 +1,6 @@
 'use client'
 import {useId,useState} from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { CATEGORIES } from '@/lib/calendar/types'
 import type { CalendarSchedule } from '@/lib/calendar/types'
 import { monthCells } from '@/lib/calendar/dates'
@@ -15,7 +16,7 @@ function EventButton({row,onOpen}:{row:CalendarSchedule;onOpen:(row:CalendarSche
 export function MonthCalendar({month,selected,today,rows,onMonth,onToday,onDate,onOpen}:Props){
  const [year,number]=month.split('-')
  return <section className="panel calendar-panel" aria-label="월간 캘린더">
-  <div className="calendar-toolbar"><div className="month-controls"><h2 aria-live="polite">{year}년 {Number(number)}월</h2><button className="icon" aria-label="이전 달" onClick={()=>onMonth(-1)}>‹</button><button className="icon" aria-label="다음 달" onClick={()=>onMonth(1)}>›</button></div><button className="secondary" onClick={onToday}>오늘</button></div>
+  <div className="calendar-toolbar"><div className="month-controls"><h2 aria-live="polite">{year}년 {Number(number)}월</h2><button className="icon" aria-label="이전 달" onClick={()=>onMonth(-1)}><ChevronLeft size={16} strokeWidth={1.5} aria-hidden="true"/></button><button className="icon" aria-label="다음 달" onClick={()=>onMonth(1)}><ChevronRight size={16} strokeWidth={1.5} aria-hidden="true"/></button></div><button className="secondary" onClick={onToday}>오늘</button></div>
   <div className="legend">{Object.entries(CATEGORIES).map(([key,label])=><span className={`legend-item ${key}`} key={key}>{label}</span>)}</div>
   <div className="weekdays" aria-hidden="true">{['일','월','화','수','목','금','토'].map(day=><span key={day}>{day}</span>)}</div>
   <div className="calendar-grid">{monthCells(month).map(date=>{
