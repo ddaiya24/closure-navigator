@@ -79,7 +79,7 @@ export function PricingPanel({
 
   return (
     <section className="rounded-[var(--radius-card)] bg-card p-4 shadow-sm sm:p-5">
-      <h2 className="text-base font-bold">중고 가격 정하기</h2>
+      <h2 className="text-base font-semibold">중고 가격 정하기</h2>
       <p className="mt-1 text-sm text-ink-soft">
         같은 종류 새 제품 가격을 찾아 상태 점수로 추천가를 계산했어요. 추천가는 참고용이니 판매가는 직접 정해 주세요.
       </p>
@@ -114,7 +114,7 @@ export function PricingPanel({
                     {SOURCE_LABEL[estimate.source]}
                   </span>
                   {estimate.recommendedPrice !== null ? (
-                    <span className="font-bold tabular">추천가 {won(estimate.recommendedPrice)}</span>
+                    <span className="font-semibold tabular">추천가 {won(estimate.recommendedPrice)}</span>
                   ) : (
                     <span className="font-semibold text-caution-700">추천가 없음</span>
                   )}
@@ -198,7 +198,7 @@ export function PricingPanel({
 
       <div className="mt-4 flex items-baseline justify-between border-t border-line pt-3">
         <span className="text-sm text-ink-soft">예상 판매 합계</span>
-        <span className="text-lg font-bold tabular">{won(total)}</span>
+        <span className="text-lg font-semibold tabular">{won(total)}</span>
       </div>
 
       {problem && !locked && (

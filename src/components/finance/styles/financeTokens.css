@@ -1,40 +1,25 @@
 /*
- * 재무·세금 모듈 디자인 토큰
- * 팀 전체 디자인이 확정되면 이 파일의 값만 교체하면 된다.
+ * 재무·세금 모듈 전용 색 (이득·손해·주의).
+ * 바탕·글자·선·포인트(brand) 색은 2026-11-25 디자인 통일 때 앱 공통 파일 src/app/globals.css의 @theme으로 옮겼다.
  * 차트(Recharts)용 색상은 ./tokens.ts 와 함께 수정할 것.
  */
 @theme {
-  --color-brand-50: #eef3fb;
-  --color-brand-100: #d9e4f5;
-  --color-brand-200: #b3c8ea;
-  --color-brand-500: #3b5f9e;
-  --color-brand-600: #2c4a80;
-  --color-brand-700: #1f3863;
-  --color-brand-900: #12213d;
+  --color-gain-50: #ecf6f0;
+  --color-gain-100: #d3eadc;
+  --color-gain-500: #1f8a57;
+  --color-gain-600: #17744a;
+  --color-gain-700: #105c3a;
 
-  --color-gain-50: #ecf8f2;
-  --color-gain-100: #d1efe0;
-  --color-gain-500: #1f9d68;
-  --color-gain-600: #17845a;
-  --color-gain-700: #0f6845;
+  --color-loss-50: #fbefed;
+  --color-loss-100: #f5d8d3;
+  --color-loss-500: #c8402e;
+  --color-loss-600: #b23624;
+  --color-loss-700: #8f2a1b;
 
-  --color-loss-50: #fdf0ee;
-  --color-loss-100: #fadbd6;
-  --color-loss-500: #e05a47;
-  --color-loss-600: #c9432f;
-  --color-loss-700: #a23322;
+  --color-caution-50: #fbf3e2;
+  --color-caution-100: #f4e2b8;
+  --color-caution-500: #b9821a;
+  --color-caution-700: #7d5608;
 
-  --color-caution-50: #fff8e8;
-  --color-caution-100: #fdecc4;
-  --color-caution-500: #d99a1b;
-  --color-caution-700: #8a5d06;
-
-  --color-surface: #f5f6f8;
-  --color-card: #ffffff;
-  --color-line: #e6e8ec;
-  --color-ink: #1a2233;
-  --color-ink-soft: #4a5468;
-  --color-ink-muted: #8a93a6;
-
-  --radius-card: 1.25rem;
+  --radius-card: 1rem;
 }

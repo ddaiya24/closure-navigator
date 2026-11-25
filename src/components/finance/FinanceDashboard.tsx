@@ -112,7 +112,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
               <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium">확정 금액 아님</span>
             )}
           </div>
-          <p className="tabular mt-2 text-[34px] leading-tight font-bold tracking-tight sm:text-5xl">
+          <p className="tabular mt-2 text-[34px] leading-tight font-semibold tracking-tight sm:text-5xl">
             {negative && <span className="mr-2 align-middle text-base font-semibold sm:text-lg">부족액</span>}
             {formatMoney(Math.abs(summary.netCash), unit)}
           </p>
@@ -141,14 +141,14 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
         <Card
           icon={<TrendingUp size={18} className="text-gain-600" />}
           title="예상 회수·보유 자금"
-          action={<Money value={summary.totalAssets} unit={unit} className="text-lg font-bold text-gain-600" />}
+          action={<Money value={summary.totalAssets} unit={unit} className="text-lg font-semibold text-gain-600" />}
         >
           <LineList items={summary.assetItems} unit={unit} />
         </Card>
         <Card
           icon={<TrendingDown size={18} className="text-loss-600" />}
           title="예상 지출·상환 예정액"
-          action={<Money value={summary.totalExpenses} unit={unit} className="text-lg font-bold text-loss-600" />}
+          action={<Money value={summary.totalExpenses} unit={unit} className="text-lg font-semibold text-loss-600" />}
         >
           <LineList items={summary.expenseItems} unit={unit} />
         </Card>

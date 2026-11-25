@@ -31,7 +31,7 @@ function ResultCard({ result, unit }: { result: ScenarioResult; unit: DisplayUni
         <p className="text-sm font-semibold text-ink">{result.label} 시나리오</p>
         {result.key === 'base' && <Badge tone="brand">입력값</Badge>}
       </div>
-      <p className={`tabular mt-2 text-2xl font-bold tracking-tight transition-colors ${negative ? 'text-loss-600' : 'text-ink'}`}>
+      <p className={`tabular mt-2 text-2xl font-semibold tracking-tight transition-colors ${negative ? 'text-loss-600' : 'text-ink'}`}>
         {negative && <span className="mr-1 text-sm font-semibold">부족</span>}
         {formatMoney(Math.abs(result.netCash), unit)}
       </p>

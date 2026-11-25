@@ -94,7 +94,7 @@ export function PhotoBoxViewer({
                 }}
               >
                 <span
-                  className="absolute left-0 top-0 px-1 text-[11px] font-bold leading-4 text-white"
+                  className="absolute left-0 top-0 px-1 text-[11px] font-semibold leading-4 text-white"
                   style={{ backgroundColor: color }}
                 >
                   {itemIndex + 1}

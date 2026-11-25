@@ -142,19 +142,19 @@ function LoanSummary({ result, unit }: { result: ReturnType<typeof calculateLoan
     <div className="grid gap-3 sm:grid-cols-3">
       <div className="rounded-xl bg-brand-50 px-4 py-3">
         <p className="text-xs font-medium text-brand-700">① 현재 총 대출 원금 잔액</p>
-        <Money value={result.totalBalance} unit={unit} className="mt-1 block text-xl font-bold text-brand-700" />
+        <Money value={result.totalBalance} unit={unit} className="mt-1 block text-xl font-semibold text-brand-700" />
         <p className="mt-0.5 text-[11px] text-brand-700/80">대출 {result.loans.length}건 합계</p>
       </div>
       <div className="rounded-xl bg-loss-50 px-4 py-3">
         <p className="text-xs font-medium text-loss-700">② 폐업 시 대출 관련 현금 지출</p>
-        <Money value={result.totalCashOutflow} unit={unit} className="mt-1 block text-xl font-bold text-loss-700" />
+        <Money value={result.totalCashOutflow} unit={unit} className="mt-1 block text-xl font-semibold text-loss-700" />
         <p className="tabular mt-0.5 text-[11px] text-loss-700/80">
           원금 {formatMoney(result.totalRepayPrincipal, unit)} + 이자·수수료 {formatMoney(result.totalInterestAndFees, unit)}
         </p>
       </div>
       <div className="rounded-xl bg-surface px-4 py-3">
         <p className="text-xs font-medium text-ink-soft">③ 폐업 후 남는 대출 원금</p>
-        <Money value={result.totalRemainingPrincipal} unit={unit} className="mt-1 block text-xl font-bold text-ink" />
+        <Money value={result.totalRemainingPrincipal} unit={unit} className="mt-1 block text-xl font-semibold text-ink" />
         <p className="mt-0.5 text-[11px] text-ink-muted">잔여 현금 계산에 미포함 · 별도 채무</p>
       </div>
       {(result.errorCount > 0 || result.incompleteCount > 0) && (

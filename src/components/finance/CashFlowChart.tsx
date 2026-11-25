@@ -143,7 +143,7 @@ function CashFlowTooltip({ active, payload, unit }: { active?: boolean; payload?
         {formatDateKo(p.date)}
         {p.isStart && ' · 기준일 시작'}
       </p>
-      <p className={`tabular mt-0.5 font-bold ${p.balance < 0 ? 'text-loss-600' : 'text-brand-700'}`}>
+      <p className={`tabular mt-0.5 font-semibold ${p.balance < 0 ? 'text-loss-600' : 'text-brand-700'}`}>
         {p.balance < 0 ? '부족 ' : '잔액 '}
         {formatMoney(Math.abs(p.balance), unit)}
       </p>

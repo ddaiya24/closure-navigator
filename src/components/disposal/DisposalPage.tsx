@@ -38,7 +38,7 @@ export function DisposalPage() {
   if (!hydrated) {
     return (
       <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
-        <h1 className="text-xl font-bold">처분 물품 정리</h1>
+        <h1 className="text-xl font-semibold">처분 물품 정리</h1>
         <p className="mt-4 text-sm text-ink-muted">저장된 작업을 불러오는 중…</p>
       </main>
     )
@@ -213,7 +213,7 @@ function DisposalWorkspace() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
-      <h1 className="text-xl font-bold">처분 물품 정리</h1>
+      <h1 className="text-xl font-semibold">처분 물품 정리</h1>
       <p className="mt-1 text-sm text-ink-soft">
         매장 사진을 올리면 AI가 가구·집기 목록 초안을 만들어 드려요. 최종 목록과 가격은 직접 확정해요.
       </p>

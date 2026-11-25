@@ -164,7 +164,7 @@ export function ListingPanel({
 
   return (
     <section className="rounded-[var(--radius-card)] bg-card p-4 shadow-sm sm:p-5">
-      <h2 className="text-base font-bold">판매글 만들기</h2>
+      <h2 className="text-base font-semibold">판매글 만들기</h2>
       <p className="mt-1 text-sm text-ink-soft">
         AI가 쓴 초안이에요. 내용을 확인하고 고친 뒤 복사하거나 커뮤니티 판매 게시판에 올려 주세요.
       </p>

@@ -210,7 +210,7 @@ function Stat({ label, value, sub, tone = 'ink', small }: { label: string; value
   return (
     <div className="rounded-xl bg-surface px-3.5 py-3">
       <dt className="text-[11px] text-ink-muted">{label}</dt>
-      <dd className={`tabular mt-1 font-bold ${small ? 'text-sm' : 'text-[15px]'} ${tone === 'loss' ? 'text-loss-600' : 'text-ink'}`}>{value}</dd>
+      <dd className={`tabular mt-1 font-semibold ${small ? 'text-sm' : 'text-[15px]'} ${tone === 'loss' ? 'text-loss-600' : 'text-ink'}`}>{value}</dd>
       {sub && <dd className="mt-0.5 text-[11px] text-ink-muted">{sub}</dd>}
     </div>
   )

@@ -82,7 +82,7 @@ export function ItemList({
   return (
     <section className="rounded-[var(--radius-card)] bg-card p-4 shadow-sm sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold">
+        <h2 className="text-base font-semibold">
           처분 품목 <span className="text-ink-muted tabular">{items.length}개</span>
         </h2>
         {canMerge && !mergeMode && (
@@ -165,7 +165,7 @@ export function ItemList({
                   <input type="checkbox" readOnly checked={picked} aria-label={`${index + 1}번 품목 합치기 선택`} className="size-4" />
                 )}
                 <span
-                  className="flex size-5 items-center justify-center rounded text-[11px] font-bold text-white"
+                  className="flex size-5 items-center justify-center rounded text-[11px] font-semibold text-white"
                   style={{ backgroundColor: boxColor(index) }}
                 >
                   {index + 1}

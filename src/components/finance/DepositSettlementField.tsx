@@ -172,7 +172,7 @@ function SettlementResult({ finance }: { finance: FinanceController }) {
         </div>
         <div className="mt-1">
           {result.expectedReturn !== null ? (
-            <Money value={result.expectedReturn} unit={unit} className="text-2xl font-bold text-gain-700" />
+            <Money value={result.expectedReturn} unit={unit} className="text-2xl font-semibold text-gain-700" />
           ) : result.contractStatus === 'unknown' ? (
             <p className="text-sm font-medium text-caution-700">계약상 보증금 미확정 — 계산에서 제외</p>
           ) : (

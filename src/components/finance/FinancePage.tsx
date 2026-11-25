@@ -46,11 +46,11 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
   return (
     <div className="min-h-screen bg-surface">
       {showHeader && (
-        <header className="border-b border-line bg-card">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
+        <header>
+          {/* 앱 이름은 공통 메뉴에 있으므로 여기서는 화면 제목만 (2026-11-25 디자인 통일) */}
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-6 pb-2 sm:px-6">
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wider text-brand-500">폐업 내비게이터</p>
-              <h1 className="truncate text-lg font-bold text-ink sm:text-xl">재무·세금 시뮬레이터</h1>
+              <h1 className="truncate text-xl font-semibold text-ink sm:text-2xl">재무·세금 시뮬레이터</h1>
             </div>
             {status === 'ready' && (
               <div className="flex items-center gap-2">
