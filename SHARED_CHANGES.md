@@ -2,6 +2,19 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-25 · feature/design — 앱 전체 디자인 통일 (이름·색·굵기·머리글)
+- 결정: 앱 이름 '폐업 내비게이터', 포인트 색 차분한 초록 하나, 밝은 화면만 (다크 모드는 팀이 정할 때까지 끔)
+- `src/app/globals.css`: 공통 토큰을 `@theme static`으로 정의 — 바탕·카드·선·글자(종이처럼 살짝 따뜻한 회색), 초록 단계(brand-50~900),
+  상태 색(danger·warn), 글꼴(`--font-sans`, `--font-mono`). Tailwind 클래스와 CSS 변수(`var(--color-…)`)로 함께 쓴다
+  공통 '날짜 도장' 클래스 `.date-stamp` 추가 (마감일·D-day를 모든 화면에서 같은 모양으로)
+- `src/components/finance/styles/financeTokens.css`: 공통 색은 globals.css로 옮기고 재무 전용(gain·loss·caution)만 남김. `tokens.ts` 차트 색도 맞춤
+- 로드맵·지원제도: 자기 색 변수(`--rm-*`, `--sp-*`)가 공통 토큰을 가리키게 바꾸고 다크 모드 블록 삭제.
+  숫자 타일·태그의 색 배경 제거, 카드·할 일 왼쪽 색 띠 제거, 그룹 제목 이모지 → 상태 점, D-day는 날짜 도장 모양
+- 재무·물품 정리: 굵은 글씨(700) → 600, 재무 머리글의 앱 이름 중복 제거, 첫 화면의 아이콘 타일·그림자 제거
+- 캘린더·커뮤니티: 색값을 공통 토큰으로 바꿈(분류 스크립트, 카테고리 색·일요일 빨강은 유지), 자체 머리글('다음걸음' 로고·메뉴) 제거,
+  대문자 영어 라벨 제거, 표어 제목 → '일정 캘린더'·'커뮤니티', 기호(‹ › ✓ ☏ ↗ ☰) → lucide 아이콘
+- `e2e/calendar/roadmap.spec.ts`: 캘린더 자체 메뉴 대신 공통 메뉴('주요 메뉴')로 로드맵 이동
+
 ## 2026-11-25 · feature/integration — 브라우저 테스트(Playwright)를 메인 앱 기준으로
 - `package.json`: 개발 의존성 `@playwright/test` 1.65.1 추가(커뮤니티 앱이 쓰던 버전), 스크립트 `test:browser` 추가
   실행: `PLAYWRIGHT_CHANNEL=chrome npm run test:browser` (PC의 크롬 사용, 브라우저 따로 내려받지 않음)

@@ -18,10 +18,10 @@ export function AppNav() {
     <header className="border-b border-line bg-card">
       <nav
         aria-label="주요 메뉴"
-        className="mx-auto flex max-w-6xl items-center gap-4 overflow-x-auto px-4 sm:px-6"
+        className="mx-auto flex max-w-6xl items-center gap-6 overflow-x-auto px-4 sm:px-6"
       >
         {/* 좁은 화면에서는 메뉴 네 개가 한 줄에 들어가도록 앱 이름을 숨긴다 */}
-        <Link href={ROUTES.home} className="hidden shrink-0 py-3 text-sm font-bold text-ink sm:block">
+        <Link href={ROUTES.home} className="hidden shrink-0 py-3 text-sm font-semibold text-ink sm:block">
           폐업 내비게이터
         </Link>
         <ul className="flex gap-1">
