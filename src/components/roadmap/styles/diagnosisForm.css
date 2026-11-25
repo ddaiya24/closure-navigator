@@ -76,7 +76,7 @@
 .rm-df__step--current {
   border-top-color: var(--rm-df-accent);
   color: var(--rm-df-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rm-df__step-num {
@@ -87,7 +87,7 @@
   border-radius: 50%;
   background: var(--rm-df-bg);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rm-df__step--current .rm-df__step-num,
@@ -134,7 +134,7 @@
 .rm-df__label {
   padding: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rm-df__required {
@@ -150,7 +150,7 @@
 .rm-df__error {
   margin: 0;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--rm-df-danger);
 }
 
@@ -313,7 +313,7 @@
   border: 0;
   border-radius: 10px;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
 }
 

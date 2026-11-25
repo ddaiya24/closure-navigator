@@ -69,7 +69,7 @@ export function LatestAnnouncements({ today, groups, programsById, announcementP
   return (
     <section className="sp-group" aria-labelledby="sp-group-announcements">
       <h2 id="sp-group-announcements" className="sp-group__title">
-        📰 최신 공고
+        최신 공고
       </h2>
       <p className="sp-muted sp-small">
         기업마당에 새로 올라온 폐업·재기 관련 공고예요. 조건을 정리한 공고는 판정 결과를 함께 보여 드려요.

@@ -138,16 +138,18 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
 
       <ExtraQuestions plan={plan} extraInfo={extraInfo} onChange={update} />
 
-      <ResultGroup id="eligible" title="✅ 받을 수 있음" empty="조건을 모두 만족하는 지원은 아직 없어요.">
+      <ResultGroup id="eligible" title="받을 수 있음" empty="조건을 모두 만족하는 지원은 아직 없어요.">
         {renderCards(groups.eligible)}
       </ResultGroup>
-      <ResultGroup id="check" title="⚠️ 확인 필요" empty="확인이 필요한 지원이 없어요.">
+      <ResultGroup id="check" title="확인 필요" empty="확인이 필요한 지원이 없어요.">
         {renderCards(groups.check)}
       </ResultGroup>
 
       {groups.ineligible.length > 0 && (
         <details className="sp-group sp-group--collapsible">
-          <summary className="sp-group__title">❌ 해당 없음 {groups.ineligible.length}개</summary>
+          <summary className="sp-group__title" data-tone="ineligible">
+            해당 없음 <span className="sp-group__count">{groups.ineligible.length}개</span>
+          </summary>
           <div className="sp-group__cards">{renderCards(groups.ineligible)}</div>
         </details>
       )}
@@ -206,7 +208,7 @@ function EstimateSummary({ estimate, includesCheck }: { estimate: SupportEstimat
 function ResultGroup({ id, title, empty, children }: { id: string; title: string; empty: string; children: ReactNode[] }) {
   return (
     <section className="sp-group" aria-labelledby={`sp-group-${id}`}>
-      <h2 id={`sp-group-${id}`} className="sp-group__title">
+      <h2 id={`sp-group-${id}`} className="sp-group__title" data-tone={id}>
         {title} <span className="sp-group__count">{children.length}개</span>
       </h2>
       {children.length > 0 ? <div className="sp-group__cards">{children}</div> : <p className="sp-muted">{empty}</p>}

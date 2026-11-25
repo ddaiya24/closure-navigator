@@ -5,19 +5,21 @@
  */
 
 .sp-page {
-  --sp-bg: #f4f6f3;
-  --sp-surface: #ffffff;
-  --sp-ink: #1c2420;
-  --sp-muted: #5a6660;
-  --sp-line: #dbe1dc;
-  --sp-accent: #1f6f5c;
-  --sp-accent-soft: #e2f0eb;
-  --sp-ok: #1f6f3a;
-  --sp-ok-soft: #e3f3e6;
-  --sp-warn: #9a5b00;
-  --sp-warn-soft: #fff1d6;
-  --sp-danger: #c0321f;
-  --sp-danger-soft: #fde8e4;
+  /* 색은 앱 공통 토큰(src/app/globals.css)을 따른다. 밝은 화면만 지원 (2026-11-25 디자인 통일) */
+  --sp-bg: var(--color-surface);
+  --sp-surface: var(--color-card);
+  --sp-raised: var(--color-raised);
+  --sp-ink: var(--color-ink);
+  --sp-muted: var(--color-ink-soft);
+  --sp-line: var(--color-line);
+  --sp-accent: var(--color-brand-600);
+  --sp-accent-soft: var(--color-brand-50);
+  --sp-ok: var(--color-brand-600);
+  --sp-ok-soft: var(--color-brand-50);
+  --sp-warn: var(--color-warn);
+  --sp-warn-soft: var(--color-warn-soft);
+  --sp-danger: var(--color-danger);
+  --sp-danger-soft: var(--color-danger-soft);
   --sp-radius: 14px;
 
   min-height: 100vh;
@@ -26,25 +28,6 @@
   font-size: 18px;
   line-height: 1.6;
   word-break: keep-all;
-}
-
-@media (prefers-color-scheme: dark) {
-  .sp-page {
-    --sp-bg: #121715;
-    --sp-surface: #1b221f;
-    --sp-ink: #e6ece9;
-    --sp-muted: #a0aca6;
-    --sp-line: #2e3833;
-    --sp-accent: #6cc4a8;
-    --sp-accent-soft: #1f3530;
-    --sp-ok: #7fd49a;
-    --sp-ok-soft: #1d3324;
-    --sp-warn: #f0b75a;
-    --sp-warn-soft: #3a2e17;
-    --sp-danger: #ff8a78;
-    --sp-danger-soft: #3d1f1a;
-    color-scheme: dark;
-  }
 }
 
 .sp-container {
@@ -119,7 +102,7 @@
   border-radius: 10px;
   background: var(--sp-accent);
   color: var(--sp-surface);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -147,12 +130,12 @@
 
 .sp-tag {
   display: inline-block;
-  padding: 1px 8px;
-  border-radius: 999px;
+  padding: 1px 6px;
+  border-radius: 4px;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.6;
-  background: var(--sp-bg);
+  background: var(--sp-raised);
   color: var(--sp-muted);
 }
 
@@ -182,11 +165,12 @@
 
 .sp-count {
   display: grid;
-  gap: 2px;
+  gap: 4px;
   margin: 0;
-  padding: 12px 14px;
+  padding: 12px 16px;
+  border: 1px solid var(--sp-line);
   border-radius: 10px;
-  background: var(--sp-bg);
+  background: var(--sp-surface);
 }
 
 .sp-count__label {
@@ -196,12 +180,13 @@
 
 .sp-count__value {
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .sp-count--eligible {
-  background: var(--sp-ok-soft);
+  /* 숫자 타일은 배경을 칠하지 않는다. 받을 수 있는 지원 숫자만 포인트 색 */
+  background: var(--sp-surface);
 }
 
 .sp-count--eligible .sp-count__value {
@@ -209,11 +194,11 @@
 }
 
 .sp-count--check {
-  background: var(--sp-warn-soft);
+  background: var(--sp-surface);
 }
 
 .sp-count--check .sp-count__value {
-  color: var(--sp-warn);
+  color: var(--sp-ink);
 }
 
 .sp-estimate {
@@ -316,8 +301,33 @@
 
 .sp-group__title {
   margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
+}
+
+/* 그룹 제목 앞의 작은 상태 점 (이모지 대신) */
+.sp-group__title[data-tone]::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sp-muted);
+}
+
+.sp-group__title[data-tone='eligible']::before {
+  background: var(--sp-ok);
+}
+
+.sp-group__title[data-tone='check']::before {
+  background: var(--sp-warn);
+}
+
+.sp-group__title[data-tone='ineligible']::before {
+  background: var(--sp-danger);
 }
 
 .sp-group__count {
@@ -346,21 +356,10 @@
   padding: 20px;
   background: var(--sp-surface);
   border: 1px solid var(--sp-line);
-  border-left: 4px solid var(--sp-line);
   border-radius: var(--sp-radius);
 }
 
-.sp-program--eligible {
-  border-left-color: var(--sp-ok);
-}
-
-.sp-program--check {
-  border-left-color: var(--sp-warn);
-}
-
-.sp-program--ineligible {
-  border-left-color: var(--sp-danger);
-}
+/* 판정은 카드 왼쪽 색 띠가 아니라 판정 태그(sp-tag--…)로 보여 준다 */
 
 .sp-program__head {
   display: grid;
@@ -384,7 +383,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  font-weight: 700;
+  font-weight: 600;
   text-align: left;
   cursor: pointer;
 }
@@ -409,7 +408,7 @@
 
 .sp-program__amount {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--sp-accent);
 }
 
@@ -476,7 +475,7 @@
 .sp-detail__title {
   margin: 0;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--sp-muted);
 }
 
@@ -541,17 +540,16 @@
   padding: 14px 16px;
   background: var(--sp-surface);
   border: 1px solid var(--sp-line);
-  border-left: 4px solid var(--sp-line);
   border-radius: var(--sp-radius);
 }
 
 .sp-announcement--soon {
-  border-left-color: var(--sp-danger);
+  border-color: color-mix(in srgb, var(--sp-danger) 30%, var(--sp-line));
 }
 
 .sp-announcement__title {
   margin: 0;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .sp-tag--soon {
