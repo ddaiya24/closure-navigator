@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { PageHero } from '@/components/shared/PageHero'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
 import { createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
 import { DependencyWarningModal } from './DependencyWarningModal'
@@ -52,19 +53,21 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
 
   return (
     <main className="rm-page">
-      <div className="rm-container">
-        <header className="rm-header">
-          <div className="rm-header__text">
-            <h1 className="rm-header__title">폐업 로드맵</h1>
-            <p className="rm-header__lead">폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요.</p>
-          </div>
-          {diagnosis && !editing && (
-            <button type="button" className="rm-small-button" onClick={() => setEditing(true)}>
+      <PageHero
+        feature="roadmap"
+        eyebrow="폐업 로드맵"
+        title="나의 폐업 로드맵"
+        lead="폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요"
+        actions={
+          diagnosis &&
+          !editing && (
+            <button type="button" className="hero-button hero-button--ghost" onClick={() => setEditing(true)}>
               진단 정보 수정
             </button>
-          )}
-        </header>
-
+          )
+        }
+      />
+      <div className="rm-container">
         {!hydrated && (
           <p className="rm-muted" role="status">
             저장된 정보를 불러오는 중이에요…

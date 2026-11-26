@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHero } from '@/components/shared/PageHero'
 import Link from 'next/link'
 import { useMemo, type ReactNode } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
@@ -32,11 +33,13 @@ export function SupportPage({ structured }: { structured?: readonly StructuredPr
 
   return (
     <main className="sp-page">
+      <PageHero
+        feature="support"
+        eyebrow="지원제도 매칭"
+        title="사장님이 확인해볼 지원제도"
+        lead="상황 진단 정보를 바탕으로 받을 수 있는 폐업 지원제도를 찾아 드려요"
+      />
       <div className="sp-container">
-        <header className="sp-header">
-          <h1 className="sp-header__title">지원제도 매칭</h1>
-          <p className="sp-header__lead">내 상황에 맞는 폐업 지원제도를 찾아 드려요.</p>
-        </header>
 
         {/* 서버 렌더링과 첫 화면을 같게: 저장값·오늘 날짜를 읽기 전에는 불러오는 중만 보여 준다 */}
         {hydrated ? (

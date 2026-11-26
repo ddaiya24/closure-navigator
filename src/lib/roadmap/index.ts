@@ -28,6 +28,8 @@ import { buildRoadmap, type RoadmapStageGroup } from './logic/buildRoadmap'
 
 export type { ItemDetail, ItemLink, ItemSource, LinkedFeature, RoadmapItem, Stage, StageId } from './data/types'
 export { ROADMAP_ITEM_IDS, type RoadmapItemId } from './data/itemIds'
+/** 로드맵 단계 목록 (홈 화면의 'N단계' 안내 등, 2026-11-25) */
+export { STAGES } from './data/stages'
 export { buildRoadmap, type RoadmapStageGroup } from './logic/buildRoadmap'
 export { attachRelatedLinks, isInternalUrl, type RelatedLinks } from './logic/relatedLinks'
 

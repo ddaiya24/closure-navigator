@@ -6,7 +6,7 @@ import type { RoadmapItem, RoadmapItemId } from '..'
 
 describe('로드맵 공개 API (src/lib/roadmap/index.ts)', () => {
   it('다른 기능이 쓸 것만 내보낸다 (화면 RoadmapPage는 @/components/roadmap에서)', () => {
-    expect(Object.keys(roadmap).sort()).toEqual(['ROADMAP_ITEM_IDS', 'attachRelatedLinks', 'buildRoadmap', 'buildDefaultRoadmap', 'isInternalUrl'].sort())
+    expect(Object.keys(roadmap).sort()).toEqual(['ROADMAP_ITEM_IDS', 'STAGES', 'attachRelatedLinks', 'buildRoadmap', 'buildDefaultRoadmap', 'isInternalUrl'].sort())
   })
 
   it('ROADMAP_ITEM_IDS는 기본 항목 데이터의 ID와 순서까지 같다', () => {

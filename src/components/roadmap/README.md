@@ -58,6 +58,7 @@ import { buildDefaultRoadmap } from '@/lib/roadmap'
 | `RoadmapPage`, `RoadmapPageProps` | 로드맵 화면. props: `onNavigate?`, `extraItems?`, `relatedLinks?` (`@/components/roadmap`에만 있음) |
 | `RoadmapItem`, `Stage`, `StageId`, `ItemDetail`, `ItemLink`, `ItemSource`, `LinkedFeature` | 항목을 만들 때 쓰는 타입 |
 | `ROADMAP_ITEM_IDS`, `RoadmapItemId` | 기본 항목 ID 목록 (ID 오타를 타입 검사에서 잡는다) |
+| `STAGES` | 로드맵 단계 목록 (순서·제목). 예: 홈 화면의 'N단계 폐업 로드맵' |
 | `buildDefaultRoadmap(diagnosis, extraItems?)` | 화면 없이 로드맵 계산 (기본 항목 + 추가 항목) |
 | `buildRoadmap(diagnosis, items, extraItems?)`, `RoadmapStageGroup` | 항목 목록을 직접 넘겨 계산 |
 | `attachRelatedLinks(groups, relatedLinks)`, `RelatedLinks` | 항목 상세에 다른 기능의 링크 덧붙이기 (계산만 할 때) |
