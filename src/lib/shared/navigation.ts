@@ -15,7 +15,7 @@ export interface NavItem {
  * - 세금 신고 가이드(ROUTES.taxGuide)는 페이지가 아직 없다
  */
 export const NAV_ITEMS: readonly NavItem[] = [
-  { href: ROUTES.roadmap, label: '로드맵' },
+  { href: ROUTES.roadmap, label: '폐업 로드맵' },
   { href: ROUTES.supportMatching, label: '지원제도' },
   { href: ROUTES.simulator, label: '재무·세금' },
   { href: ROUTES.disposal, label: '물품 정리' },

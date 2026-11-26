@@ -6,10 +6,10 @@ import { isActiveNav, NAV_ITEMS } from '@/lib/shared/navigation'
 import { ROUTES } from '@/lib/shared/routes'
 
 /**
- * 모든 페이지 위에 붙는 공통 메뉴 (src/app/layout.tsx에서 그린다).
+ * 모든 페이지 위에 붙는 공통 메뉴 (src/app/layout.tsx에서 그린다). Stitch 디자인 (2026-11-25).
+ * - 흰 바탕, 왼쪽 앱 이름(홈으로), 가운데 메뉴. 지금 화면 메뉴는 초록 글씨 + 밑줄
  * - 화면 위에 고정하지 않는다: 재무 화면이 자기 탭 줄을 위에 고정(sticky)하고 있어서 겹치지 않게
- * - 좁은 화면에서는 메뉴 줄을 가로로 밀어서 본다
- * - 색은 globals.css가 불러오는 공용 색 토큰(bg-card, border-line 등)을 쓴다. 전체 디자인 때 다듬는다
+ * - 좁은 화면에서는 앱 이름 아래 줄에 메뉴를 두고 가로로 밀어서 본다
  */
 export function AppNav() {
   const pathname = usePathname() ?? ''
@@ -18,13 +18,16 @@ export function AppNav() {
     <header className="border-b border-line bg-card">
       <nav
         aria-label="주요 메뉴"
-        className="mx-auto flex max-w-6xl items-center gap-6 overflow-x-auto px-4 sm:px-6"
+        className="mx-auto flex max-w-[1120px] flex-col px-6 md:h-16 md:flex-row md:items-center md:gap-8"
       >
-        {/* 좁은 화면에서는 메뉴 네 개가 한 줄에 들어가도록 앱 이름을 숨긴다 */}
-        <Link href={ROUTES.home} className="hidden shrink-0 py-3 text-sm font-semibold text-ink sm:block">
+        <Link
+          href={ROUTES.home}
+          aria-current={pathname === ROUTES.home ? 'page' : undefined}
+          className="app-focus shrink-0 rounded py-3 text-base font-semibold text-ink md:py-0"
+        >
           폐업 내비게이터
         </Link>
-        <ul className="flex gap-1">
+        <ul className="-mx-6 flex gap-6 overflow-x-auto px-6 [scrollbar-width:none] md:mx-auto md:h-full md:gap-8 md:px-0">
           {NAV_ITEMS.map((item) => {
             const active = isActiveNav(pathname, item.href)
             return (
@@ -32,10 +35,8 @@ export function AppNav() {
                 <Link
                   href={item.href}
                   aria-current={active ? 'page' : undefined}
-                  className={`inline-flex min-h-11 items-center border-b-2 px-3 text-sm whitespace-nowrap transition-colors ${
-                    active
-                      ? 'border-brand-600 font-semibold text-brand-600'
-                      : 'border-transparent text-ink-soft hover:text-ink'
+                  className={`app-focus inline-flex h-12 items-center border-b-2 text-sm font-medium whitespace-nowrap transition-colors md:h-16 ${
+                    active ? 'border-brand-600 text-brand-600' : 'border-transparent text-ink-soft hover:text-brand-600'
                   }`}
                 >
                   {item.label}

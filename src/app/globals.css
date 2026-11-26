@@ -33,12 +33,24 @@
   --color-warn: #8a5a00;
   --color-warn-soft: #faf0dc;
 
-  --font-sans:
-    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR',
-    'Malgun Gothic', system-ui, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* 화면 머리 띠 (Stitch 디자인, 2026-11-25): 짙은 초록 바탕 + 오른쪽 큰 원 */
+  --color-hero: #0d3326;
+  --color-hero-arc: #165540;
+  --color-on-hero-muted: #b0d1c0;
 
-  --ease-app: cubic-bezier(0.22, 1, 0.36, 1);
+  /* 글꼴: layout.tsx가 next/font로 불러온 Noto Sans KR·Source Code Pro (변수가 없으면 시스템 글꼴) */
+  --font-sans:
+    var(--font-noto-sans-kr), -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui,
+    sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 모서리: 작은 표시 4 / 입력·작은 버튼 8 / 안쪽 상자 12 / 카드 20 */
+  --radius-tag: 4px;
+  --radius-control: 8px;
+  --radius-box: 12px;
+  --radius-panel: 20px;
+
+  --ease-app: cubic-bezier(0.2, 0, 0, 1);
 }
 
 html,
@@ -53,6 +65,9 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  /* 한국어는 어절 단위로 줄바꿈 ('정\n리하지'처럼 단어 중간에서 끊기지 않게) */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .tabular {
@@ -88,4 +103,158 @@ body {
   border-color: var(--color-brand-600);
   background: var(--color-brand-600);
   color: #ffffff;
+}
+
+/*
+ * 화면 머리 띠 (PageHero, src/components/shared/PageHero.tsx)
+ * 짙은 초록 바탕, 왼쪽 위 작은 알약 라벨 + 큰 제목 + 설명, 오른쪽 끝에 큰 원과 기능 상징 그림
+ */
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-hero);
+  color: #ffffff;
+}
+
+.page-hero__arc {
+  position: absolute;
+  right: -64px;
+  bottom: -96px;
+  width: 320px;
+  height: 320px;
+  border-radius: 9999px;
+  background: var(--color-hero-arc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.page-hero__arc > svg {
+  transform: translate(-16px, -16px);
+}
+
+.page-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 760px;
+}
+
+.page-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 14px;
+  border: 1px solid var(--color-on-hero-muted);
+  border-radius: 9999px;
+  color: var(--color-on-hero-muted);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 500;
+}
+
+.page-hero__title {
+  margin: 0;
+  font-size: 32px;
+  line-height: 42px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.page-hero__lead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 27px;
+  color: var(--color-on-hero-muted);
+  text-wrap: pretty;
+}
+
+.page-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .page-hero__inner {
+    padding: 48px 24px 40px;
+  }
+
+  .page-hero__title {
+    font-size: 44px;
+    line-height: 56px;
+    letter-spacing: -0.8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-hero__arc {
+    width: 200px;
+    height: 200px;
+    right: -72px;
+    bottom: -80px;
+  }
+
+  .page-hero__arc > svg {
+    transform: translate(-40px, -24px) scale(0.7);
+  }
+}
+
+/* 머리 띠 위의 알약 버튼: 흰 바탕(주요) / 흰 테두리(보조) */
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border-radius: 9999px;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: var(--color-hero);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.hero-button:hover {
+  background: var(--color-brand-100);
+}
+
+.hero-button--ghost {
+  background: transparent;
+  color: #ffffff;
+}
+
+.hero-button--ghost:hover {
+  background: var(--color-hero-arc);
+}
+
+.hero-button:focus-visible,
+.app-focus:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.hero-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }

@@ -2,6 +2,23 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-26 · feature/design — Stitch 디자인 적용 (기능 변경 없음)
+- 기준: 프로젝트 폴더의 `stitch_.zip` (Stitch로 만든 화면 20개). 색은 기존 공통 토큰과 같고, 모양·배치·글꼴을 맞췄다
+- `src/app/layout.tsx`: 글꼴 Noto Sans KR(본문)·Source Code Pro(날짜·숫자)를 `next/font/google`로 불러옴 (빌드 때 받아 앱이 직접 제공)
+- `src/app/globals.css`: 머리 띠 색(`--color-hero` 등)·모서리(`--radius-tag/control/box/panel`) 토큰, `.page-hero`·`.hero-button` 스타일,
+  한국어 어절 단위 줄바꿈(`word-break: keep-all`)
+- 새 공용 컴포넌트: `src/components/shared/PageHero.tsx`(화면 머리 띠), `FeatureSymbol.tsx`(기능별 상징 그림 — 홈 카드와 머리 띠에서 같은 그림)
+- `src/components/shared/AppNav.tsx`: 흰 메뉴 줄, 지금 화면은 초록 글씨 + 밑줄. `navigation.ts` 메뉴 이름 '로드맵' → '폐업 로드맵'
+- `src/app/page.tsx`: 로드맵으로 보내던 홈을 소개 화면으로 (기능 카드 6개가 각 화면으로 연결, '상황 진단 시작하기' → /roadmap)
+- `src/lib/shared/routes.ts`: `taxGuide`를 없는 주소 `/tax-guide` → `/finance?tab=tax`로. 재무 화면이 주소의 `?tab=`으로 그 탭을 연다
+- 로드맵 항목 상세의 '○○로 이동' 버튼이 실제로 이동하도록 `RoadmapWithSupport`가 `onNavigate`(router.push)를 넘김
+  (전에는 '아직 연결되지 않은 기능' 안내만 나왔다). 로드맵 공개 API에 `STAGES` 추가
+- 화면별: 모든 기능 화면 맨 위에 머리 띠(재무는 원/만원·데이터 초기화, 캘린더 '+ 일정 추가', 커뮤니티 '+ 글쓰기'를 띠 안으로),
+  카드 모서리 20px, 버튼 알약 모양, 본문 폭 1120px. 재무 탭은 밑줄 탭, 대표 금액은 흰 카드 + 큰 초록 숫자.
+  지원제도 카드 2열·큰 금액 숫자. 물품 정리 다섯 단계 표시(지금 상태로 계산, 새 저장값 없음)·차분한 박스 색
+- Stitch에만 있고 앱에 없는 것(로그인, 사장님 이름, 저장 버튼, 분류 필터, 많이 본 질문 등)은 넣지 않았다
+- 테스트: `e2e/calendar/roadmap.spec.ts` 메뉴 이름·제목 선택자(`.page-hero__title`), `src/lib/roadmap/__tests__/index.test.ts` 공개 API 목록
+
 ## 2026-11-25 · feature/design — 앱 전체 디자인 통일 (이름·색·굵기·머리글)
 - 결정: 앱 이름 '폐업 내비게이터', 포인트 색 차분한 초록 하나, 밝은 화면만 (다크 모드는 팀이 정할 때까지 끔)
 - `src/app/globals.css`: 공통 토큰을 `@theme static`으로 정의 — 바탕·카드·선·글자(종이처럼 살짝 따뜻한 회색), 초록 단계(brand-50~900),

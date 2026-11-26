@@ -8,7 +8,8 @@ export const ROUTES = {
   roadmap: '/roadmap',
   supportMatching: '/support',
   simulator: '/finance',
-  taxGuide: '/tax-guide',
+  // 세금 신고 가이드는 재무·세금 시뮬레이터 안의 탭이다 (2026-11-25: 페이지가 없어 ?tab=tax로 그 탭을 연다)
+  taxGuide: '/finance?tab=tax',
   disposal: '/disposal',
   calendar: '/calendar',
   community: '/community',

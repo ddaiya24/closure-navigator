@@ -35,11 +35,11 @@ test('actual roadmap dates, original-ID progress, diagnosis filtering, no duplic
   await roadmap.getByRole('button',{name:'변경',exact:true}).click();await roadmap.locator('#rm-closure-date').fill('2027-01-15');await roadmap.getByRole('button',{name:'저장',exact:true}).click()
   await expect(page.locator('#day-list [data-schedule-id="report.business-closure"]')).toHaveCount(0)
   // The calendar's styles must not leak into the roadmap after client-side navigation.
-  const baseline=await roadmap.locator('.rm-header__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))
-  // 2026-11-25 디자인 통일: 캘린더 자체 메뉴('주 메뉴')를 없애고 앱 공통 메뉴('주요 메뉴')로 이동한다
-  await page.getByRole('navigation',{name:'주요 메뉴'}).getByRole('link',{name:'로드맵',exact:true}).click()
-  await expect(page.locator('.rm-header__title')).toBeVisible()
-  expect(await page.locator('.rm-header__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))).toEqual(baseline)
+  const baseline=await roadmap.locator('.page-hero__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))
+  // 2026-11-25 디자인 통일: 캘린더 자체 메뉴('주 메뉴')를 없애고 앱 공통 메뉴('주요 메뉴')로 이동한다. 제목은 공통 머리 띠(.page-hero__title)
+  await page.getByRole('navigation',{name:'주요 메뉴'}).getByRole('link',{name:'폐업 로드맵',exact:true}).click()
+  await expect(page.locator('.page-hero__title')).toBeVisible()
+  expect(await page.locator('.page-hero__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))).toEqual(baseline)
   // Hidden employee and tax items must disappear from the current diagnosis calendar.
   await roadmap.evaluate(data=>{localStorage.setItem('closure-navigator:diagnosis:v1',JSON.stringify({...data,employeeCount:0,hasEmployees:false,taxType:'exempt',closureDate:'2027-01-15'}))},diagnosis)
   await page.goto('/calendar');await page.getByRole('button',{name:'오늘',exact:true}).click()
