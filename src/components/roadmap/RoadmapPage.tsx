@@ -1,9 +1,11 @@
 'use client'
 
+import { RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { PageHero } from '@/components/shared/PageHero'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
-import { createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
+import { clearDiagnosis, createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
+import { clearRoadmapProgress } from '@/lib/roadmap/store/progressStore'
 import { DependencyWarningModal } from './DependencyWarningModal'
 import { DiagnosisForm } from './DiagnosisForm'
 import { ItemDetailPanel } from './ItemDetailPanel'
@@ -51,6 +53,20 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
   const [editing, setEditing] = useState(false)
   const showForm = hydrated && (!diagnosis || editing)
 
+  // 재무·세금 화면의 '데이터 초기화'와 같은 방식: 확인 후 이 브라우저에 저장된 진단 정보와 로드맵 진행 상황을 지운다.
+  // 진단 정보는 지원제도 매칭·캘린더도 같이 쓰므로 확인 문구에 함께 적는다. 지우면 진단 양식이 다시 나온다.
+  const handleReset = () => {
+    const ok = window.confirm(
+      '브라우저에 저장된 진단 정보와 로드맵 진행 상황(완료 표시·준비물 체크)을 모두 삭제할까요?\n' +
+        '지원제도 매칭 결과와 캘린더의 로드맵 일정도 함께 비워져요.',
+    )
+    if (!ok) return
+    clearRoadmapProgress()
+    clearDiagnosis()
+    setEditing(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <main className="rm-page">
       <PageHero
@@ -61,9 +77,15 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
         actions={
           diagnosis &&
           !editing && (
-            <button type="button" className="hero-button hero-button--ghost" onClick={() => setEditing(true)}>
-              진단 정보 수정
-            </button>
+            <>
+              <button type="button" className="hero-button hero-button--ghost" onClick={() => setEditing(true)}>
+                진단 정보 수정
+              </button>
+              <button type="button" className="hero-button hero-button--ghost" onClick={handleReset}>
+                <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
+                데이터 초기화
+              </button>
+            </>
           )
         }
       />
