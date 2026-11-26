@@ -164,7 +164,7 @@ export function ListingPanel({
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line bg-card p-5 sm:p-6">
-      <h2 className="text-base font-semibold">판매글 만들기</h2>
+      <h2 className="text-section-title">판매글 만들기</h2>
       <p className="mt-1 text-sm text-ink-soft">
         AI가 쓴 초안이에요. 내용을 확인하고 고친 뒤 복사하거나 커뮤니티 판매 게시판에 올려 주세요.
       </p>
@@ -252,7 +252,7 @@ export function ListingPanel({
                     />
                   </label>
 
-                  <div className="mt-2 grid grid-cols-3 gap-2 text-sm font-semibold">
+                  <div className="text-button mt-2 grid grid-cols-3 gap-2 text-sm">
                     <button
                       type="button"
                       onClick={() => handleCopy(item.id, state.title, state.body)}

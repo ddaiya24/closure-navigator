@@ -1,4 +1,5 @@
 /**
+ * 차트 색 규칙 (2026-11-26 unslop): 기본·핵심 값은 brand, 비교 대상은 brandSoft·muted(중립), loss(빨강)는 음수·부족일 때만.
  * 차트 등 JS에서 직접 색상값이 필요한 곳에 쓰는 토큰.
  * src/app/globals.css(공통 색)·financeTokens.css(재무 전용 색)와 값을 맞춰 유지한다.
  */

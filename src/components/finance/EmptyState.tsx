@@ -14,13 +14,13 @@ export function EmptyState({ onStart }: { onStart: (mode: 'blank' | 'demo') => v
             <FileText size={22} strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-ink">내 정보 입력하기</h3>
+            <h3 className="text-card-title text-ink">내 정보 입력하기</h3>
             <p className="mt-1 text-[15px] text-ink-soft">빈 양식으로 처음부터 시작해요</p>
           </div>
           <button
             type="button"
             onClick={() => onStart('blank')}
-            className="app-focus self-start rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+            className="app-focus self-start rounded-full bg-brand-600 px-6 py-3 text-sm text-button text-white transition-colors hover:bg-brand-700"
           >
             직접 입력 시작하기
           </button>
@@ -31,7 +31,7 @@ export function EmptyState({ onStart }: { onStart: (mode: 'blank' | 'demo') => v
             <BarChart3 size={22} strokeWidth={1.75} aria-hidden="true" />
           </span>
           <div className="flex-1">
-            <h3 className="text-lg font-semibold text-ink">데모 데이터로 체험</h3>
+            <h3 className="text-card-title text-ink">데모 데이터로 체험</h3>
             <p className="mt-1 text-[15px] text-ink-soft">가상의 카페 폐업 사례로 먼저 둘러봐요</p>
             <p className="mt-4 rounded-[var(--radius-box)] bg-raised px-4 py-3 text-sm text-ink-soft">
               카페 · 일반과세 개인사업자 · 2026년 12월 31일 폐업 · 직원 있음 · 임대
@@ -40,7 +40,7 @@ export function EmptyState({ onStart }: { onStart: (mode: 'blank' | 'demo') => v
           <button
             type="button"
             onClick={() => onStart('demo')}
-            className="app-focus self-start rounded-full border border-line-strong bg-card px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-brand-600 hover:text-brand-600"
+            className="app-focus self-start rounded-full border border-line-strong bg-card px-6 py-3 text-sm text-button text-ink transition-colors hover:border-brand-600 hover:text-brand-600"
           >
             데모 데이터로 둘러보기
           </button>
@@ -52,7 +52,7 @@ export function EmptyState({ onStart }: { onStart: (mode: 'blank' | 'demo') => v
           <Lock size={16} strokeWidth={1.75} aria-hidden="true" />
         </span>
         <span>
-          입력값은 서버로 보내지 않고 이 브라우저(localStorage)에만 저장돼요. 공용 PC에서는 사용 후 초기화하세요. 데모 단계에서는 실제
+          입력값은 서버로 보내지 않고 이 브라우저(localStorage)에만 저장돼요. 공용 PC에서는 사용 후 초기화해 주세요. 데모 단계에서는 실제
           사업장 정보 대신 가상 데이터 사용을 권장해요.
         </span>
       </p>

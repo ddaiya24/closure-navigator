@@ -1,6 +1,6 @@
 'use client'
 import {useId,useState} from 'react'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { Check, ChevronLeft, ChevronRight, Star } from 'lucide-react'
 import { CATEGORIES } from '@/lib/calendar/types'
 import type { CalendarSchedule } from '@/lib/calendar/types'
 import { monthCells } from '@/lib/calendar/dates'
@@ -9,8 +9,8 @@ function EventButton({row,onOpen}:{row:CalendarSchedule;onOpen:(row:CalendarSche
  const id=useId();const [hover,setHover]=useState<{left:number;top:number}|null>(null)
  function show(node:HTMLButtonElement){const rect=node.getBoundingClientRect();setHover({left:Math.max(8,Math.min(rect.left,window.innerWidth-268)),top:Math.max(8,Math.min(rect.bottom+8,window.innerHeight-180))})}
  return <button type="button" className={`event-chip ${row.category} ${row.completed?'done':''}`} aria-label={`${row.title} 상세보기`} aria-describedby={hover?id:undefined} onClick={()=>{setHover(null);onOpen(row)}} onMouseEnter={event=>show(event.currentTarget)} onMouseLeave={()=>setHover(null)} onFocus={event=>show(event.currentTarget)} onBlur={()=>setHover(null)} onKeyDown={event=>{if(event.key==='Escape')setHover(null)}}>
-  {row.is_important?'★ ':''}{row.completed?'✓ ':''}{row.title}
-  {hover&&<span id={id} role="tooltip" className="event-hover" style={hover}><strong>{row.title}</strong><span>{row.date} · {CATEGORIES[row.category]}{row.is_important?' · ★ 중요':''}{row.completed?' · 완료':''}</span><span>{row.description||'상세 내용 없음'}</span></span>}
+  {row.is_important&&<Star size={10} strokeWidth={2} fill="currentColor" aria-label="중요" style={{display:'inline-block',verticalAlign:'-1px',marginRight:3}}/>}{row.completed&&<Check size={10} strokeWidth={2.5} aria-label="완료" style={{display:'inline-block',verticalAlign:'-1px',marginRight:3}}/>}{row.title}
+  {hover&&<span id={id} role="tooltip" className="event-hover" style={hover}><strong>{row.title}</strong><span>{row.date} · {CATEGORIES[row.category]}{row.is_important?' · 중요':''}{row.completed?' · 완료':''}</span><span>{row.description||'상세 내용 없음'}</span></span>}
  </button>
 }
 export function MonthCalendar({month,selected,today,rows,onMonth,onToday,onDate,onOpen}:Props){

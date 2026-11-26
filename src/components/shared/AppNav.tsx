@@ -23,7 +23,7 @@ export function AppNav() {
         <Link
           href={ROUTES.home}
           aria-current={pathname === ROUTES.home ? 'page' : undefined}
-          className="app-focus shrink-0 rounded py-3 text-base font-semibold text-ink md:py-0"
+          className="app-focus text-card-title shrink-0 rounded py-3 text-ink md:py-0"
         >
           폐업 내비게이터
         </Link>

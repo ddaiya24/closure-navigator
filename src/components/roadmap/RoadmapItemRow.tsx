@@ -57,21 +57,14 @@ export function RoadmapItemRow({
         <div className="rm-item__deadline">
           {deadline ? (
             <>
-              {item.deadlineRule?.recommended && <span className="rm-tag">권장</span>}
+              {/* 할 일 줄은 날짜 + D-day 도장 + 상태 글자 하나만 (2026-11-26 unslop). 휴일로 옮긴 날짜 안내는 상세 패널에 */}
+              {item.deadlineRule?.recommended && <span className="rm-item__kind">권장</span>}
               <span className="rm-item__date">{formatShortDate(deadline.deadline.date, today)}</span>
               {status !== 'done' && status !== 'skipped' && (
                 <span className={`rm-dday ${ddayClass}`}>{formatDday(deadline.daysLeft)}</span>
               )}
-              {level === 'required' && <span className="rm-tag rm-tag--danger">마감 지남</span>}
-              {level === 'recommended' && <span className="rm-tag rm-tag--late">권장 시점 지남</span>}
-              {deadline.deadline.adjusted && (
-                <span
-                  className="rm-tag rm-tag--holiday"
-                  title={`원래 마감일 ${formatShortDate(deadline.deadline.originalDate, today)}이 주말·공휴일이라 옮겼어요`}
-                >
-                  휴일 조정
-                </span>
-              )}
+              {level === 'required' && <span className="rm-item__state rm-item__state--danger">마감 지남</span>}
+              {level === 'recommended' && <span className="rm-item__state rm-item__state--late">권장 시점 지남</span>}
             </>
           ) : (
             <span className="rm-muted">기한 없음</span>

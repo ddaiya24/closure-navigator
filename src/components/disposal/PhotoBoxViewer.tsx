@@ -117,7 +117,7 @@ export function PhotoBoxViewer({
             type="button"
             onClick={() => onRetry(activePhoto)}
             disabled={retryDisabled || !photo.dataUrl}
-            className="mt-2 rounded-lg bg-loss-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            className="mt-2 rounded-lg bg-loss-600 px-3 py-1.5 text-button text-white disabled:opacity-50"
           >
             이 사진 다시 분석하기
           </button>

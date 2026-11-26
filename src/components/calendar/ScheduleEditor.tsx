@@ -18,7 +18,7 @@ export function ScheduleEditor({date,schedule,onSave,onClose}:Props){
       <div className="form-row"><label>날짜<input type="date" name="date" required min="0001-01-01" max="9999-12-31" value={input.date} onChange={event=>setInput({...input,date:event.target.value})}/></label>
       <label>종류<select name="category" value={input.category} onChange={event=>setInput({...input,category:event.target.value as ScheduleInput['category']})}>{Object.entries(CATEGORIES).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
       <label>상세 내용<textarea name="description" rows={4} maxLength={2000} value={input.description} onChange={event=>setInput({...input,description:event.target.value})} placeholder="준비할 내용이나 메모를 남겨주세요"/></label>
-      <label className="check-label important-label"><input name="is_important" type="checkbox" checked={input.is_important} onChange={event=>setInput({...input,is_important:event.target.checked})}/> ★ 중요 일정</label>
+      <label className="check-label important-label"><input name="is_important" type="checkbox" checked={input.is_important} onChange={event=>setInput({...input,is_important:event.target.checked})}/> 중요 일정</label>
       <label className="check-label"><input name="completed" type="checkbox" checked={input.completed} onChange={event=>setInput({...input,completed:event.target.checked})}/> 완료한 일정</label>
       <p className="form-error" role="alert">{error}</p>
       <div className="form-actions"><button type="button" className="secondary" disabled={saving} onClick={onClose}>취소</button><button type="submit" className="primary" disabled={saving}>{saving?'저장 중…':'저장하기'}</button></div>

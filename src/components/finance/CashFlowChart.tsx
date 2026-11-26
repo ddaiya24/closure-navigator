@@ -20,7 +20,7 @@ const shortDate = (date: string) => {
   return `${m}/${d}`
 }
 
-const axisProps = { tick: { fill: colors.muted, fontSize: 11 }, axisLine: false, tickLine: false } as const
+const axisProps = { tick: { fill: colors.muted, fontSize: 12 }, axisLine: false, tickLine: false } as const
 
 /** 날짜별 예상 현금 잔액 (계단형 선 그래프) */
 export function CashFlowChart({
@@ -48,8 +48,8 @@ export function CashFlowChart({
   const markers = simulation.days.flatMap((d) => {
     const kinds = new Set(d.events.map((e) => e.kind))
     const out: { date: string; label: string; color: string }[] = []
-    if (kinds.has('deposit')) out.push({ date: d.date, label: '보증금', color: colors.gain })
-    if (d.events.some((e) => e.kind === 'loan' && e.id.endsWith(':principal'))) out.push({ date: d.date, label: '대출', color: colors.loss })
+    if (kinds.has('deposit')) out.push({ date: d.date, label: '보증금', color: colors.brand })
+    if (d.events.some((e) => e.kind === 'loan' && e.id.endsWith(':principal'))) out.push({ date: d.date, label: '대출', color: colors.muted })
     return out
   })
 
@@ -95,7 +95,7 @@ export function CashFlowChart({
               strokeDasharray="3 3"
               strokeOpacity={0.7}
               // 그래프 끝에서도 잘리지 않도록 선 왼쪽에 표시 (같은 날이면 보증금은 위, 대출은 아래)
-              label={{ value: m.label, position: m.label === '대출' ? 'insideBottomRight' : 'insideTopRight', fill: m.color, fontSize: 10 }}
+              label={{ value: m.label, position: m.label === '대출' ? 'insideBottomRight' : 'insideTopRight', fill: m.color, fontSize: 12 }}
             />
           ))}
           {inRange(closureDate) && (
@@ -103,7 +103,7 @@ export function CashFlowChart({
               x={dateToAxisValue(closureDate)}
               stroke={colors.brand}
               strokeDasharray="5 3"
-              label={{ value: '폐업 예정일', position: 'top', fill: colors.brand, fontSize: 10 }}
+              label={{ value: '폐업 예정일', position: 'top', fill: colors.brand, fontSize: 12 }}
             />
           )}
 

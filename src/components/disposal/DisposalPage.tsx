@@ -260,7 +260,7 @@ function DisposalWorkspace() {
               type="button"
               onClick={startAnalysis}
               disabled={!canAnalyze}
-              className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 font-semibold text-white active:bg-brand-700 disabled:bg-line disabled:text-ink-muted"
+              className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 text-button text-white active:bg-brand-700 disabled:bg-line disabled:text-ink-muted"
             >
               {remaining === 0
                 ? '오늘 분석 횟수를 모두 썼어요'
@@ -313,7 +313,7 @@ function DisposalWorkspace() {
                 type="button"
                 disabled={!list.confirmed}
                 onClick={() => setStep('price')}
-                className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
+                className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 text-button text-white disabled:bg-line disabled:text-ink-muted"
               >
                 {list.confirmed ? '다음: 중고 가격 정하기' : "'목록 확정'을 누르면 다음 단계로 갈 수 있어요"}
               </button>
@@ -351,7 +351,7 @@ function DisposalWorkspace() {
           <button
             type="button"
             onClick={clearAll}
-            className="w-full rounded-full border border-loss-500 bg-card py-3 text-sm font-semibold text-loss-600 hover:bg-loss-50"
+            className="w-full rounded-full border border-loss-500 bg-card py-3 text-sm text-button text-loss-600 hover:bg-loss-50"
           >
             전체 삭제 (사진·결과·가격·판매글)
           </button>
@@ -374,7 +374,7 @@ function DisposalHero({ remaining }: { remaining?: number }) {
       lead="AI가 가구·집기 목록 초안을 만들고, 최종 목록과 가격은 사장님이 직접 확정해요"
       actions={
         remaining !== undefined && (
-          <span className="tabular rounded-full bg-hero-arc px-4 py-2 font-mono text-sm text-white">
+          <span className="tabular rounded-full bg-hero-arc px-4 py-2 text-sm text-white">
             오늘 남은 분석 {remaining} / {DAILY_ANALYSIS_LIMIT}장
           </span>
         )
@@ -395,7 +395,7 @@ function StepBar({ current }: { current: number }) {
           <li key={label} aria-current={now ? 'step' : undefined} className="flex items-center gap-2">
             {i > 0 && <span aria-hidden="true" className={`hidden h-px w-6 sm:block md:w-10 ${done || now ? 'bg-brand-600' : 'bg-line-strong'}`} />}
             <span
-              className={`flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs ${
+              className={`flex size-7 shrink-0 items-center justify-center rounded-full text-figure-xs ${
                 done ? 'bg-brand-600 text-white' : now ? 'border-2 border-brand-600 text-brand-600' : 'bg-raised text-ink-muted'
               }`}
             >

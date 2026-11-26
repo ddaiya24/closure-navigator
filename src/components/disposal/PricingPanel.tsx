@@ -79,7 +79,7 @@ export function PricingPanel({
 
   return (
     <section className="rounded-[var(--radius-card)] border border-line bg-card p-5 sm:p-6">
-      <h2 className="text-base font-semibold">중고 가격 정하기</h2>
+      <h2 className="text-section-title">중고 가격 정하기</h2>
       <p className="mt-1 text-sm text-ink-soft">
         같은 종류 새 제품 가격을 찾아 상태 점수로 추천가를 계산했어요. 추천가는 참고용이니 판매가는 직접 정해 주세요.
       </p>
@@ -198,7 +198,7 @@ export function PricingPanel({
 
       <div className="mt-4 flex items-baseline justify-between border-t border-line pt-3">
         <span className="text-sm text-ink-soft">예상 판매 합계</span>
-        <span className="text-lg font-semibold tabular">{won(total)}</span>
+        <span className="text-figure-sm">{won(total)}</span>
       </div>
 
       {problem && !locked && (
@@ -217,7 +217,7 @@ export function PricingPanel({
         {locked ? (
           <div className="flex items-center justify-between gap-2 rounded-xl bg-gain-50 px-3 py-3 text-sm">
             <span className="font-semibold text-gain-700">가격을 확정했어요.</span>
-            <button type="button" onClick={onUnlock} className="rounded-lg border border-line bg-card px-3 py-1.5 font-semibold">
+            <button type="button" onClick={onUnlock} className="rounded-lg border border-line bg-card px-3 py-1.5 text-button">
               가격 수정하기
             </button>
           </div>
@@ -225,7 +225,7 @@ export function PricingPanel({
           <button
             type="button"
             onClick={confirm}
-            className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 font-semibold text-white"
+            className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 text-button text-white"
           >
             가격 확정
           </button>

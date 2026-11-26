@@ -2,6 +2,90 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-26 · feature/design — 홈 외 화면 unslop 다듬기 (사용자가 고른 11가지, 기능·데이터 변경 없음)
+- 공통: 화면 머리 띠 제목 위 알약 라벨 → 조용한 연초록 글자 (`globals.css`의 `.page-hero__eyebrow`)
+- 글자 기호 → lucide 아이콘: 지원제도 펼치기 ▾ → ChevronDown, 로드맵 상세·변경 알림·지원제도 링크의 → → ArrowRight,
+  캘린더·커뮤니티 '+ 일정 추가'·'+ 이 날짜에 일정 추가'·'+ 글쓰기' → Plus, 캘린더 ★·☆·✓ → Star·Check
+  (버튼 이름이 바뀌어 `e2e/calendar/calendar.spec.ts`·`mobile.spec.ts`·`roadmap.spec.ts`, `e2e/community/community.spec.ts` 선택자 수정)
+- 로드맵 할 일 줄: '권장' 태그·상태 알약 → 배경 없는 글자, '휴일 조정' 태그는 줄에서 빼고 상세 패널에만
+- 지원제도: 'AI 설명' 알약 → 문단 끝 작은 회색 글자 'AI가 쓴 설명'
+- 재무: 화면 문구를 '~해요'체로 (`src/components/finance`만, `src/lib/finance`의 세금 안내·계산 메시지는 그대로),
+  11px 글자 → 12px, D-day 알약 → 공통 날짜 도장(`.date-stamp`), 차트 색 정리(기본·핵심 brand / 비교 brandSoft·회색 / 빨강은 부족일 때만)
+- 캘린더: '지원·상담' 파란색·'기타' 보라 배경 → 초록 계열·바탕색, 다짐형 문구 → 하는 일을 말하는 문구
+- 커뮤니티: 검색창 옆 '검색' 글자 → 입력칸 안 돋보기 아이콘 (화면 읽기용 이름 '제목과 본문 검색'은 그대로)
+- `e2e/calendar/roadmap.spec.ts`: 캘린더에도 머리 띠 제목(`.page-hero__title`)이 생겨 로드맵 이동 전 제목을 읽던 문제 → 이동(주소·제목)을 기다린 뒤 비교
+
+## 2026-11-26 · feature/design — 앱 전체 글꼴 통일 (Wanted Sans 제목·숫자·버튼 / Pretendard 나머지)
+- 글꼴 파일: `src/app/fonts/` — Pretendard v1.3.9 `PretendardVariable.woff2`(굵기 45~920), Wanted Sans v1.0.3
+  `WantedSansVariable.woff2`(400~1000), 각 OFL 라이선스. 공식 GitHub 배포본, 외부 CDN 없음. Noto Sans KR 제거
+- `src/app/layout.tsx`: `next/font/local`로 `--font-body`(Pretendard)·`--font-wanted`(Wanted Sans), 날짜 도장용 Source Code Pro는 그대로
+  (Wanted Sans를 `--font-display`로 바로 부르면 아래 토큰이 자기 자신을 가리키게 되어 변수 이름을 나눔)
+- `src/app/globals.css`: 토큰 `--font-sans`·`--font-display`·`--font-mono` (글꼴 이름은 여기 대체 목록에만).
+  글자 규칙 클래스(Tailwind `@utility`) `text-hero-title`, `text-page-title`, `text-section-title(-lg)`, `text-card-title`,
+  `text-figure(-lg/-sm/-xs)`, `text-button`, `text-body`, `text-label`, `text-caption` — 표는 globals.css 주석.
+  입력칸·버튼·선택창 `font: inherit`, placeholder, 클래스 없는 h1~h4도 Wanted Sans, 차트(recharts) 글자 규칙, body 줄간격 1.6
+- 모듈별 (글꼴·굵기·크기·자간·줄간격만, 로직·레이아웃·색은 그대로):
+  - 로드맵·상황 진단·지원제도 CSS: 파일 위 `@reference "…/globals.css"` + 제목·숫자·버튼 선택자에 `@apply text-…`.
+    지원제도 금액(`.sp-program__amount`)은 고정폭 → Wanted Sans 숫자
+  - 캘린더·커뮤니티 CSS 모듈: h1·h2·h3·통계 숫자·버튼에 `@apply`, 화면 폭별 제목 크기 덮어쓰기 삭제.
+    커뮤니티 `.root button{font:inherit}`이 버튼 굵기를 덮던 문제 → `:where()`로 우선순위 낮춤
+  - 재무: 카드 제목·대표 금액(`text-figure-lg`, 고정폭 → Wanted Sans)·요약 금액·체크리스트 제목·주요 버튼, 차트 막대 수치 라벨
+  - 물품 정리: 단계 제목(16 → 22px `text-section-title`)·합계 금액·주요 버튼·단계 번호
+  - 공통 메뉴 로고, 홈 화면 제목·카드·단계 번호, 휴대폰 미리보기(축소판이라 크기는 그대로 글꼴·굵기만)
+
+## 2026-11-26 · feature/design — 홈 화면 unslop 다듬기 (사용자가 고른 8가지)
+- 머리 띠 라벨: 알약 테두리 → 조용한 연초록 글자. h1·기능 소개 h2·마지막 CTA h2 굵기 700 → 600
+- 기능 카드: 넓은 화면 4열(첫 줄 '폐업 로드맵' 3칸 가로형 + 지원제도, 둘째 줄 4장), 카드마다 '바로 가기 →' 삭제
+  (마우스·포커스 때 제목 옆 화살표만), '가장 먼저' 알약 배지 → 제목 위 작은 글자 (`FeatureCard.tsx`)
+- 이용 순서 번호 1·2·3 → 날짜 도장 `01·02·03`, 마지막 CTA 판의 장식 원 삭제, 줄 간격 27·42px → 28·40px (4px 격자)
+
+## 2026-11-26 · feature/design — 홈 머리 띠: 휴대폰 속 제품 미리보기와 등장 애니메이션
+- `src/app/page.tsx`: 머리 띠를 가운데 1단으로 (라벨 → 제목 → 부제 → 버튼 → 휴대폰). 글자에 `hero-enter`(0/100/200/300ms).
+  `<main>`을 위 모서리 40px `--color-surface` 판으로 바꾸고 `-mt-[162px] md:-mt-[188px]`로 폰 아래 30%를 덮게 함
+- `src/components/landing/preview/` (README.md 참고): `PhoneFrame`(CSS 휴대폰), `HeroPhone`(등장 → 재생, 패럴랙스 최대 40px,
+  예시 라벨·멈추기 버튼), 폰 화면 `ProductPreview` + `parts/`(상태 표시줄·상단바·바텀시트 추가, 지원 카드 → 바텀시트).
+  장면에 `scroll`·`openSheet`·`closeSheet` 추가, 움직임 줄이기는 바텀시트가 올라온 정지 화면. `HeroPreview` 삭제
+- `src/components/landing/HeroEntrance.tsx`·`heroEntrance.css`: CSS `@keyframes` 등장(서버 첫 화면부터 숨김 상태),
+  같은 탭에서 다시 오면 건너뜀(sessionStorage), 개발 모드 `?previewScene`이면 건너뜀. 원호는 폰 뒤로 옮김
+
+## 2026-11-26 · feature/design — 홈 머리 띠: 선 그래픽 → 제품 미리보기
+- `HeroLines.tsx`·`heroLinesData.ts`(와 `?heroT` 쿼리) 삭제
+- 새 폴더 `src/components/landing/preview/` (README.md 참고): 로드맵 카드에서 할 일이 체크되고 지원제도 카드가 들어오는 예시 화면.
+  내용 `previewContent.ts`(로드맵 `STAGES`·`buildDefaultRoadmap`, 지원제도 `SUPPORT_PROGRAMS` 공개 API 사용, 나머지는 예시 값),
+  순서 `previewScript.ts`(장면 목록), 재생 `usePreviewPlayer.ts`, 그리기 `ProductPreview.tsx`, 부품 `parts/`. 날짜는 공통 `.date-stamp`
+- `src/app/page.tsx`: 오른쪽 칸에 `<HeroPreview content={PREVIEW_CONTENT} />` (내용은 서버에서 만들어 넘김). 개발 모드 `?previewScene=번호`
+
+## 2026-11-26 · feature/design — 홈 머리 띠: 글자 왼쪽 · 그래픽 오른쪽
+- `src/app/page.tsx`: 1024px 이상은 2단 그리드(왼쪽 45% 글자 왼쪽 정렬, 오른쪽 55% 그래픽 칸 480px), 그 아래는 글자 위·그래픽 칸(320px) 아래.
+  원호는 넓은 화면에서 그래픽 칸 쪽(가로 74%, 지름 880px)으로, 좁은 화면에서는 그래픽 칸만 감싸게 아래로 내림
+- `HeroLines`: 부모 칸 안에만 그린다 (글자 위치 측정·흐림 가림판 삭제). 엉킨 모양을 1.2~2바퀴의 손 낙서로
+  (반지름 노이즈, 각속도 0.7~1.3배, 고리마다 기울기 0~180°·타원 0.45~1.0, 큰 고리·뾰족한 고리 약 20%).
+  선 굵기·투명도: 엉킨 상태 1.5px·0.45(강조 0.7) → 정렬 상태 1.25px·0.55
+
+## 2026-11-26 · feature/design — 홈 머리 띠: 숫자 띠 삭제, 선 그래픽 모양 변경
+- `src/app/page.tsx`: 머리 띠의 숫자 4칸(9단계·맞춤·D-day·사진)과 `STATS` 데이터 삭제. 버튼 아래 여백을 머리 띠 아래 여백으로 옮김
+  (좁은 화면 300px — 버튼 아래에 선 그림 자리, 넓은 화면 112px). `<HeroLines steps={STAGES.length} />`로 로드맵 단계 수를 넘김
+- `HeroLines`: 엉킨 모양을 손으로 휘갈긴 실뭉치로(가운데 빽빽, 바깥 큰 고리·뾰족한 고리), 정렬 모양을 단계 수(9)만큼의
+  세로 묶음(6가닥, 간격 4px)으로. 묶음 아래 끝에 단계 원과 번호 01~09. 위쪽 점부터 자리를 잡아 아래로 흘러내린다
+- 선: 기본 brand-200·0.6·1.25px, 강조 brand-100·0.85·1.5px, 발광·가산 합성 없음. 글자 쪽 흐림 최소 0.25
+- 개발 모드에서만 `/?heroT=0.5`처럼 주면 그 진행도로 고정 (프로덕션은 무시)
+
+## 2026-11-26 · feature/design — 홈 머리 띠 선 그래픽
+- `src/components/landing/HeroLines.tsx` (Canvas 2D): 엉킨 선 48가닥이 풀려 8가닥씩 6묶음으로 정렬, 끝에 단계 원 6개.
+  페이지에 들어오면 0.7초 엉킨 모양 → 3.6초 동안 한 번 풀리고 멈춤 (멈춤 버튼·스크롤·마우스 연동은 넣지 않음)
+- 모양은 `heroLinesData.ts`의 고정 시드로 늘 같다. 머리 띠 안 제목·설명·숫자 칸 위치를 재서 영역과 흐림을 정한다
+  (넓은 화면은 오른쪽 60%·제목 쪽 흐림, 좁은 화면은 설명 아래~숫자 칸 위·묶음 안 간격 2px)
+- 움직임 줄이기 설정이면 정렬된 모양 정지 화면. 화면 밖·탭 숨김이면 rAF 정지, ResizeObserver로 크기 대응
+- `src/app/page.tsx`: 머리 띠의 원호 다음(글자 아래 층)에 `<HeroLines />`
+
+## 2026-11-26 · feature/design — 홈 기능 카드의 움직이는 아이콘
+- 새 폴더 `src/components/landing/` (홈 화면 전용, 'use client'): `FeatureIcon`(변형 6개, 인라인 SVG + CSS transition/keyframes),
+  `FeatureCard`(카드가 처음 화면에 40% 들어오면 한 번 재생, 그 뒤 마우스·키보드 포커스마다 다시 재생), `useIconPlayback`, `featureIconData.ts`
+- 움직임 줄이기 설정이면 CSS만으로 처음부터 끝 상태 (FeatureIcon.module.css), 새 패키지 없음, 색은 공통 토큰만
+- `Reveal`(스크롤 리빌): 처음 화면에 들어올 때 아래에서 올라오며 나타남. 움직임 줄이기 설정이거나 스크립트가 꺼져 있으면 숨기지 않는다
+- `src/app/page.tsx`: 기능 카드를 `FeatureCard`로 교체하고 `Reveal`로 감쌈(한 줄 3장이 90ms 간격). 머리 띠의 `FeatureSymbol`(`src/components/shared`)은 그대로 쓴다
+- `src/app/dev/icons/page.tsx` (새 파일): 아이콘 6개 확인용 개발 페이지. 프로덕션 빌드에서는 `notFound()`로 404
+
 ## 2026-11-26 · feature/design — Stitch 디자인 적용 (기능 변경 없음)
 - 기준: 프로젝트 폴더의 `stitch_.zip` (Stitch로 만든 화면 20개). 색은 기존 공통 토큰과 같고, 모양·배치·글꼴을 맞췄다
 - `src/app/layout.tsx`: 글꼴 Noto Sans KR(본문)·Source Code Pro(날짜·숫자)를 `next/font/google`로 불러옴 (빌드 때 받아 앱이 직접 제공)

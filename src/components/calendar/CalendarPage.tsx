@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { Plus } from 'lucide-react'
 import { PageHero } from '@/components/shared/PageHero'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
@@ -45,7 +46,7 @@ export function CalendarPage({roadmapSchedules=EMPTY,onRoadmapStatusChange,roadm
   return <>
     {/* 머리 띠 (Stitch 디자인, 2026-11-25). 앱 공통 글꼴은 layout.tsx가 불러온다 */}
     <PageHero feature="calendar" eyebrow="마감 캘린더" title={mode==='calendar'?'일정 캘린더':'일정 연동 테스트'} lead={mode==='calendar'?'로드맵 마감일과 직접 등록한 일정을 한 달력에서 확인해요':'다른 페이지에서도 같은 일정 서비스를 사용합니다.'}
-      actions={<button className="hero-button" id="add" disabled={!personal.ready||!selected} onClick={()=>addSchedule(selected)}>+ 일정 추가</button>}/>
+      actions={<button className="hero-button" id="add" disabled={!personal.ready||!selected} onClick={()=>addSchedule(selected)}><Plus size={16} strokeWidth={2} aria-hidden="true"/>일정 추가</button>}/>
     <div className={styles.root}>
     {/* 앱 이름·메뉴는 공통 메뉴(AppNav)가 그린다 (2026-11-25 디자인 통일). 연동 테스트 화면은 주소로 연다: /calendar/integration-test */}
     <main>
@@ -54,9 +55,9 @@ export function CalendarPage({roadmapSchedules=EMPTY,onRoadmapStatusChange,roadm
     {!personal.ready||!month||!today?<p role="status">저장된 일정을 불러오는 중이에요…</p>:mode==='integration-test'?<><div className="notice">이 페이지와 캘린더가 같은 데이터를 사용합니다. <Link href="/calendar" target="_blank">캘린더를 새 탭에서 열기</Link></div><section className="panel all-panel"><div className="list-heading"><h2>전체 일정</h2><span className="muted">총 {rows.length}개</span></div><div id="all-list">{rows.length?rows.map(row=>card(row,true)):<EmptyState/>}</div></section></>:<>
       <div className="stats">{[['이번 달 일정',monthly.length],['완료한 일정',monthly.filter(row=>row.completed).length],['남은 일정',monthly.filter(row=>!row.completed&&!(row.source==='roadmap'&&row.status==='skipped')).length]].map(([label,value])=><div className="stat" key={label}><span>{label}</span><strong>{value}</strong><small>건</small></div>)}</div>
       <div className="workspace"><MonthCalendar month={month} selected={selected} today={today} rows={rows} onMonth={delta=>setMonth(shiftMonth(month,delta))} onToday={()=>{setSelected(today);setMonth(today.slice(0,7))}} onOpen={openDetail} onDate={date=>{setSelected(date);setMonth(date.slice(0,7));setDetailKey(null);setDateList(date)}}/>
-        <aside className="panel day-panel"><h2>{displayDate(selected)}</h2><p className="muted">일정 {day.length}개 · 완료 {day.filter(row=>row.completed).length}개</p><div id="day-list">{day.length?day.map(row=>card(row)):<EmptyState/>}</div><button className="secondary full" onClick={()=>addSchedule(selected)}>+ 이 날짜에 일정 추가</button><div className="tip">작은 확인이 다음 걸음을 만듭니다.<br/>끝낸 일정은 체크해보세요.</div></aside>
+        <aside className="panel day-panel"><h2>{displayDate(selected)}</h2><p className="muted">일정 {day.length}개 · 완료 {day.filter(row=>row.completed).length}개</p><div id="day-list">{day.length?day.map(row=>card(row)):<EmptyState/>}</div><button className="secondary full" onClick={()=>addSchedule(selected)}><Plus size={14} strokeWidth={2} aria-hidden="true" style={{display:'inline-block',verticalAlign:'-2px',marginRight:4}}/>이 날짜에 일정 추가</button><div className="tip">끝낸 일정은 체크하면 완료로 바뀌어요</div></aside>
       </div>
-      <section className="panel deadlines-panel" aria-labelledby="deadlines-title"><div className="list-heading"><div><h2 id="deadlines-title">중요 일정 D-day</h2></div><span className="muted">총 {important.length}개</span></div><p className="muted">한국 시간 기준 · 오늘과 가까운 순서 · 완료·해당 없음 제외</p><div id="deadlines-list" aria-live="polite">{important.length?important.map(({row,days})=><ScheduleCard key={`${row.source}:${row.id}`} row={row} actions={actions} showDate days={days}/>):<p className="deadline-empty">중요 일정이 없어요. 일정을 등록하거나 수정할 때 ★ 중요 일정을 체크해주세요.</p>}</div></section>
+      <section className="panel deadlines-panel" aria-labelledby="deadlines-title"><div className="list-heading"><div><h2 id="deadlines-title">중요 일정 D-day</h2></div><span className="muted">총 {important.length}개</span></div><p className="muted">한국 시간 기준 · 오늘과 가까운 순서 · 완료·해당 없음 제외</p><div id="deadlines-list" aria-live="polite">{important.length?important.map(({row,days})=><ScheduleCard key={`${row.source}:${row.id}`} row={row} actions={actions} showDate days={days}/>):<p className="deadline-empty">중요 일정이 없어요. 일정을 등록하거나 수정할 때 '중요 일정'을 체크해 주세요.</p>}</div></section>
     </>}
     <p className="storage-note">직접 등록한 일정은 이 브라우저에 저장됩니다 · 로드맵 일정은 원본에서 바로 표시합니다</p></main>
     {message&&<div id="feedback" className="visible" role="status">{message}</div>}
@@ -64,7 +65,7 @@ export function CalendarPage({roadmapSchedules=EMPTY,onRoadmapStatusChange,roadm
       <ScheduleCard row={detailRow} actions={actions} showDate detail/>
     </CalendarDialog>:dateList&&<CalendarDialog key={`list:${dateList}`} title={`${displayDate(dateList)} 일정`} onClose={closeDialogs}>
       <div className="date-dialog-list">{rows.filter(row=>row.date===dateList).length?rows.filter(row=>row.date===dateList).map(row=>card(row,true)):<EmptyState/>}</div>
-      <button type="button" className="secondary full" onClick={()=>addSchedule(dateList)}>+ 이 날짜에 일정 추가</button>
+      <button type="button" className="secondary full" onClick={()=>addSchedule(dateList)}><Plus size={14} strokeWidth={2} aria-hidden="true" style={{display:'inline-block',verticalAlign:'-2px',marginRight:4}}/>이 날짜에 일정 추가</button>
     </CalendarDialog>}
     {editor&&<ScheduleEditor date={editor.date} schedule={editor.schedule} onSave={save} onClose={()=>setEditor(null)}/>}
   </div>

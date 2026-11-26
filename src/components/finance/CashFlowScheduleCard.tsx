@@ -37,13 +37,13 @@ export function CashFlowScheduleCard({ finance }: { finance: FinanceController }
     <Card
       icon={<CalendarRange size={18} />}
       title="현금 이동 일정"
-      subtitle="각 금액이 실제로 들어오거나 나가는 날짜를 입력하세요. 날짜를 비워 두면 '날짜 미확정'으로 남고 날짜별 현금흐름 그래프에서 제외됩니다."
+      subtitle="각 금액이 실제로 들어오거나 나가는 날짜를 입력해 주세요. 날짜를 비워 두면 '날짜 미확정'으로 남고 날짜별 현금흐름 그래프에서 제외돼요."
     >
       <div className="mb-5 flex flex-col gap-2 rounded-xl bg-surface p-3.5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-[13px] font-medium text-ink">분석 기준일</p>
           <p className="text-xs text-ink-muted">
-            이 날짜의 &lsquo;현재 보유 현금·예금&rsquo;을 시작 잔액으로 씁니다. 비우면 오늘({todayInSeoul()}, 한국 시간)입니다.
+            이 날짜의 &lsquo;현재 보유 현금·예금&rsquo;을 시작 잔액으로 써요. 비우면 오늘({todayInSeoul()}, 한국 시간)이에요.
           </p>
         </div>
         <input
@@ -66,7 +66,7 @@ export function CashFlowScheduleCard({ finance }: { finance: FinanceController }
           asOfDate={asOfDate}
           onDate={setDate}
           onCompleted={setCompleted}
-          empty="금액이 입력된 회수 자금이 없습니다."
+          empty="금액이 입력된 회수 자금이 없어요."
         />
         <EventGroup
           title="현금 유출"
@@ -76,7 +76,7 @@ export function CashFlowScheduleCard({ finance }: { finance: FinanceController }
           asOfDate={asOfDate}
           onDate={setDate}
           onCompleted={setCompleted}
-          empty="금액이 입력된 폐업 지출이 없습니다."
+          empty="금액이 입력된 폐업 지출이 없어요."
         />
       </div>
 
@@ -84,7 +84,7 @@ export function CashFlowScheduleCard({ finance }: { finance: FinanceController }
         <div className="mt-6">
           <p className="text-[13px] font-semibold text-ink">보증금 정산 방식</p>
           <p className="mb-2 text-xs text-ink-muted">
-            보증금에서 공제하는 비용은 반환액을 줄이는 방식으로 이미 반영되어 별도 지급일이 없습니다. 같은 비용이 두 번 빠지지 않도록 비용마다 한 가지 방식에만 반영됩니다.
+            보증금에서 공제하는 비용은 반환액을 줄이는 방식으로 이미 반영되어 별도 지급일이 없어요. 같은 비용이 두 번 빠지지 않도록 비용마다 한 가지 방식에만 반영돼요.
           </p>
           <ul className="divide-y divide-line rounded-xl border border-line text-[13px]">
             {deposit.result.deductions
@@ -158,7 +158,7 @@ function EventGroup({
                       {e.kind === 'deposit' && <Badge tone="gain">보증금</Badge>}
                       {e.kind === 'loan' && <Badge tone="loss">대출 정산</Badge>}
                     </p>
-                    {e.note && <p className="text-[11px] text-ink-muted">{e.note}</p>}
+                    {e.note && <p className="text-xs text-ink-muted">{e.note}</p>}
                   </div>
                   {e.amount === null ? (
                     <Badge tone="caution">금액 미확정</Badge>
@@ -189,8 +189,8 @@ function EventGroup({
                       className="mt-0.5 h-4 w-4 accent-[var(--color-brand-600)]"
                     />
                     <span>
-                      기준일 이전 거래입니다. 이미 &lsquo;현재 보유 현금·예금&rsquo;에 반영되었으면 체크하세요.
-                      {e.status === 'beforeAsOf' && <span className="block text-caution-700">확인 전까지 현금흐름에서 제외됩니다.</span>}
+                      기준일 이전 거래예요. 이미 &lsquo;현재 보유 현금·예금&rsquo;에 반영되었으면 체크해 주세요.
+                      {e.status === 'beforeAsOf' && <span className="block text-caution-700">확인 전까지 현금흐름에서 제외돼요.</span>}
                     </span>
                   </label>
                 )}
@@ -199,9 +199,9 @@ function EventGroup({
           })}
         </ul>
       )}
-      <p className="mt-2 flex gap-1.5 text-[11px] text-ink-muted">
+      <p className="mt-2 flex gap-1.5 text-xs text-ink-muted">
         <Info size={12} className="mt-0.5 shrink-0" />
-        금액이 0원이거나 빈칸인 항목은 현금 이동이 없어 표시하지 않습니다.
+        금액이 0원이거나 빈칸인 항목은 현금 이동이 없어 표시하지 않아요.
       </p>
     </section>
   )

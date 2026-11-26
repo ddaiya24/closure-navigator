@@ -124,7 +124,7 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
           <main className="mx-auto max-w-[1120px] px-6 py-8 md:py-10">
             {state.isDemo && (
               <p className="mb-6 rounded-[var(--radius-box)] bg-warn-soft px-4 py-3 text-sm text-warn">
-                가상의 데모 데이터를 보고 있습니다. 재무정보 입력 탭에서 값을 바꾸면 즉시 반영됩니다.
+                가상의 데모 데이터를 보고 있어요. 재무정보 입력 탭에서 값을 바꾸면 즉시 반영돼요.
               </p>
             )}
             {tab === 'dashboard' && <FinanceDashboard finance={finance} onNavigate={navigate} />}
@@ -132,8 +132,8 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
             {tab === 'scenario' && <ScenarioComparison finance={finance} />}
             {tab === 'tax' && <TaxGuide finance={finance} />}
 
-            <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-[11px] text-ink-muted">
-              <ShieldCheck size={12} /> 입력값은 이 브라우저에만 자동 저장됩니다 (localStorage).
+            <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-xs text-ink-muted">
+              <ShieldCheck size={12} /> 입력값은 이 브라우저에만 자동 저장돼요 (localStorage).
             </p>
           </main>
         </>

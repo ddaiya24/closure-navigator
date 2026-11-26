@@ -1,5 +1,6 @@
 'use client'
 
+import { ChevronDown } from 'lucide-react'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
 import { explainRuleResult } from '@/lib/support/logic/explainTemplate'
@@ -77,9 +78,13 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
             onClick={() => setOpen((v) => !v)}
           >
             <span>{program.name}</span>
-            <span className="sp-program__chevron" aria-hidden="true">
-              {open ? '▴' : '▾'}
-            </span>
+            <ChevronDown
+              className="sp-program__chevron"
+              data-open={open ? 'true' : 'false'}
+              size={18}
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
           </button>
         </h3>
         <p className="sp-program__meta">
@@ -139,7 +144,7 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
       <div className="sp-reasons">
         <p className="sp-reasons__summary" aria-live="polite">
           {explanation.text}
-          {explanation.source === 'ai' && <span className="sp-reasons__badge">AI 설명</span>}
+          {explanation.source === 'ai' && <span className="sp-reasons__badge">AI가 쓴 설명</span>}
         </p>
         {match.ruleResults.length > 0 && (
           <>

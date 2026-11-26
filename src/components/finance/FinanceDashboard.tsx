@@ -40,7 +40,7 @@ const SOURCE_BADGE: Partial<Record<LineItem['source'], string>> = {
 function AdjustmentNote({ adjustment: a, unit }: { adjustment: NonNullable<LineItem['adjustment']>; unit: DisplayUnit }) {
   if (a.kind === 'depositNet') {
     return (
-      <p className="tabular mt-1 text-[11px] leading-relaxed text-ink-muted">
+      <p className="tabular mt-1 text-xs leading-relaxed text-ink-muted">
         계약 {formatMoney(a.contractDeposit, unit)} − 공제 예정 {formatMoney(a.totalDeduction, unit)}
         {a.excessDeduction > 0 && <span className="text-loss-600"> · 추가 정산 가능 {formatMoney(a.excessDeduction, unit)} (미포함)</span>}
         {a.hasUnknownDeduction && <span className="text-caution-700"> · 미확정 공제 제외</span>}
@@ -49,7 +49,7 @@ function AdjustmentNote({ adjustment: a, unit }: { adjustment: NonNullable<LineI
   }
   if (a.kind === 'loanSettlement') {
     return (
-      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-relaxed text-ink-muted">
+      <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-relaxed text-ink-muted">
         대출 {a.loanCount}건 상세 계산 · 이자·수수료는 별도 항목
         {a.errorCount > 0 && <Badge tone="loss">입력 오류 {a.errorCount}건 제외</Badge>}
         {a.incompleteCount > 0 && <Badge tone="caution">일부 미반영 {a.incompleteCount}건</Badge>}
@@ -57,7 +57,7 @@ function AdjustmentNote({ adjustment: a, unit }: { adjustment: NonNullable<LineI
     )
   }
   return (
-    <p className="tabular mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] leading-relaxed text-ink-muted">
+    <p className="tabular mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs leading-relaxed text-ink-muted">
       입력 {formatMoney(a.enteredAmount, unit)} 중 보증금 공제분 {formatMoney(a.excludedAmount, unit)} 제외
       {!a.confirmed && <Badge tone="caution">중복 확인 필요</Badge>}
     </p>
@@ -105,29 +105,29 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       >
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-lg font-semibold text-ink">{netCashLabel(summary.confidence)}</p>
+            <p className="text-card-title text-ink">{netCashLabel(summary.confidence)}</p>
             {summary.confidence !== 'complete' && (
               <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">확정 금액 아님</span>
             )}
           </div>
-          <p className={`tabular mt-3 font-mono text-[40px] leading-tight font-semibold sm:text-5xl ${negative ? 'text-danger' : 'text-brand-600'}`}>
+          <p className={`text-figure-lg mt-3 ${negative ? 'text-danger' : 'text-brand-600'}`}>
             {negative && <span className="mr-2 align-middle font-sans text-lg font-semibold">부족액</span>}
             {formatMoney(Math.abs(summary.netCash), unit)}
           </p>
-          <p className="tabular mt-3 font-mono text-sm text-ink-muted">
+          <p className="tabular mt-3 text-sm text-ink-muted">
             회수·보유 {formatMoney(summary.totalAssets, unit)} − 지출·상환 {formatMoney(summary.totalExpenses, unit)}
           </p>
           {taxPending && (
             <p className="mt-4 rounded-[var(--radius-box)] bg-raised px-4 py-3 text-sm leading-relaxed text-ink-soft">
-              예상 납부 세금이 {state.inputs.expenses.estimatedTax === 'unknown' ? '미확정' : '미입력'} 상태라 세금을 차감하기 전 금액입니다.
-              실제 남는 현금은 이보다 적을 수 있습니다.
+              예상 납부 세금이 {state.inputs.expenses.estimatedTax === 'unknown' ? '미확정' : '미입력'} 상태라 세금을 차감하기 전 금액이에요.
+              실제 남는 현금은 이보다 적을 수 있어요.
             </p>
           )}
         </div>
         {summary.remainingLoan !== null && summary.remainingLoan > 0 && (
           <div className="border-line md:min-w-56 md:border-l md:pl-6">
             <p className="text-sm font-medium text-ink-soft">폐업 후에도 남는 대출</p>
-            <p className="tabular mt-2 font-mono text-2xl font-semibold text-ink">{formatMoney(summary.remainingLoan, unit)}</p>
+            <p className="text-figure mt-2 text-ink">{formatMoney(summary.remainingLoan, unit)}</p>
             <p className="mt-1 text-sm text-ink-muted">
               위 금액에 포함되지 않아요{summary.loanSettlement ? ` · 대출 ${summary.loanSettlement.loans.length}건 상세 계산` : ''}
             </p>
@@ -143,14 +143,14 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
         <Card
           icon={<TrendingUp size={18} className="text-gain-600" />}
           title="예상 회수·보유 자금"
-          action={<Money value={summary.totalAssets} unit={unit} className="text-lg font-semibold text-gain-600" />}
+          action={<Money value={summary.totalAssets} unit={unit} className="text-figure-sm text-gain-600" />}
         >
           <LineList items={summary.assetItems} unit={unit} />
         </Card>
         <Card
           icon={<TrendingDown size={18} className="text-loss-600" />}
           title="예상 지출·상환 예정액"
-          action={<Money value={summary.totalExpenses} unit={unit} className="text-lg font-semibold text-loss-600" />}
+          action={<Money value={summary.totalExpenses} unit={unit} className="text-figure-sm text-loss-600" />}
         >
           <LineList items={summary.expenseItems} unit={unit} />
         </Card>
@@ -164,8 +164,8 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
           title="폐업 비용 구성"
           subtitle={
             summary.largestExpense
-              ? `가장 큰 비용은 '${summary.largestExpense.label}'로 전체 지출의 ${(summary.largestExpense.ratio * 100).toFixed(1)}%입니다.`
-              : '지출 항목을 입력하면 구성 비율을 보여드립니다.'
+              ? `가장 큰 비용은 '${summary.largestExpense.label}'로 전체 지출의 ${(summary.largestExpense.ratio * 100).toFixed(1)}%예요.`
+              : '지출 항목을 입력하면 구성 비율을 보여 드려요.'
           }
         >
           <ExpenseBreakdownChart data={summary.expenseBreakdown} unit={unit} />
@@ -174,17 +174,17 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
           className="lg:col-span-2"
           icon={<AlertTriangle size={18} className="text-caution-500" />}
           title="계산에 반영되지 않은 항목"
-          subtitle="미확정·미입력 항목은 0원으로 보지 않고 결과에서 제외했습니다."
+          subtitle="미확정·미입력 항목은 0원으로 보지 않고 결과에서 제외했어요."
         >
           {summary.unresolvedItems.length === 0 ? (
-            <p className="rounded-xl bg-gain-50 p-3.5 text-[13px] text-gain-700">모든 항목이 입력되었습니다.</p>
+            <p className="rounded-xl bg-gain-50 p-3.5 text-[13px] text-gain-700">모든 항목이 입력되었어요.</p>
           ) : (
             <ul className="space-y-2">
               {summary.unresolvedItems.map((i) => (
                 <li key={i.key} className="flex items-center justify-between gap-2 rounded-xl bg-surface px-3.5 py-2.5 text-[13px]">
                   <span className="min-w-0 truncate text-ink-soft">
                     {i.label}
-                    <span className="ml-1.5 text-[11px] text-ink-muted">{i.category === 'asset' ? '회수' : '지출'}</span>
+                    <span className="ml-1.5 text-xs text-ink-muted">{i.category === 'asset' ? '회수' : '지출'}</span>
                   </span>
                   {i.status === 'unknown' ? <Badge tone="caution">미확정</Badge> : <Badge>미입력</Badge>}
                 </li>
@@ -201,7 +201,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       <Card
         icon={<CalendarClock size={18} />}
         title="다가오는 세금 신고 일정"
-        subtitle="기본 법정기한 기준이며, 음력 공휴일 등은 홈택스에서 최종 확인하세요."
+        subtitle="기본 법정기한 기준이며, 음력 공휴일 등은 홈택스에서 최종 확인해 주세요."
         action={
           <button type="button" onClick={() => onNavigate('tax')} className="flex items-center gap-1 text-[13px] font-medium text-brand-600 hover:underline">
             전체 보기 <ArrowRight size={14} />
@@ -210,7 +210,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       >
         {upcoming.length === 0 ? (
           <p className="rounded-xl bg-surface p-4 text-[13px] text-ink-muted">
-            폐업 예정일을 입력하면 부가가치세·종합소득세 기본 법정기한을 계산합니다.
+            폐업 예정일을 입력하면 부가가치세·종합소득세 기본 법정기한을 계산해요.
           </p>
         ) : (
           <ul className="grid gap-3 sm:grid-cols-3">
@@ -223,9 +223,9 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
                     {done ? (
                       <Badge tone="gain">완료</Badge>
                     ) : (
-                      <Badge tone={d < 0 ? 'loss' : d <= 30 ? 'caution' : 'brand'}>{d < 0 ? `${-d}일 지남` : d === 0 ? '오늘' : `D-${d}`}</Badge>
+                      <span className={`date-stamp ${d < 0 ? 'date-stamp--late' : d === 0 ? 'date-stamp--today' : ''}`}>{d < 0 ? `${-d}일 지남` : d === 0 ? '오늘' : `D-${d}`}</span>
                     )}
-                    <span className="text-[11px] text-ink-muted">{f.deadline.kind === 'adjusted' ? '휴일 보정' : '기본 법정기한'}</span>
+                    <span className="text-xs text-ink-muted">{f.deadline.kind === 'adjusted' ? '휴일 보정' : '기본 법정기한'}</span>
                   </div>
                   <p className="text-sm font-semibold text-ink">{f.name}</p>
                   <p className="tabular mt-1 text-[13px] text-ink-soft">{formatDateKo(f.deadline.adjustedDate!)}</p>
@@ -234,7 +234,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
             })}
           </ul>
         )}
-        {undated > 0 && <p className="mt-3 text-xs text-ink-muted">이 외에 날짜를 단정할 수 없어 확인이 필요한 신고·검토 항목 {undated}건이 있습니다.</p>}
+        {undated > 0 && <p className="mt-3 text-xs text-ink-muted">이 외에 날짜를 단정할 수 없어 확인이 필요한 신고·검토 항목 {undated}건이 있어요.</p>}
       </Card>
 
       {/* 5. 시나리오 이동 */}
@@ -248,7 +248,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
             <GitCompareArrows size={20} />
           </span>
           <div>
-            <p className="text-[15px] font-semibold text-brand-900">조건이 바뀌면 얼마나 달라질까요?</p>
+            <p className="text-card-title text-brand-900">조건이 바뀌면 얼마나 달라질까요?</p>
             <p className="tabular mt-1 text-[13px] text-brand-700">
               현재 설정 기준 잔여 현금 범위: {formatMoney(conservative.netCash, unit)} ~ {formatMoney(optimistic.netCash, unit)}
             </p>
@@ -259,8 +259,8 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
         </span>
       </button>
 
-      <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-[11px] text-ink-muted">
-        <CircleDollarSign size={12} /> 입력값을 기반으로 한 단순 시뮬레이션이며 세무·법률 자문이 아닙니다.
+      <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-xs text-ink-muted">
+        <CircleDollarSign size={12} /> 입력값을 기반으로 한 단순 시뮬레이션이며 세무·법률 자문이 아니에요.
       </p>
     </div>
   )

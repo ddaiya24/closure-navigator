@@ -31,7 +31,7 @@ function ResultCard({ result, unit }: { result: ScenarioResult; unit: DisplayUni
         <p className="text-sm font-semibold text-ink">{result.label} 시나리오</p>
         {result.key === 'base' && <Badge tone="brand">입력값</Badge>}
       </div>
-      <p className={`tabular mt-2 text-2xl font-semibold tracking-tight transition-colors ${negative ? 'text-loss-600' : 'text-ink'}`}>
+      <p className={`text-figure mt-2 transition-colors ${negative ? 'text-loss-600' : 'text-ink'}`}>
         {negative && <span className="mr-1 text-sm font-semibold">부족</span>}
         {formatMoney(Math.abs(result.netCash), unit)}
       </p>
@@ -109,12 +109,12 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
         <Info size={16} className="mt-0.5 shrink-0" />
         <div>
           <p>
-            <strong>기본 시나리오</strong>는 입력한 예상값입니다. 낙관·보수 시나리오의 초기값은 수익 {pct(PRESET_RATIOS.optimistic.income)}/
+            <strong>기본 시나리오</strong>는 입력한 예상값이에요. 낙관·보수 시나리오의 초기값은 수익 {pct(PRESET_RATIOS.optimistic.income)}/
             {pct(PRESET_RATIOS.conservative.income)}, 비용 {pct(PRESET_RATIOS.optimistic.expense)}/{pct(PRESET_RATIOS.conservative.expense)}를 적용한{' '}
-            <strong>임의 가정</strong>이며 통계적 예측이 아닙니다. 실제 견적·시세에 맞게 직접 조정하세요.
+            <strong>임의 가정</strong>이며 통계적 예측이 아니에요. 실제 견적·시세에 맞게 직접 조정해 주세요.
           </p>
           {summary.confidence !== 'complete' && (
-            <p className="mt-1">현재 미확정·미입력 항목은 모든 시나리오에서 제외된 상태입니다.</p>
+            <p className="mt-1">현재 미확정·미입력 항목은 모든 시나리오에서 제외된 상태예요.</p>
           )}
         </div>
       </div>
@@ -126,7 +126,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
       </div>
 
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card icon={<BarChart3 size={18} />} title="시나리오별 예상 잔여 현금" subtitle="음수(부족)는 붉은색으로 표시됩니다.">
+        <Card icon={<BarChart3 size={18} />} title="시나리오별 예상 잔여 현금" subtitle="음수(부족)는 붉은색으로 표시돼요.">
           <ScenarioNetCashChart results={scenarios} unit={unit} />
         </Card>
         <Card icon={<BarChart3 size={18} />} title="회수 자금 vs 지출" subtitle="시나리오별 들어오는 돈과 나가는 돈">
@@ -137,7 +137,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
       <Card
         icon={<SlidersHorizontal size={18} />}
         title="시나리오 조정"
-        subtitle="슬라이더 또는 직접 입력으로 조정하면 결과와 그래프가 즉시 갱신됩니다."
+        subtitle="슬라이더 또는 직접 입력으로 조정하면 결과와 그래프가 즉시 갱신돼요."
         action={
           <button type="button" onClick={actions.resetScenarios} className="flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink">
             <RotateCcw size={13} /> 초기화
@@ -183,7 +183,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
                         onClick={() =>
                           actions.setScenarioAdjustment(editing, v.key, { mode: 'ratio', ratio: PRESET_RATIOS[editing][v.direction] })
                         }
-                        className="text-[11px] font-medium text-brand-600 hover:underline"
+                        className="text-xs font-medium text-brand-600 hover:underline"
                       >
                         프리셋 비율로
                       </button>
@@ -216,7 +216,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
         </p>
         {unresolvedBases.length > 0 && (
           <p className="mt-2 text-xs text-ink-muted">
-            {unresolvedBases.map((v) => v.label).join(', ')}은(는) 미확정·미입력이라 기본값 0원에서 비율이 적용됩니다. 직접 금액을 설정해 보세요.
+            {unresolvedBases.map((v) => v.label).join(', ')}은(는) 미확정·미입력이라 기본값 0원에서 비율이 적용돼요. 직접 금액을 설정해 보세요.
           </p>
         )}
       </Card>
@@ -244,7 +244,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
                       <td key={s.key} className="px-1 py-2.5 text-right text-ink">
                         {formatMoney(s.values[v.key], unit)}
                         {s.key !== 'base' && d !== 0 && (
-                          <span className="block text-[11px] text-ink-muted">{formatSignedMoney(d, unit)}</span>
+                          <span className="block text-xs text-ink-muted">{formatSignedMoney(d, unit)}</span>
                         )}
                       </td>
                     )
@@ -325,19 +325,19 @@ function BreakEvenText({
   if (netCash >= 0) {
     if (cond.direction === 'income') {
       return cond.threshold === null ? (
-        <>{label}이(가) 0원이 되어도 잔여 현금은 음수가 되지 않습니다.</>
+        <>{label}이(가) 0원이 되어도 잔여 현금은 음수가 되지 않아요.</>
       ) : (
-        <>{label}이(가) {amt(cond.threshold)} 미만이면 부족해집니다. (기본 {formatMoney(cond.baseValue, unit)})</>
+        <>{label}이(가) {amt(cond.threshold)} 미만이면 부족해져요. (기본 {formatMoney(cond.baseValue, unit)})</>
       )
     }
-    return <>{label}이(가) {amt(cond.threshold ?? 0)}을(를) 넘으면 부족해집니다. (기본 {formatMoney(cond.baseValue, unit)})</>
+    return <>{label}이(가) {amt(cond.threshold ?? 0)}을(를) 넘으면 부족해져요. (기본 {formatMoney(cond.baseValue, unit)})</>
   }
   if (cond.direction === 'income') {
-    return <>{label}이(가) {amt(cond.threshold ?? 0)} 이상이어야 부족액이 사라집니다.</>
+    return <>{label}이(가) {amt(cond.threshold ?? 0)} 이상이어야 부족액이 사라져요.</>
   }
   return cond.threshold === null ? (
-    <>{label}을(를) 0원으로 줄여도 부족액을 모두 메울 수 없습니다.</>
+    <>{label}을(를) 0원으로 줄여도 부족액을 모두 메울 수 없어요.</>
   ) : (
-    <>{label}을(를) {amt(cond.threshold)} 이하로 줄이면 부족액이 사라집니다.</>
+    <>{label}을(를) {amt(cond.threshold)} 이하로 줄이면 부족액이 사라져요.</>
   )
 }

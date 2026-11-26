@@ -1,3 +1,4 @@
+@reference "../../../app/globals.css";
 /*
  * 폐업 로드맵 화면 스타일.
  * 다른 기능과 겹치지 않도록 모든 클래스와 변수에 rm- 접두사를 붙인다.
@@ -102,7 +103,7 @@
   background: var(--rm-accent);
   color: var(--rm-surface);
   font: inherit;
-  font-weight: 600;
+  @apply text-button;
   cursor: pointer;
 }
 
@@ -153,9 +154,8 @@
 }
 
 .rm-header__title {
+  @apply text-page-title;
   margin: 0;
-  font-size: 32px;
-  line-height: 1.3;
 }
 
 .rm-header__lead {
@@ -220,9 +220,8 @@
 }
 
 .rm-summary__date {
+  @apply text-figure;
   margin: 0;
-  font-size: 26px;
-  font-weight: 600;
 }
 
 .rm-summary__progress {
@@ -237,10 +236,8 @@
 }
 
 .rm-summary__percent {
-  font-size: 28px;
-  font-weight: 600;
+  @apply text-figure;
   color: var(--rm-accent);
-  font-variant-numeric: tabular-nums;
 }
 
 .rm-summary__counts {
@@ -259,10 +256,7 @@
 }
 
 .rm-count__value {
-  font-size: 28px;
-  font-weight: 600;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
+  @apply text-figure;
 }
 
 .rm-count__label {
@@ -302,8 +296,8 @@
 }
 
 .rm-week__title {
+  @apply text-section-title;
   margin: 0;
-  font-size: 22px;
 }
 
 .rm-week__list {
@@ -389,19 +383,16 @@
 }
 
 .rm-stage__title {
+  @apply text-section-title;
   margin: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: 10px;
-  font-size: 22px;
-  font-weight: 600;
-  line-height: 1.35;
 }
 
 .rm-stage__order {
-  font-size: 15px;
-  font-weight: 600;
+  @apply text-figure-xs;
   color: var(--rm-accent);
 }
 
@@ -476,10 +467,8 @@
 }
 
 .rm-item__title {
+  @apply text-card-title;
   display: block;
-  font-size: 20px;
-  font-weight: 600;
-  line-height: 1.4;
 }
 
 .rm-item__summary {
@@ -516,6 +505,25 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
+}
+
+/* '권장'·상태는 배경 없는 글자로 (할 일 줄의 표시를 날짜·D-day 도장 중심으로 줄임, 2026-11-26) */
+.rm-item__kind {
+  color: var(--rm-muted);
+  font-size: 14px;
+}
+
+.rm-item__state {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.rm-item__state--danger {
+  color: var(--rm-danger);
+}
+
+.rm-item__state--late {
+  color: var(--rm-late);
 }
 
 .rm-item__date {
@@ -733,9 +741,8 @@ html:has(.rm-modal[open]) {
 }
 
 .rm-detail__title {
+  @apply text-section-title;
   margin: 0;
-  font-size: 24px;
-  line-height: 1.35;
 }
 
 .rm-detail__body {
@@ -768,8 +775,7 @@ html:has(.rm-modal[open]) {
 }
 
 .rm-detail__date {
-  font-size: 20px;
-  font-weight: 600;
+  @apply text-figure-sm;
 }
 
 .rm-detail__note {
@@ -794,8 +800,8 @@ html:has(.rm-modal[open]) {
 }
 
 .rm-detail__heading {
+  @apply text-card-title;
   margin: 0;
-  font-size: 18px;
 }
 
 .rm-detail__links,
@@ -870,8 +876,8 @@ html:has(.rm-modal[open]) {
 }
 
 .rm-warning__title {
+  @apply text-section-title;
   margin: 0;
-  font-size: 22px;
 }
 
 .rm-warning__message {
@@ -947,8 +953,7 @@ html:has(.rm-modal[open]) {
   background: var(--rm-surface);
   color: var(--rm-ink);
   font: inherit;
-  font-size: 16px;
-  font-weight: 600;
+  @apply text-button;
   cursor: pointer;
 }
 

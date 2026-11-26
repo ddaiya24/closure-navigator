@@ -5,10 +5,10 @@ test('React calendar CRUD, importance, D-day, reload and two-page synchronizatio
   await page.goto('/calendar')
   const label=await page.locator('.day-cell.today').getAttribute('aria-label');const date=label!.split(',')[0]
   const cell=()=>page.locator(`.day-cell[aria-label^="${date},"]`)
-  await page.getByRole('button',{name:`${date} 일정 목록`,exact:true}).click({position:{x:1,y:1}});await page.locator('dialog').getByRole('button',{name:'+ 이 날짜에 일정 추가',exact:true}).click();await expect(page.locator('dialog input[name=date]')).toHaveValue(date)
+  await page.getByRole('button',{name:`${date} 일정 목록`,exact:true}).click({position:{x:1,y:1}});await page.locator('dialog').getByRole('button',{name:'이 날짜에 일정 추가',exact:true}).click();await expect(page.locator('dialog input[name=date]')).toHaveValue(date)
   await page.locator('dialog input[name=title]').fill('중요 상담');await page.locator('dialog input[name=is_important]').check();await page.getByRole('button',{name:'저장하기',exact:true}).click()
-  await expect(cell()).toContainText('★ 중요 상담');await expect(page.locator('#deadlines-list')).toContainText('D-day')
-  await page.getByRole('button',{name:`${date} 일정 목록`,exact:true}).click({position:{x:1,y:1}});await page.locator('dialog').getByRole('button',{name:'+ 이 날짜에 일정 추가',exact:true}).click();await page.locator('dialog input[name=title]').fill('추가 상담');await page.getByRole('button',{name:'저장하기',exact:true}).click()
+  await expect(cell()).toContainText('중요 상담');await expect(page.locator('#deadlines-list')).toContainText('D-day')
+  await page.getByRole('button',{name:`${date} 일정 목록`,exact:true}).click({position:{x:1,y:1}});await page.locator('dialog').getByRole('button',{name:'이 날짜에 일정 추가',exact:true}).click();await page.locator('dialog input[name=title]').fill('추가 상담');await page.getByRole('button',{name:'저장하기',exact:true}).click()
   await expect(page.locator('#day-list article')).toHaveCount(2)
   await page.locator('#add').click();await page.locator('dialog input[name=title]').fill('상단 버튼');await page.locator('dialog input[name=date]').fill('2027-01-15');await page.getByRole('button',{name:'저장하기',exact:true}).click()
   await page.reload();await expect(cell()).toContainText('중요 상담')

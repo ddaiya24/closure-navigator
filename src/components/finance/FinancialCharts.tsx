@@ -32,7 +32,7 @@ const SHORT_LABELS: Record<string, string> = {
 /** 지출 항목별 구성 — 단일 색상 가로 막대 (항목명·금액·비율 직접 표시) */
 export function ExpenseBreakdownChart({ data, unit }: { data: ExpenseShare[]; unit: DisplayUnit }) {
   if (data.length === 0) {
-    return <p className="py-8 text-center text-sm text-ink-muted">입력된 지출 항목이 없습니다.</p>
+    return <p className="py-8 text-center text-sm text-ink-muted">입력된 지출 항목이 없어요.</p>
   }
   const max = data[0].amount
   return (
@@ -49,7 +49,7 @@ export function ExpenseBreakdownChart({ data, unit }: { data: ExpenseShare[]; un
           <div className="h-2.5 overflow-hidden rounded-full bg-surface">
             <div
               className="h-full rounded-full transition-[width] duration-500 ease-out"
-              style={{ width: `${Math.max(2, (d.amount / max) * 100)}%`, background: i === 0 ? colors.loss : colors.brandSoft }}
+              style={{ width: `${Math.max(2, (d.amount / max) * 100)}%`, background: i === 0 ? colors.brand : colors.brandSoft }}
             />
           </div>
         </li>
@@ -102,13 +102,14 @@ export function ScenarioNetCashChart({ results, unit }: { results: ScenarioResul
           <Tooltip cursor={{ fill: 'rgba(44,74,128,0.06)' }} content={<ScenarioTooltip unit={unit} />} />
           <Bar dataKey="netCash" name="예상 잔여 현금" radius={[4, 4, 4, 4]} maxBarSize={72} animationDuration={500}>
             {data.map((d) => (
-              <Cell key={d.key} fill={d.netCash < 0 ? colors.loss : d.key === 'base' ? colors.brand : colors.gain} />
+              <Cell key={d.key} fill={d.netCash < 0 ? colors.loss : d.key === 'base' ? colors.brand : colors.brandSoft} />
             ))}
             <LabelList
               dataKey="netCash"
               position="top"
               formatter={(v) => formatCompact(Number(v))}
-              style={{ fill: '#1a2233', fontSize: 12, fontWeight: 600 }}
+              // 큰 수치 라벨 글꼴·굵기는 globals.css의 차트 규칙(.recharts-label-list → Wanted Sans 700)
+              style={{ fill: '#1a2233', fontSize: 12 }}
             />
           </Bar>
         </BarChart>
@@ -132,8 +133,8 @@ export function ScenarioFlowChart({ results, unit }: { results: ScenarioResult[]
             contentStyle={{ borderRadius: 12, border: `1px solid ${colors.line}`, fontSize: 12 }}
           />
           <Legend itemSorter="dataKey" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: '#4a5468' }} />
-          <Bar dataKey="totalAssets" name="회수·보유 자금" fill={colors.gain} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={500} />
-          <Bar dataKey="totalExpenses" name="지출·상환 예정액" fill={colors.loss} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={500} />
+          <Bar dataKey="totalAssets" name="회수·보유 자금" fill={colors.brand} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={500} />
+          <Bar dataKey="totalExpenses" name="지출·상환 예정액" fill={colors.muted} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={500} />
         </BarChart>
       </ResponsiveContainer>
     </div>

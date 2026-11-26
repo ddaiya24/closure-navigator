@@ -17,7 +17,7 @@ export function Card({ title, subtitle, action, icon, className = '', children }
           <div className="flex min-w-0 items-start gap-2.5">
             {icon && <span className="mt-0.5 shrink-0 text-brand-600">{icon}</span>}
             <div className="min-w-0">
-              {title && <h2 className="text-lg font-semibold text-ink">{title}</h2>}
+              {title && <h2 className="text-card-title text-ink">{title}</h2>}
               {subtitle && <p className="mt-1 text-sm leading-relaxed text-ink-muted">{subtitle}</p>}
             </div>
           </div>

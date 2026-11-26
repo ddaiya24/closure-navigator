@@ -25,7 +25,7 @@ import { MoneyInputField } from './ui/MoneyInputField'
 import { SegmentedControl } from './ui/SegmentedControl'
 
 export const LOAN_NOTICE =
-  '폐업한다고 모든 대출이 자동으로 즉시 상환되는 것은 아닙니다. 실제 상환기한과 조건은 대출계약 및 금융기관에 확인해야 합니다.'
+  '폐업한다고 모든 대출이 자동으로 즉시 상환되는 것은 아니에요. 실제 상환기한과 조건은 대출계약 및 금융기관에 확인해야 해요.'
 
 const newLoanId = () => `loan-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 
@@ -61,7 +61,7 @@ export function LoanSettlementSection({ finance }: { finance: FinanceController 
     <Card
       icon={<Landmark size={18} />}
       title="대출 정산 및 남는 채무"
-      subtitle="폐업 시 상환할 원금·이자·수수료와 폐업 후에도 남는 원금을 구분해 관리합니다. 남는 원금은 잔여 현금 계산과 별도입니다."
+      subtitle="폐업 시 상환할 원금·이자·수수료와 폐업 후에도 남는 원금을 구분해 관리해요. 남는 원금은 잔여 현금 계산과 별도예요."
     >
       <div className="mb-4 max-w-md">
         <SegmentedControl
@@ -85,14 +85,14 @@ export function LoanSettlementSection({ finance }: { finance: FinanceController 
             value={inputs.remainingLoan}
             onChange={actions.setRemainingLoan}
           />
-          <p className="mt-2 text-xs text-ink-muted">폐업 시 상환할 대출 금액은 위 &lsquo;폐업 지출 및 채무&rsquo;에 입력합니다.</p>
+          <p className="mt-2 text-xs text-ink-muted">폐업 시 상환할 대출 금액은 위 &lsquo;폐업 지출 및 채무&rsquo;에 입력해요.</p>
         </div>
       ) : (
         <div className="space-y-4">
           <p className="flex gap-2 rounded-xl bg-caution-50 p-3 text-xs leading-relaxed text-caution-700">
             <Info size={14} className="mt-0.5 shrink-0" />
             <span>
-              {LOAN_NOTICE} 대출 종류만으로 상환기한이나 일시상환 여부를 판단하지 않습니다.
+              {LOAN_NOTICE} 대출 종류만으로 상환기한이나 일시상환 여부를 판단하지 않아요.
             </span>
           </p>
 
@@ -101,7 +101,7 @@ export function LoanSettlementSection({ finance }: { finance: FinanceController 
 
           {settlement.loans.length === 0 && (
             <p className="rounded-xl bg-surface p-4 text-center text-[13px] text-ink-muted">
-              등록된 대출이 없습니다. &lsquo;대출 추가&rsquo;를 눌러 대출별로 입력하세요.
+              등록된 대출이 없어요. &lsquo;대출 추가&rsquo;를 눌러 대출별로 입력해 주세요.
             </p>
           )}
 
@@ -125,7 +125,7 @@ export function LoanSettlementSection({ finance }: { finance: FinanceController 
             type="button"
             onClick={addLoan}
             disabled={settlement.loans.length >= MAX_LOANS}
-            className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-200 text-sm font-medium text-brand-600 transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex h-11 w-full items-center justify-center gap-1.5 rounded-xl border border-dashed border-brand-200 text-sm text-button text-brand-600 transition-colors hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus size={16} /> 대출 추가
             {settlement.loans.length >= MAX_LOANS && <span className="text-xs text-ink-muted">(최대 {MAX_LOANS}건)</span>}
@@ -142,26 +142,26 @@ function LoanSummary({ result, unit }: { result: ReturnType<typeof calculateLoan
     <div className="grid gap-3 sm:grid-cols-3">
       <div className="rounded-xl bg-brand-50 px-4 py-3">
         <p className="text-xs font-medium text-brand-700">① 현재 총 대출 원금 잔액</p>
-        <Money value={result.totalBalance} unit={unit} className="mt-1 block text-xl font-semibold text-brand-700" />
-        <p className="mt-0.5 text-[11px] text-brand-700/80">대출 {result.loans.length}건 합계</p>
+        <Money value={result.totalBalance} unit={unit} className="text-figure-sm mt-1 block text-brand-700" />
+        <p className="mt-0.5 text-xs text-brand-700/80">대출 {result.loans.length}건 합계</p>
       </div>
       <div className="rounded-xl bg-loss-50 px-4 py-3">
         <p className="text-xs font-medium text-loss-700">② 폐업 시 대출 관련 현금 지출</p>
-        <Money value={result.totalCashOutflow} unit={unit} className="mt-1 block text-xl font-semibold text-loss-700" />
-        <p className="tabular mt-0.5 text-[11px] text-loss-700/80">
+        <Money value={result.totalCashOutflow} unit={unit} className="text-figure-sm mt-1 block text-loss-700" />
+        <p className="tabular mt-0.5 text-xs text-loss-700/80">
           원금 {formatMoney(result.totalRepayPrincipal, unit)} + 이자·수수료 {formatMoney(result.totalInterestAndFees, unit)}
         </p>
       </div>
       <div className="rounded-xl bg-surface px-4 py-3">
         <p className="text-xs font-medium text-ink-soft">③ 폐업 후 남는 대출 원금</p>
-        <Money value={result.totalRemainingPrincipal} unit={unit} className="mt-1 block text-xl font-semibold text-ink" />
-        <p className="mt-0.5 text-[11px] text-ink-muted">잔여 현금 계산에 미포함 · 별도 채무</p>
+        <Money value={result.totalRemainingPrincipal} unit={unit} className="text-figure-sm mt-1 block text-ink" />
+        <p className="mt-0.5 text-xs text-ink-muted">잔여 현금 계산에 미포함 · 별도 채무</p>
       </div>
       {(result.errorCount > 0 || result.incompleteCount > 0) && (
         <p className="flex gap-1.5 text-xs text-caution-700 sm:col-span-3">
           <AlertTriangle size={13} className="mt-0.5 shrink-0" />
-          {result.errorCount > 0 && `입력 오류 ${result.errorCount}건은 합계에서 제외했습니다. `}
-          {result.incompleteCount > 0 && `미입력·미확정 금액이 있는 대출 ${result.incompleteCount}건은 일부 금액이 합계에 빠져 있습니다.`}
+          {result.errorCount > 0 && `입력 오류 ${result.errorCount}건은 합계에서 제외했어요. `}
+          {result.incompleteCount > 0 && `미입력·미확정 금액이 있는 대출 ${result.incompleteCount}건은 일부 금액이 합계에 빠져 있어요.`}
         </p>
       )}
     </div>
@@ -190,10 +190,10 @@ function LegacyLoanValues({
       </p>
       <p className="mt-1 text-ink-muted">
         {active
-          ? '대출을 등록해 지금은 아래 대출 목록 합계로 계산하며, 같은 비용이 두 번 빠지지 않도록 기존 값은 계산에 쓰지 않습니다.'
-          : '등록된 대출이 없어 지금은 기존 값으로 계산 중입니다.'}{' '}
-        기존 값을 대출 원금으로 자동 변환하지 않으니 대출계약서·금융기관 자료를 확인해 직접 입력하세요. &lsquo;직접 입력&rsquo;으로 되돌리면 기존 값으로 다시
-        계산합니다.
+          ? '대출을 등록해 지금은 아래 대출 목록 합계로 계산하며, 같은 비용이 두 번 빠지지 않도록 기존 값은 계산에 쓰지 않아요.'
+          : '등록된 대출이 없어 지금은 기존 값으로 계산 중이에요.'}{' '}
+        기존 값을 대출 원금으로 자동 변환하지 않으니 대출계약서·금융기관 자료를 확인해 직접 입력해 주세요. &lsquo;직접 입력&rsquo;으로 되돌리면 기존 값으로 다시
+        계산해요.
       </p>
     </div>
   )
@@ -201,7 +201,7 @@ function LegacyLoanValues({
 
 function SummaryValue({ value, unit, fallback, tone = 'text-ink' }: { value: number | null; unit: DisplayUnit; fallback: string; tone?: string }) {
   return value === null ? (
-    <span className="text-[11px] font-normal text-ink-muted">{fallback}</span>
+    <span className="text-xs font-normal text-ink-muted">{fallback}</span>
   ) : (
     <Money value={value} unit={unit} className={`font-semibold ${tone}`} />
   )
@@ -259,7 +259,7 @@ function LoanCard({
       <div>
         <MoneyInputField
           label="폐업 시 상환 예정 원금"
-          hint="폐업 시점에 갚을 원금만 입력하세요. 상환하지 않으면 0을 입력합니다."
+          hint="폐업 시점에 갚을 원금만 입력해 주세요. 상환하지 않으면 0을 입력해요."
           tone="loss"
           value={loan.repayPrincipal}
           onChange={(v) => onChange({ repayPrincipal: v })}
@@ -314,7 +314,7 @@ function LoanCard({
           onChange={(condition) => onChange({ condition })}
         />
       </div>
-      <p className="text-[11px] text-ink-muted">날짜를 비워 두면 현금흐름에서 &lsquo;날짜 미확정&rsquo;으로 남습니다.</p>
+      <p className="text-xs text-ink-muted">날짜를 비워 두면 현금흐름에서 &lsquo;날짜 미확정&rsquo;으로 남아요.</p>
 
       <dl className="grid grid-cols-2 gap-x-3 gap-y-2 rounded-xl bg-surface p-3 text-xs">
         <div>
@@ -344,7 +344,7 @@ function LoanCard({
       </dl>
 
       {otherIssues.length > 0 && (
-        <ul className="space-y-1 text-[11px] leading-relaxed text-caution-700">
+        <ul className="space-y-1 text-xs leading-relaxed text-caution-700">
           {otherIssues.map((i) => (
             <li key={i} className="flex gap-1.5">
               <Badge tone="caution">확인</Badge>
