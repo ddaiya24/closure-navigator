@@ -61,7 +61,7 @@ export function MoneyInputField({ label, hint, value, onChange, allowUnknown = t
         <label htmlFor={id} className="text-[13px] font-medium text-ink-soft">
           {label}
         </label>
-        {value === null && !error && <span className="text-[11px] text-ink-muted">미입력</span>}
+        {value === null && !error && <span className="text-xs text-ink-muted">미입력</span>}
       </div>
       <div className="flex gap-2">
         <div
@@ -90,7 +90,7 @@ export function MoneyInputField({ label, hint, value, onChange, allowUnknown = t
             type="button"
             onClick={toggleUnknown}
             aria-pressed={isUnknown}
-            title="금액을 아직 모르면 미확정으로 표시하세요"
+            title="금액을 아직 모르면 미확정으로 표시해 주세요"
             className={`flex h-11 shrink-0 items-center gap-1 rounded-xl border px-3 text-xs font-medium transition-colors ${
               isUnknown
                 ? 'border-caution-500 bg-caution-50 text-caution-700'

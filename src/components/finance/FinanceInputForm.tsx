@@ -64,8 +64,8 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
   const overlapHint = (key: string) => {
     const o = summary.depositSettlement?.overlaps.find((x) => x.expenseKey === key)
     if (!o) return undefined
-    if (o.decision === 'separateCash') return '보증금 공제와 별개로 현금 지급하는 비용으로 확인했습니다.'
-    return `보증금에서 공제되는 ${formatMoney(o.excludedFromExpense, unit)}은 중복 차감되지 않도록 계산에서 제외합니다${o.decision === null ? ' — 보증금 정산에서 확인해 주세요' : ''}.`
+    if (o.decision === 'separateCash') return '보증금 공제와 별개로 현금 지급하는 비용으로 확인했어요.'
+    return `보증금에서 공제되는 ${formatMoney(o.excludedFromExpense, unit)}은 중복 차감되지 않도록 계산에서 제외해요${o.decision === null ? ' — 보증금 정산에서 확인해 주세요' : ''}.`
   }
 
   const hiddenNotes: string[] = []
@@ -74,7 +74,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
 
   return (
     <div className="space-y-5">
-      <Card icon={<Building2 size={18} />} title="사업장 기본정보" subtitle="선택한 정보에 따라 입력 항목과 세금 안내가 달라집니다.">
+      <Card icon={<Building2 size={18} />} title="사업장 기본정보" subtitle="선택한 정보에 따라 입력 항목과 세금 안내가 달라져요.">
         <div className="grid gap-5 md:grid-cols-2">
           <Field label="사업자 유형">
             <SegmentedControl ariaLabel="사업자 유형" value={profile.businessType} options={BUSINESS_TYPES} onChange={(v) => actions.setProfile({ businessType: v })} />
@@ -111,10 +111,10 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
         </div>
         <div className="mt-4 space-y-2">
           {profile.businessType === 'corporation' && (
-            <Notice>법인사업자는 해산·청산 절차와 세무 규칙이 다릅니다. 재무 계산은 가능하지만 세금 안내는 별도 검토 대상으로 표시됩니다.</Notice>
+            <Notice>법인사업자는 해산·청산 절차와 세무 규칙이 달라요. 재무 계산은 가능하지만 세금 안내는 별도 검토 대상으로 표시돼요.</Notice>
           )}
-          {profile.taxType === 'exempt' && <Notice>면세사업자는 부가가치세 규칙이 다르게 적용되어 세금 가이드에서 별도 검토로 안내합니다.</Notice>}
-          {profile.taxType === 'unknown' && <Notice>과세 유형은 사업자등록증 또는 홈택스에서 확인할 수 있습니다.</Notice>}
+          {profile.taxType === 'exempt' && <Notice>면세사업자는 부가가치세 규칙이 다르게 적용되어 세금 가이드에서 별도 검토로 안내해요.</Notice>}
+          {profile.taxType === 'unknown' && <Notice>과세 유형은 사업자등록증 또는 홈택스에서 확인할 수 있어요.</Notice>}
         </div>
       </Card>
 
@@ -122,7 +122,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
         <Card
           icon={<Wallet size={18} className="text-gain-600" />}
           title="회수·보유 자금"
-          subtitle="모르는 금액은 '미확정'으로 표시하세요. 빈칸(미입력)과 0원은 다르게 계산됩니다."
+          subtitle="모르는 금액은 '미확정'으로 표시해 주세요. 빈칸(미입력)과 0원은 다르게 계산돼요."
           action={<Money value={summary.totalAssets} unit={unit} className="text-sm font-semibold text-gain-600" />}
         >
           <div className="space-y-4">
@@ -141,7 +141,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
         <Card
           icon={<ReceiptText size={18} className="text-loss-600" />}
           title="폐업 지출 및 채무"
-          subtitle="폐업 시점에 현금으로 나갈 금액을 입력하세요."
+          subtitle="폐업 시점에 현금으로 나갈 금액을 입력해 주세요."
           action={<Money value={summary.totalExpenses} unit={unit} className="text-sm font-semibold text-loss-600" />}
         >
           <div className="space-y-4">
@@ -153,7 +153,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
               ),
             )}
             {hiddenNotes.length > 0 && (
-              <p className="text-xs text-ink-muted">사업장 정보에 따라 {hiddenNotes.join(', ')} 항목은 숨겨졌으며 계산에서 제외됩니다.</p>
+              <p className="text-xs text-ink-muted">사업장 정보에 따라 {hiddenNotes.join(', ')} 항목은 숨겨졌으며 계산에서 제외돼요.</p>
             )}
           </div>
         </Card>
@@ -167,7 +167,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
 
       {integrations.disposalItems.length > 0 && inputs.equipmentSource === 'manual' && (
         <p className="text-center text-xs text-ink-muted">
-          사진 인식 물품 합계는 {formatMoney(summarizeDisposal(integrations.disposalItems).total, unit)}입니다. 집기 처분 수익 항목에서 '사진 인식 연동'을 선택하면 반영됩니다.
+          사진 인식 물품 합계는 {formatMoney(summarizeDisposal(integrations.disposalItems).total, unit)}이에요. 집기 처분 수익 항목에서 '사진 인식 연동'을 선택하면 반영돼요.
         </p>
       )}
     </div>
@@ -205,7 +205,7 @@ function EquipmentField({ finance }: { finance: FinanceController }) {
           <p className="mb-1.5 text-[13px] font-medium text-ink-soft">집기·시설 처분 수익 (사진 인식 결과)</p>
           {integrations.disposalItems.length === 0 ? (
             <p className="rounded-xl bg-surface p-3 text-xs text-ink-muted">
-              아직 연동된 물품이 없습니다. 아래 '팀 모듈 연동 데이터'에서 샘플을 불러오거나 사진 인식 기능을 이용하세요.
+              아직 연동된 물품이 없어요. 아래 '팀 모듈 연동 데이터'에서 샘플을 불러오거나 사진 인식 기능을 이용해 주세요.
             </p>
           ) : (
             <div className="flex items-center justify-between rounded-xl bg-gain-50 px-3.5 py-3">
@@ -250,8 +250,8 @@ function LoanRepaymentLinked({ finance, label }: { finance: FinanceController; l
         </p>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
-        아래 &lsquo;대출 정산&rsquo;에서 대출별로 수정합니다.
-        {legacy !== null && ` 기존 입력값(${legacy === 'unknown' ? '미확정' : formatMoney(legacy, unit)})은 보존되며, 이중 차감되지 않도록 계산에는 쓰지 않습니다.`}
+        아래 &lsquo;대출 정산&rsquo;에서 대출별로 수정해요.
+        {legacy !== null && ` 기존 입력값(${legacy === 'unknown' ? '미확정' : formatMoney(legacy, unit)})은 보존되며, 이중 차감되지 않도록 계산에는 쓰지 않아요.`}
       </p>
     </div>
   )

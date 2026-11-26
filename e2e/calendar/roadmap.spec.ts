@@ -27,7 +27,7 @@ test('actual roadmap dates, original-ID progress, diagnosis filtering, no duplic
   await expect(originalRow.getByRole('combobox')).toHaveValue('done')
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('closure-navigator:roadmap-progress:v1')!)['report.business-closure'].status)).toBe('done')
   await originalRow.getByRole('combobox').selectOption('doing');await expect(imported.getByRole('checkbox')).not.toBeChecked();await expect(imported).toContainText('진행 중')
-  await imported.getByRole('button',{name:'☆ 중요 설정'}).click();await expect(page.locator('#deadlines-list [data-schedule-id="report.business-closure"]')).toBeVisible()
+  await imported.getByRole('button',{name:'중요 설정'}).click();await expect(page.locator('#deadlines-list [data-schedule-id="report.business-closure"]')).toBeVisible()
   await originalRow.getByRole('combobox').selectOption('skipped');await expect(page.locator('#deadlines-list [data-schedule-id="report.business-closure"]')).toHaveCount(0)
   expect(await page.evaluate(()=>localStorage.getItem('closure-support.schedules.v1'))).toBeNull()
   expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('closure-support.calendar-preferences.v1')!))).toEqual({'report.business-closure':true})
@@ -35,10 +35,12 @@ test('actual roadmap dates, original-ID progress, diagnosis filtering, no duplic
   await roadmap.getByRole('button',{name:'변경',exact:true}).click();await roadmap.locator('#rm-closure-date').fill('2027-01-15');await roadmap.getByRole('button',{name:'저장',exact:true}).click()
   await expect(page.locator('#day-list [data-schedule-id="report.business-closure"]')).toHaveCount(0)
   // The calendar's styles must not leak into the roadmap after client-side navigation.
-  const baseline=await roadmap.locator('.rm-header__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))
-  await page.getByRole('navigation',{name:'주 메뉴'}).getByRole('link',{name:'로드맵',exact:true}).click()
-  await expect(page.locator('.rm-header__title')).toBeVisible()
-  expect(await page.locator('.rm-header__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))).toEqual(baseline)
+  const baseline=await roadmap.locator('.page-hero__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))
+  // 2026-11-25 디자인 통일: 캘린더 자체 메뉴('주 메뉴')를 없애고 앱 공통 메뉴('주요 메뉴')로 이동한다. 제목은 공통 머리 띠(.page-hero__title)
+  await page.getByRole('navigation',{name:'주요 메뉴'}).getByRole('link',{name:'폐업 로드맵',exact:true}).click()
+  // 캘린더 화면에도 .page-hero__title이 있어, 로드맵으로 이동이 끝난 뒤(주소·제목 확인)에 글자 모양을 비교한다
+  await page.waitForURL('**/roadmap');await expect(page.locator('.page-hero__title')).toHaveText('나의 폐업 로드맵')
+  expect(await page.locator('.page-hero__title').evaluate(node=>({size:getComputedStyle(node).fontSize,color:getComputedStyle(node).color}))).toEqual(baseline)
   // Hidden employee and tax items must disappear from the current diagnosis calendar.
   await roadmap.evaluate(data=>{localStorage.setItem('closure-navigator:diagnosis:v1',JSON.stringify({...data,employeeCount:0,hasEmployees:false,taxType:'exempt',closureDate:'2027-01-15'}))},diagnosis)
   await page.goto('/calendar');await page.getByRole('button',{name:'오늘',exact:true}).click()

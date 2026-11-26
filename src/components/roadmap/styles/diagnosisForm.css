@@ -1,3 +1,4 @@
+@reference "../../../app/globals.css";
 /*
  * 상황 진단 입력 폼 스타일 (rm-df- 접두사).
  * 로드맵 화면 안에서는 로드맵 색(--rm-*)을 따르고, 다른 곳으로 옮겨도 기본 색으로 보이도록 대체값을 둔다.
@@ -36,9 +37,8 @@
 }
 
 .rm-df__title {
+  @apply text-section-title;
   margin: 0;
-  font-size: 24px;
-  line-height: 1.35;
 }
 
 .rm-df__lead {
@@ -76,18 +76,17 @@
 .rm-df__step--current {
   border-top-color: var(--rm-df-accent);
   color: var(--rm-df-ink);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rm-df__step-num {
+  @apply text-figure-xs;
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
   border-radius: 50%;
   background: var(--rm-df-bg);
-  font-size: 15px;
-  font-weight: 700;
 }
 
 .rm-df__step--current .rm-df__step-num,
@@ -134,7 +133,7 @@
 .rm-df__label {
   padding: 0;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rm-df__required {
@@ -150,7 +149,7 @@
 .rm-df__error {
   margin: 0;
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--rm-df-danger);
 }
 
@@ -313,7 +312,7 @@
   border: 0;
   border-radius: 10px;
   font: inherit;
-  font-weight: 700;
+  @apply text-button;
   cursor: pointer;
 }
 

@@ -91,7 +91,7 @@ export function DepositSettlementField({ finance, label, hint }: DepositSettleme
               />
               <p className="flex gap-1.5 text-xs leading-relaxed text-ink-muted">
                 <Info size={13} className="mt-0.5 shrink-0" />
-                아래 공제 항목은 계약·합의에 따라 달라집니다. 임대인과 보증금에서 빼기로 합의했거나 확인한 금액만 입력하세요.
+                아래 공제 항목은 계약·합의에 따라 달라져요. 임대인과 보증금에서 빼기로 합의했거나 확인한 금액만 입력해 주세요.
               </p>
               {DEPOSIT_DEDUCTION_FIELDS.map((f) => (
                 <div key={f.key}>
@@ -150,7 +150,7 @@ export function DepositSettlementField({ finance, label, hint }: DepositSettleme
           onChange={(e) => setDate({ type: 'schedule', key: 'depositReturn' }, e.target.value || null)}
           className="h-11 w-full rounded-xl border border-line bg-card px-3.5 text-[15px] text-ink outline-none focus:border-brand-500"
         />
-        <span className="mt-1.5 block text-xs text-ink-muted">날짜별 현금흐름에 반영됩니다. 비워 두면 &lsquo;날짜 미확정&rsquo;입니다.</span>
+        <span className="mt-1.5 block text-xs text-ink-muted">날짜별 현금흐름에 반영돼요. 비워 두면 &lsquo;날짜 미확정&rsquo;이에요.</span>
       </label>
     </div>
   )
@@ -172,11 +172,11 @@ function SettlementResult({ finance }: { finance: FinanceController }) {
         </div>
         <div className="mt-1">
           {result.expectedReturn !== null ? (
-            <Money value={result.expectedReturn} unit={unit} className="text-2xl font-bold text-gain-700" />
+            <Money value={result.expectedReturn} unit={unit} className="text-figure text-gain-700" />
           ) : result.contractStatus === 'unknown' ? (
             <p className="text-sm font-medium text-caution-700">계약상 보증금 미확정 — 계산에서 제외</p>
           ) : (
-            <p className="text-sm font-medium text-ink-muted">계약상 보증금을 입력하면 계산됩니다</p>
+            <p className="text-sm font-medium text-ink-muted">계약상 보증금을 입력하면 계산돼요</p>
           )}
         </div>
         <dl className="mt-2.5 grid grid-cols-2 gap-2 border-t border-gain-100 pt-2.5 text-xs">
@@ -200,7 +200,7 @@ function SettlementResult({ finance }: { finance: FinanceController }) {
             </dd>
           </div>
         </dl>
-        <ul className="mt-2 space-y-0.5 text-[11px] text-ink-muted">
+        <ul className="mt-2 space-y-0.5 text-xs text-ink-muted">
           {result.deductions.map((d) => (
             <li key={d.key} className="flex justify-between gap-2">
               <span className="truncate">
@@ -219,22 +219,22 @@ function SettlementResult({ finance }: { finance: FinanceController }) {
         <p className="flex gap-2 rounded-xl bg-loss-50 p-3 text-xs leading-relaxed text-loss-700">
           <AlertTriangle size={14} className="mt-0.5 shrink-0" />
           <span>
-            공제 예정액이 보증금보다 많아 반환액은 0원으로 계산했습니다.{' '}
+            공제 예정액이 보증금보다 많아 반환액은 0원으로 계산했어요.{' '}
             <strong>추가 정산 가능 금액 {formatMoney(result.excessDeduction, unit)}</strong>은 보증금으로 충당되지 않는 금액으로, 잔여 현금
-            계산에 자동 반영하지 않았습니다. 현금으로 정산해야 한다면 폐업 지출에 입력하세요.
+            계산에 자동 반영하지 않았어요. 현금으로 정산해야 한다면 폐업 지출에 입력해 주세요.
           </span>
         </p>
       )}
       {result.hasUnknownDeduction && (
         <p className="flex gap-2 rounded-xl bg-caution-50 p-3 text-xs leading-relaxed text-caution-700">
           <Info size={14} className="mt-0.5 shrink-0" />
-          <span>미확정 공제 항목은 계산에서 제외했습니다. 실제 반환액은 이보다 적을 수 있습니다.</span>
+          <span>미확정 공제 항목은 계산에서 제외했어요. 실제 반환액은 이보다 적을 수 있어요.</span>
         </p>
       )}
-      <p className="flex gap-1.5 text-[11px] leading-relaxed text-ink-muted">
+      <p className="flex gap-1.5 text-xs leading-relaxed text-ink-muted">
         <Scale size={12} className="mt-0.5 shrink-0" />
-        입력·확인한 공제 예정액을 기준으로 한 예상액이며, 확정된 법적 반환액이 아닙니다. 실제 반환액은 임대차계약과 임대인과의 정산에 따라
-        달라질 수 있습니다.
+        입력·확인한 공제 예정액을 기준으로 한 예상액이며, 확정된 법적 반환액이 아니에요. 실제 반환액은 임대차계약과 임대인과의 정산에 따라
+        달라질 수 있어요.
       </p>
     </div>
   )
@@ -266,17 +266,17 @@ function OverlapCheck({
       </p>
       <p className="mt-1 text-ink-soft">
         폐업 지출의 &lsquo;{o.expenseLabel}&rsquo;에 <strong>{formatMoney(o.expenseAmount, unit)}</strong>이 입력되어 있고, 보증금에서{' '}
-        {o.deductionLabel} <strong>{formatMoney(o.deductionAmount, unit)}</strong>을 공제할 예정입니다. 같은 비용인가요?
+        {o.deductionLabel} <strong>{formatMoney(o.deductionAmount, unit)}</strong>을 공제할 예정이에요. 같은 비용인가요?
       </p>
       <div className="mt-2">
         <SegmentedControl size="sm" ariaLabel={`${o.expenseLabel} 중복 여부`} value={o.decision} options={DECISIONS} onChange={onDecide} />
       </div>
       <p className="mt-2 text-ink-muted">
         {o.decision === 'separateCash'
-          ? '지출 금액을 그대로 계산합니다.'
-          : `${pending ? '확인 전까지는 중복 차감을 막기 위해 ' : ''}보증금으로 충당되는 ${formatMoney(o.excludedFromExpense, unit)}을 지출 계산에서 제외합니다.`}{' '}
-        입력한 지출 금액은 바뀌지 않습니다.
-        {o.decision !== 'separateCash' && uncovered > 0 && ` 보증금을 넘는 공제분 ${formatMoney(uncovered, unit)}은 보증금으로 충당되지 않아 지출에서 빼지 않았습니다.`}
+          ? '지출 금액을 그대로 계산해요.'
+          : `${pending ? '확인 전까지는 중복 차감을 막기 위해 ' : ''}보증금으로 충당되는 ${formatMoney(o.excludedFromExpense, unit)}을 지출 계산에서 제외해요.`}{' '}
+        입력한 지출 금액은 바뀌지 않아요.
+        {o.decision !== 'separateCash' && uncovered > 0 && ` 보증금을 넘는 공제분 ${formatMoney(uncovered, unit)}은 보증금으로 충당되지 않아 지출에서 빼지 않았어요.`}
       </p>
     </div>
   )

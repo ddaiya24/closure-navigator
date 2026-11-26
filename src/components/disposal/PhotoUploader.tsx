@@ -31,8 +31,8 @@ export function PhotoUploader({ photos, processing, error, onAddFiles, onRemove 
   }
 
   return (
-    <section className="rounded-[var(--radius-card)] bg-card p-5 shadow-sm">
-      <h2 className="text-base font-bold">매장 사진 올리기</h2>
+    <section className="rounded-[var(--radius-card)] border border-line bg-card p-5 sm:p-6">
+      <h2 className="text-section-title">매장 사진 올리기</h2>
       <p className="mt-1 text-sm text-ink-soft">매장을 구역별로 2~4장 나눠 찍어 주세요.</p>
       <ul className="mt-3 space-y-1 text-sm text-ink-muted">
         <li>· 테이블·의자·주방 집기가 잘 보이도록 한 구역씩 찍어요.</li>
@@ -68,7 +68,7 @@ export function PhotoUploader({ photos, processing, error, onAddFiles, onRemove 
       )}
 
       {(photos.length > 0 || processing > 0) && (
-        <ul className="mt-4 grid grid-cols-2 gap-3">
+        <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
           {photos.map((photo, index) => (
             <li key={photo.id} className="overflow-hidden rounded-xl border border-line">
               <div className="relative bg-surface">

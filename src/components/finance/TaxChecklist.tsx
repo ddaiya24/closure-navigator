@@ -25,7 +25,7 @@ function DeadlineBlock({ filing }: { filing: TaxFiling }) {
           {deadline.periodStart && <span className="tabular">{formatDateKo(deadline.periodStart)} ~ </span>}
           <span className="tabular">{formatDateKo(deadline.adjustedDate!)}</span>
         </p>
-        <Badge tone={d < 0 ? 'loss' : d <= 30 ? 'caution' : 'brand'}>{d < 0 ? `${-d}일 지남` : d === 0 ? '오늘' : `D-${d}`}</Badge>
+        <span className={`date-stamp ${d < 0 ? 'date-stamp--late' : d === 0 ? 'date-stamp--today' : ''}`}>{d < 0 ? `${-d}일 지남` : d === 0 ? '오늘' : `D-${d}`}</span>
       </div>
       <p className="mt-1.5 text-xs leading-relaxed text-brand-700">
         <strong>{deadline.kind === 'adjusted' ? '휴일 보정 예상 기한' : '기본 법정기한'}</strong>
@@ -68,7 +68,7 @@ export function TaxChecklist({
               </button>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <h3 className={`text-[15px] font-semibold ${done ? 'text-ink-muted line-through' : 'text-ink'}`}>{f.name}</h3>
+                  <h3 className={`text-card-title ${done ? 'text-ink-muted line-through' : 'text-ink'}`}>{f.name}</h3>
                   {f.needsOfficialCheck && (
                     <Badge tone="caution" icon={<ShieldAlert size={11} />}>
                       공식 자료 확인 필요

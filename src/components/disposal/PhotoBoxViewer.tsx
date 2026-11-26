@@ -34,7 +34,7 @@ export function PhotoBoxViewer({
   const status = statuses[photo.id]
 
   return (
-    <section className="rounded-[var(--radius-card)] bg-card p-4 shadow-sm sm:p-5">
+    <section className="rounded-[var(--radius-card)] border border-line bg-card p-5 sm:p-6">
       {photos.length > 1 && (
         <div role="tablist" aria-label="사진 선택" className="mb-3 flex gap-2 overflow-x-auto">
           {photos.map((p, index) => {
@@ -94,7 +94,7 @@ export function PhotoBoxViewer({
                 }}
               >
                 <span
-                  className="absolute left-0 top-0 px-1 text-[11px] font-bold leading-4 text-white"
+                  className="absolute left-0 top-0 px-1 text-[11px] font-semibold leading-4 text-white"
                   style={{ backgroundColor: color }}
                 >
                   {itemIndex + 1}
@@ -117,7 +117,7 @@ export function PhotoBoxViewer({
             type="button"
             onClick={() => onRetry(activePhoto)}
             disabled={retryDisabled || !photo.dataUrl}
-            className="mt-2 rounded-lg bg-loss-600 px-3 py-1.5 font-semibold text-white disabled:opacity-50"
+            className="mt-2 rounded-lg bg-loss-600 px-3 py-1.5 text-button text-white disabled:opacity-50"
           >
             이 사진 다시 분석하기
           </button>

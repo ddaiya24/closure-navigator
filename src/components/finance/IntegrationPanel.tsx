@@ -34,12 +34,12 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
     <Card
       icon={<Link2 size={18} />}
       title="팀 모듈 연동 데이터"
-      subtitle="사진 인식(집기 처분)과 지원제도 매칭 결과를 재무 계산에 반영합니다. 단독 테스트용 샘플을 불러올 수 있습니다."
+      subtitle="사진 인식(집기 처분)과 지원제도 매칭 결과를 재무 계산에 반영해요. 단독 테스트용 샘플을 불러올 수 있어요."
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-line p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+            <h3 className="text-card-title flex items-center gap-1.5 text-ink">
               <Camera size={15} className="text-brand-600" /> 사진 인식 물품
             </h3>
             {externalIntegrations.disposal ? (
@@ -57,7 +57,7 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
             )}
           </div>
           {integrations.disposalItems.length === 0 ? (
-            <p className="text-xs text-ink-muted">연동된 물품이 없습니다.</p>
+            <p className="text-xs text-ink-muted">연동된 물품이 없어요.</p>
           ) : (
             <>
               <ul className="divide-y divide-line text-[13px]">
@@ -80,7 +80,7 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
                 {formatMoney(disposal.pendingEstimated, unit)} ={' '}
                 <strong className="text-ink">{formatMoney(disposal.total, unit)}</strong>
                 <br />
-                판매 완료 물품은 실제 판매액만 반영하여 예상액과 중복 합산하지 않습니다.
+                판매 완료 물품은 실제 판매액만 반영하여 예상액과 중복 합산하지 않아요.
               </p>
             </>
           )}
@@ -88,7 +88,7 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
 
         <div className="rounded-2xl border border-line p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-1.5 text-sm font-semibold text-ink">
+            <h3 className="text-card-title flex items-center gap-1.5 text-ink">
               <HandCoins size={15} className="text-brand-600" /> 지원제도
             </h3>
             {externalIntegrations.subsidies ? (
@@ -104,7 +104,7 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
             )}
           </div>
           {integrations.subsidies.length === 0 ? (
-            <p className="text-xs text-ink-muted">연동된 지원제도가 없습니다.</p>
+            <p className="text-xs text-ink-muted">연동된 지원제도가 없어요.</p>
           ) : (
             <>
               <ul className="divide-y divide-line text-[13px]">
@@ -123,8 +123,8 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
               <p className="mt-3 rounded-xl bg-surface p-3 text-xs leading-relaxed text-ink-soft">
                 반영: 지급 확정 {formatMoney(subsidy.approved, unit)} · 수령 완료 {formatMoney(subsidy.received, unit)}
                 <br />
-                신청 가능·심사 중 {formatMoney(subsidy.potential, unit)}은 현금으로 합산하지 않습니다. 수령액이 이미 보유 현금에
-                포함되어 있다면 중복되지 않도록 주의하세요.
+                신청 가능·심사 중 {formatMoney(subsidy.potential, unit)}은 현금으로 합산하지 않아요. 수령액이 이미 보유 현금에
+                포함되어 있다면 중복되지 않도록 주의해 주세요.
               </p>
             </>
           )}

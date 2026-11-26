@@ -1,21 +1,438 @@
 @import 'tailwindcss';
 @import '../components/finance/styles/financeTokens.css';
 
+/*
+ * 앱 공통 디자인 토큰 (2026-11-25 디자인 통일)
+ * 방향: 서류처럼 정확하고, 상담 창구처럼 차분하고, 조금 다정하게.
+ * - 바탕은 종이처럼 살짝 따뜻한 회색, 포인트는 차분한 초록 하나 (주요 버튼·현재 메뉴·핵심 숫자에만)
+ * - 밝은 화면만 지원한다 (다크 모드는 팀에서 정할 때까지 쓰지 않음)
+ * - Tailwind 클래스(bg-surface, text-ink, bg-brand-600 …)와 CSS 변수(var(--color-surface) …)로 함께 쓴다.
+ *   static: 쓰이지 않아도 CSS 변수를 항상 만든다 (Tailwind를 안 쓰는 로드맵·지원제도·캘린더·커뮤니티 CSS가 읽음)
+ */
+@theme static {
+  --color-surface: #f6f6f3;
+  --color-card: #ffffff;
+  --color-raised: #efefea;
+  --color-line: #e3e3dd;
+  --color-line-strong: #d3d3cb;
+  --color-ink: #1d221f;
+  --color-ink-soft: #4f5652;
+  --color-ink-muted: #6f7671;
+
+  --color-brand-50: #eef5f1;
+  --color-brand-100: #d7e8df;
+  --color-brand-200: #b0d1c0;
+  --color-brand-500: #2f7d60;
+  --color-brand-600: #1d6b52;
+  --color-brand-700: #165540;
+  --color-brand-900: #0d3326;
+
+  /* 상태 색: 뜻이 있을 때만 (마감 지남·오류 / 임박·주의) */
+  --color-danger: #b42318;
+  --color-danger-soft: #fbecea;
+  --color-warn: #8a5a00;
+  --color-warn-soft: #faf0dc;
+
+  /* 화면 머리 띠 (Stitch 디자인, 2026-11-25): 짙은 초록 바탕 + 오른쪽 큰 원 */
+  --color-hero: #0d3326;
+  --color-hero-arc: #165540;
+  --color-on-hero-muted: #b0d1c0;
+
+  /*
+   * 글꼴 (2026-11-26 통일): layout.tsx가 next/font/local로 불러온 Pretendard(--font-body)·Wanted Sans(--font-wanted)
+   * - --font-sans: 본문과 그 밖의 모든 글자 / --font-display: 제목·핵심 숫자·버튼 / --font-mono: 날짜 도장·코드
+   * - 화면 코드는 이 세 변수(또는 Tailwind font-sans·font-display·font-mono, 아래 text-* 글자 규칙)만 쓴다.
+   *   글꼴 이름을 직접 적는 곳은 여기(폰트를 못 불러왔을 때의 대체 목록)뿐이다.
+   */
+  --font-sans:
+    var(--font-body), -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-display:
+    var(--font-wanted), var(--font-body), -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic',
+    system-ui, sans-serif;
+  --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* 모서리: 작은 표시 4 / 입력·작은 버튼 8 / 안쪽 상자 12 / 카드 20 */
+  --radius-tag: 4px;
+  --radius-control: 8px;
+  --radius-box: 12px;
+  --radius-panel: 20px;
+
+  --ease-app: cubic-bezier(0.2, 0, 0, 1);
+}
+
 html,
 body {
   min-height: 100%;
+  color-scheme: light;
 }
 
 body {
   margin: 0;
   background: var(--color-surface);
   color: var(--color-ink);
-  font-family:
-    'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
-    'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif;
+  font-family: var(--font-sans);
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: 0;
   -webkit-font-smoothing: antialiased;
+  /* 한국어는 어절 단위로 줄바꿈 ('정\n리하지'처럼 단어 중간에서 끊기지 않게) */
+  word-break: keep-all;
+  overflow-wrap: break-word;
 }
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/*
+ * ── 글자 규칙 (2026-11-26, 앱 전체 공통) ──────────────────────────────────────────
+ * Wanted Sans(--font-display): 제목·핵심 숫자·버튼 / Pretendard(--font-sans): 그 밖의 모든 글자
+ * 화면마다 글꼴·굵기·크기·자간·줄간격을 따로 적지 말고 아래 클래스를 쓴다.
+ * - Tailwind 화면: className="text-section-title"
+ * - CSS 파일(로드맵·지원제도·캘린더·커뮤니티): 파일 위에 @reference로 이 파일을 참조하고 @apply text-section-title;
+ *
+ *   text-hero-title        홈 머리 띠 제목            Wanted 800  32 → 54px  줄 1.25  자간 -0.03em
+ *   text-page-title        화면 제목(머리 띠 h1)      Wanted 800  32 → 44px  줄 1.25  자간 -0.025em
+ *   text-section-title-lg  홈 화면의 큰 섹션 제목     Wanted 700  30 → 44px  줄 1.25  자간 -0.025em
+ *   text-section-title     섹션 제목(h2)              Wanted 700  22px       줄 1.3   자간 -0.02em
+ *   text-card-title        카드 제목(h3)              Wanted 700  18px       줄 1.35  자간 -0.02em
+ *   text-figure-lg         대표 금액                  Wanted 700  40 → 48px  줄 1.15  자간 -0.03em  고정폭 숫자
+ *   text-figure            요약 숫자·진행률·순위       Wanted 700  28px       줄 1.2   자간 -0.02em  고정폭 숫자
+ *   text-figure-sm         작은 핵심 숫자              Wanted 700  20px       줄 1.3   자간 -0.01em  고정폭 숫자
+ *   text-figure-xs         단계 번호·개수              Wanted 700  15px       줄 1.4   자간 0        고정폭 숫자
+ *   text-button            버튼 글자                  Wanted 600  (크기는 버튼마다)            자간 -0.01em
+ *   text-body              본문                       Pretendard 400  16px   줄 1.6   자간 0
+ *   text-label             폼 라벨·강조 라벨          Pretendard 500  14px   줄 1.4   자간 0
+ *   text-caption           도움말·표·좁은 라벨        Pretendard 400  13px   줄 1.4   자간 0
+ * 본문 안 강조·현재 탭·메뉴는 Pretendard 500~600 (본문에서 700 이상 쓰지 않는다).
+ * 날짜 도장(.date-stamp)과 코드·JSON 미리보기는 --font-mono.
+ */
+@utility text-hero-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  @media (min-width: 768px) {
+    font-size: 54px;
+  }
+}
+
+@utility text-page-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 32px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  @media (min-width: 768px) {
+    font-size: 44px;
+  }
+}
+
+@utility text-section-title-lg {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+  @media (min-width: 768px) {
+    font-size: 44px;
+  }
+}
+
+@utility text-section-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+@utility text-card-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+}
+
+@utility text-figure-lg {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  @media (min-width: 640px) {
+    font-size: 48px;
+  }
+}
+
+@utility text-figure {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-figure-sm {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-figure-xs {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility text-button {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@utility text-body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+
+@utility text-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+@utility text-caption {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: 13px;
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+
+/* 차트(recharts SVG) 글자: 축·범례·툴팁은 Pretendard, 막대 위 큰 수치 라벨은 Wanted Sans 700 */
+.recharts-wrapper text,
+.recharts-wrapper .recharts-legend-wrapper,
+.recharts-wrapper .recharts-tooltip-wrapper {
+  font-family: var(--font-sans);
+}
+
+.recharts-wrapper .recharts-label-list text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  /* 상속이 안 되는 요소: 입력칸·버튼·선택창이 브라우저 기본 글꼴로 보이지 않게 */
+  input,
+  textarea,
+  select,
+  option,
+  button {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  ::placeholder {
+    font-family: var(--font-sans);
+    font-weight: 400;
+  }
+
+  /* 클래스를 붙이지 않은 제목도 Wanted Sans로 (굵기·크기는 위 text-* 클래스로 정한다) */
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+}
+
+/*
+ * 날짜 도장: 모든 화면에서 마감일·D-day를 같은 모양으로 보여 주는 이 앱의 고유한 표시.
+ * <span class="date-stamp">D-7 · 12월 28일</span>, 지난 마감은 date-stamp--late, 오늘은 date-stamp--today
+ */
+.date-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 4px;
+  background: var(--color-card);
+  color: var(--color-ink-soft);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.date-stamp--late {
+  border-color: color-mix(in srgb, var(--color-danger) 40%, transparent);
+  color: var(--color-danger);
+}
+
+.date-stamp--today {
+  border-color: var(--color-brand-600);
+  background: var(--color-brand-600);
+  color: #ffffff;
+}
+
+/*
+ * 화면 머리 띠 (PageHero, src/components/shared/PageHero.tsx)
+ * 짙은 초록 바탕, 왼쪽 위 작은 알약 라벨 + 큰 제목 + 설명, 오른쪽 끝에 큰 원과 기능 상징 그림
+ */
+.page-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-hero);
+  color: #ffffff;
+}
+
+.page-hero__arc {
+  position: absolute;
+  right: -64px;
+  bottom: -96px;
+  width: 320px;
+  height: 320px;
+  border-radius: 9999px;
+  background: var(--color-hero-arc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.page-hero__arc > svg {
+  transform: translate(-16px, -16px);
+}
+
+.page-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 40px 24px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.page-hero__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 760px;
+}
+
+/* 제목 위 작은 라벨: 알약 테두리 없이 조용한 연초록 글자 (2026-11-26 unslop, 홈 화면과 같게) */
+.page-hero__eyebrow {
+  color: var(--color-on-hero-muted);
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 500;
+}
+
+.page-hero__title {
+  margin: 0;
+  @apply text-page-title;
+  color: #ffffff;
+  text-wrap: balance;
+}
+
+.page-hero__lead {
+  margin: 0;
+  font-size: 17px;
+  line-height: 27px;
+  color: var(--color-on-hero-muted);
+  text-wrap: pretty;
+}
+
+.page-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+@media (min-width: 768px) {
+  .page-hero__inner {
+    padding: 48px 24px 40px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-hero__arc {
+    width: 200px;
+    height: 200px;
+    right: -72px;
+    bottom: -80px;
+  }
+
+  .page-hero__arc > svg {
+    transform: translate(-40px, -24px) scale(0.7);
+  }
+}
+
+/* 머리 띠 위의 알약 버튼: 흰 바탕(주요) / 흰 테두리(보조) */
+.hero-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 20px;
+  border-radius: 9999px;
+  border: 1px solid #ffffff;
+  background: #ffffff;
+  color: var(--color-hero);
+  font: inherit;
+  font-size: 14px;
+  @apply text-button;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+.hero-button:hover {
+  background: var(--color-brand-100);
+}
+
+.hero-button--ghost {
+  background: transparent;
+  color: #ffffff;
+}
+
+.hero-button--ghost:hover {
+  background: var(--color-hero-arc);
+}
+
+.hero-button:focus-visible,
+.app-focus:focus-visible {
+  outline: 2px solid var(--color-brand-500);
+  outline-offset: 2px;
+}
+
+.hero-button:disabled {
+  opacity: 0.5;
+  cursor: wait;
 }

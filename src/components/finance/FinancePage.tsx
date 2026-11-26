@@ -1,7 +1,8 @@
 'use client'
 
 import { Calculator, ClipboardList, GitCompareArrows, LayoutDashboard, Loader2, RotateCcw, ShieldCheck } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { PageHero } from '@/components/shared/PageHero'
 import { EmptyState } from './EmptyState'
 import { FinanceDashboard, type FinanceTab } from './FinanceDashboard'
 import { FinanceInputForm } from './FinanceInputForm'
@@ -31,6 +32,15 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
   const [tab, setTab] = useState<FinanceTab>('dashboard')
   const { status, state, actions } = finance
 
+  // 주소에 ?tab=tax처럼 탭이 있으면 그 탭을 연다 (로드맵의 '세금 신고 가이드로 이동' 버튼, 2026-11-25)
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get('tab')
+    const found = TABS.find((t) => t.id === wanted)
+    // 브라우저 주소는 화면을 이어받은 뒤에만 읽을 수 있어 effect에서 한 번 맞춘다
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (found) setTab(found.id)
+  }, [])
+
   const navigate = (next: FinanceTab) => {
     setTab(next)
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -46,15 +56,15 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
   return (
     <div className="min-h-screen bg-surface">
       {showHeader && (
-        <header className="border-b border-line bg-card">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 sm:px-6">
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold tracking-wider text-brand-500">폐업 내비게이터</p>
-              <h1 className="truncate text-lg font-bold text-ink sm:text-xl">재무·세금 시뮬레이터</h1>
-            </div>
-            {status === 'ready' && (
-              <div className="flex items-center gap-2">
-                <div className="w-28 sm:w-32">
+        <PageHero
+          feature="finance"
+          eyebrow="재무·세금 시뮬레이터"
+          title="폐업하면 실제로 얼마가 남을까요?"
+          lead="회수할 자금과 갚아야 할 돈, 폐업 비용과 세금 신고 일정을 한 화면에서 정리해요"
+          actions={
+            status === 'ready' && (
+              <>
+                <div className="w-28 rounded-lg bg-white sm:w-32">
                   <SegmentedControl
                     size="sm"
                     ariaLabel="금액 표시 단위"
@@ -66,21 +76,15 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
                     ]}
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={handleReset}
-                  title="데이터 초기화"
-                  aria-label="데이터 초기화"
-                  className="rounded-lg p-2 text-ink-muted transition-colors hover:bg-surface hover:text-loss-600"
-                >
-                  <RotateCcw size={17} />
+                <button type="button" onClick={handleReset} className="hero-button hero-button--ghost">
+                  <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
+                  데이터 초기화
                 </button>
-              </div>
-            )}
-          </div>
-        </header>
+              </>
+            )
+          }
+        />
       )}
-
       {status === 'loading' && (
         <div className="flex justify-center py-24 text-ink-muted">
           <Loader2 className="animate-spin" />
@@ -88,15 +92,15 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
       )}
 
       {status === 'empty' && (
-        <main className="px-4 sm:px-6">
+        <main className="mx-auto max-w-[1120px] px-6">
           <EmptyState onStart={actions.start} />
         </main>
       )}
 
       {status === 'ready' && (
         <>
-          <nav className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur" aria-label="재무 모듈 탭">
-            <div className="mx-auto flex max-w-6xl gap-1 overflow-x-auto px-3 py-2 [scrollbar-width:none] sm:px-5">
+          <nav className="sticky top-0 z-20 border-b border-line bg-card" aria-label="재무 모듈 탭">
+            <div className="mx-auto flex max-w-[1120px] gap-8 overflow-x-auto px-6 [scrollbar-width:none]">
               {TABS.map(({ id, label, icon: Icon }) => {
                 const active = id === tab
                 return (
@@ -105,11 +109,11 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
                     type="button"
                     onClick={() => navigate(id)}
                     aria-current={active ? 'page' : undefined}
-                    className={`flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium transition-colors ${
-                      active ? 'bg-brand-600 text-white shadow-sm' : 'text-ink-soft hover:bg-card hover:text-ink'
+                    className={`app-focus flex h-12 shrink-0 items-center gap-1.5 border-b-2 text-sm font-medium transition-colors ${
+                      active ? 'border-brand-600 text-brand-600' : 'border-transparent text-ink-soft hover:text-brand-600'
                     }`}
                   >
-                    <Icon size={16} />
+                    <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
                     {label}
                   </button>
                 )
@@ -117,10 +121,10 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
             </div>
           </nav>
 
-          <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-7">
+          <main className="mx-auto max-w-[1120px] px-6 py-8 md:py-10">
             {state.isDemo && (
-              <p className="mb-4 rounded-xl border border-brand-100 bg-brand-50 px-4 py-2.5 text-xs text-brand-700">
-                가상의 데모 데이터를 보고 있습니다. 재무정보 입력 탭에서 값을 바꾸면 즉시 반영됩니다.
+              <p className="mb-6 rounded-[var(--radius-box)] bg-warn-soft px-4 py-3 text-sm text-warn">
+                가상의 데모 데이터를 보고 있어요. 재무정보 입력 탭에서 값을 바꾸면 즉시 반영돼요.
               </p>
             )}
             {tab === 'dashboard' && <FinanceDashboard finance={finance} onNavigate={navigate} />}
@@ -128,8 +132,8 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
             {tab === 'scenario' && <ScenarioComparison finance={finance} />}
             {tab === 'tax' && <TaxGuide finance={finance} />}
 
-            <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-[11px] text-ink-muted">
-              <ShieldCheck size={12} /> 입력값은 이 브라우저에만 자동 저장됩니다 (localStorage).
+            <p className="mt-8 flex items-center justify-center gap-1.5 text-center text-xs text-ink-muted">
+              <ShieldCheck size={12} /> 입력값은 이 브라우저에만 자동 저장돼요 (localStorage).
             </p>
           </main>
         </>

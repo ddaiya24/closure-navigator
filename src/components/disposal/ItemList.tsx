@@ -80,16 +80,16 @@ export function ItemList({
   const [pickA, pickB] = picks.map((id) => items.find((item) => item.id === id))
 
   return (
-    <section className="rounded-[var(--radius-card)] bg-card p-4 shadow-sm sm:p-5">
+    <section className="rounded-[var(--radius-card)] border border-line bg-card p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold">
+        <h2 className="text-section-title">
           처분 품목 <span className="text-ink-muted tabular">{items.length}개</span>
         </h2>
         {canMerge && !mergeMode && (
           <button
             type="button"
             onClick={() => setMergeMode(true)}
-            className="rounded-lg border border-line px-3 py-1.5 text-sm font-semibold text-ink-soft"
+            className="rounded-lg border border-line px-3 py-1.5 text-sm text-button text-ink-soft"
           >
             합치기
           </button>
@@ -135,18 +135,18 @@ export function ItemList({
                 if (pickA && pickB) onMerge(pickA.id, pickB.id, mergeQty)
                 exitMerge()
               }}
-              className="flex-1 rounded-lg bg-brand-600 px-3 py-2 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
+              className="flex-1 rounded-lg bg-brand-600 px-3 py-2 text-button text-white disabled:bg-line disabled:text-ink-muted"
             >
               합치기 완료
             </button>
-            <button type="button" onClick={exitMerge} className="rounded-lg border border-line bg-card px-3 py-2 font-semibold">
+            <button type="button" onClick={exitMerge} className="rounded-lg border border-line bg-card px-3 py-2 text-button">
               취소
             </button>
           </div>
         </div>
       )}
 
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-3 grid gap-3 md:grid-cols-2">
         {items.map((item, index) => {
           const selected = item.id === selectedId
           const picked = picks.includes(item.id)
@@ -165,7 +165,7 @@ export function ItemList({
                   <input type="checkbox" readOnly checked={picked} aria-label={`${index + 1}번 품목 합치기 선택`} className="size-4" />
                 )}
                 <span
-                  className="flex size-5 items-center justify-center rounded text-[11px] font-bold text-white"
+                  className="flex size-5 items-center justify-center rounded text-[11px] font-semibold text-white"
                   style={{ backgroundColor: boxColor(index) }}
                 >
                   {index + 1}
@@ -185,7 +185,7 @@ export function ItemList({
                           e.stopPropagation()
                           onUpdate(item.id, { confidence: 'high' })
                         }}
-                        className="rounded border border-caution-500 px-1.5 py-0.5 font-semibold text-caution-700"
+                        className="rounded border border-caution-500 px-1.5 py-0.5 text-button text-caution-700"
                       >
                         확인
                       </button>
@@ -268,7 +268,7 @@ export function ItemList({
         <button
           type="button"
           onClick={onAdd}
-          className="mt-3 w-full rounded-xl border-2 border-dashed border-line py-3 font-semibold text-ink-soft"
+          className="mt-3 w-full rounded-xl border-2 border-dashed border-line py-3 text-button text-ink-soft"
         >
           + 항목 추가
         </button>
@@ -286,7 +286,7 @@ export function ItemList({
         {locked ? (
           <div className="flex items-center justify-between gap-2 rounded-xl bg-gain-50 px-3 py-3 text-sm">
             <span className="font-semibold text-gain-700">목록을 확정했어요.</span>
-            <button type="button" onClick={onUnlock} className="rounded-lg border border-line bg-card px-3 py-1.5 font-semibold">
+            <button type="button" onClick={onUnlock} className="rounded-lg border border-line bg-card px-3 py-1.5 text-button">
               목록 수정하기
             </button>
           </div>
@@ -295,7 +295,7 @@ export function ItemList({
             type="button"
             onClick={onConfirm}
             disabled={busy || mergeMode}
-            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-4 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
+            className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 text-button text-white disabled:bg-line disabled:text-ink-muted"
           >
             {busy ? '분석이 끝나면 확정할 수 있어요' : '목록 확정'}
           </button>

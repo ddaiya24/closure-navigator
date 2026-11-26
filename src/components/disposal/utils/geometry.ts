@@ -22,7 +22,7 @@ export function toPercentRect(box: Box, width: number, height: number): PercentR
 }
 
 // 품목 순서대로 박스 색을 돌려 쓴다. 흰 배경·사진 위에서 잘 보이는 색
-export const BOX_COLORS = ['#e05a47', '#2c4a80', '#17845a', '#d99a1b', '#8b5cf6', '#0891b2', '#db2777', '#65a30d']
+export const BOX_COLORS = ['#1d6b52', '#9a4f3a', '#5f7f3a', '#2f6f73', '#8a5a00', '#4f5652', '#7a4a6b', '#165540'] // Stitch 박스 색 (2026-11-25)
 
 export function boxColor(index: number): string {
   return BOX_COLORS[index % BOX_COLORS.length]

@@ -16,7 +16,7 @@ test.describe('375px touch interaction',()=>{
   await page.locator('dialog input[type=checkbox]').tap();await expect(page.locator('dialog input[type=checkbox]')).toBeChecked()
   const values=await page.evaluate(()=>JSON.parse(localStorage.getItem('closure-support.schedules.v1')!) as {id:string;completed:boolean}[]);expect(values.filter(value=>value.completed).map(value=>value.id)).toEqual(['mobile-2'])
   await page.locator('dialog').getByRole('button',{name:'닫기',exact:true}).last().tap();await expect(page.locator('dialog .date-dialog-list article')).toHaveCount(3)
-  await page.locator('dialog').getByRole('button',{name:'+ 이 날짜에 일정 추가',exact:true}).tap();await expect(page.getByRole('dialog',{name:'새 일정 등록'})).toBeVisible();await expect(page.locator('dialog input[name=date]')).toHaveValue(date);await page.getByRole('button',{name:'취소',exact:true}).tap()
+  await page.locator('dialog').getByRole('button',{name:'이 날짜에 일정 추가',exact:true}).tap();await expect(page.getByRole('dialog',{name:'새 일정 등록'})).toBeVisible();await expect(page.locator('dialog input[name=date]')).toHaveValue(date);await page.getByRole('button',{name:'취소',exact:true}).tap()
   await page.getByRole('button',{name:`${date} 일정 목록`,exact:true}).tap({position:{x:1,y:1}});await expect(page.locator('dialog .date-dialog-list article')).toHaveCount(3);await page.keyboard.press('Escape')
   // Inline date list titles also open detail without changing completion.
   await page.locator('#day-list').getByRole('button',{name:'나 두 번째 상세보기',exact:true}).tap();await expect(page.getByRole('dialog',{name:'일정 상세'})).toContainText('상세 메모 1');await expect(page.locator('dialog input[type=checkbox]')).not.toBeChecked();await page.keyboard.press('Escape')

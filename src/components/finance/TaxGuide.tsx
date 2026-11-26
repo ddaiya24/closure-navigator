@@ -31,8 +31,8 @@ export function TaxGuide({ finance }: { finance: FinanceController }) {
         </Card>
         <Card icon={<Scale size={18} />} title="안내 원칙">
           <p className="text-xs leading-relaxed text-ink-soft">
-            이 가이드는 기본 신고 항목과 법정기한만 안내하며 세율·세액·감면 요건은 계산하지 않습니다. 개별 상황은 국세청(국번 없이 126)
-            또는 세무 전문가와 확인하세요.
+            이 가이드는 기본 신고 항목과 법정기한만 안내하며 세율·세액·감면 요건은 계산하지 않아요. 개별 상황은 국세청(국번 없이 126)
+            또는 세무 전문가와 확인해 주세요.
           </p>
         </Card>
       </div>
@@ -46,8 +46,8 @@ export function TaxGuide({ finance }: { finance: FinanceController }) {
           </span>
           <ChevronDown size={16} className="text-ink-muted transition-transform group-open:rotate-180" />
         </summary>
-        <p className="mt-2 text-xs text-ink-muted">캘린더 모듈에 전달되는 CalendarEvent[] 형식입니다. (날짜를 단정할 수 없는 일정은 date: null)</p>
-        <pre className="mt-3 max-h-72 overflow-auto rounded-xl bg-brand-900 p-4 text-[11px] leading-relaxed text-brand-100">
+        <p className="mt-2 text-xs text-ink-muted">캘린더 모듈에 전달되는 CalendarEvent[] 형식이에요. (날짜를 단정할 수 없는 일정은 date: null)</p>
+        <pre className="mt-3 max-h-72 overflow-auto rounded-xl bg-brand-900 p-4 text-xs leading-relaxed text-brand-100">
           {JSON.stringify(calendarEvents, null, 2)}
         </pre>
       </details>

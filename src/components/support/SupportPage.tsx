@@ -1,5 +1,6 @@
 'use client'
 
+import { PageHero } from '@/components/shared/PageHero'
 import Link from 'next/link'
 import { useMemo, type ReactNode } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
@@ -32,11 +33,13 @@ export function SupportPage({ structured }: { structured?: readonly StructuredPr
 
   return (
     <main className="sp-page">
+      <PageHero
+        feature="support"
+        eyebrow="지원제도 매칭"
+        title="사장님이 확인해볼 지원제도"
+        lead="상황 진단 정보를 바탕으로 받을 수 있는 폐업 지원제도를 찾아 드려요"
+      />
       <div className="sp-container">
-        <header className="sp-header">
-          <h1 className="sp-header__title">지원제도 매칭</h1>
-          <p className="sp-header__lead">내 상황에 맞는 폐업 지원제도를 찾아 드려요.</p>
-        </header>
 
         {/* 서버 렌더링과 첫 화면을 같게: 저장값·오늘 날짜를 읽기 전에는 불러오는 중만 보여 준다 */}
         {hydrated ? (
@@ -138,16 +141,18 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
 
       <ExtraQuestions plan={plan} extraInfo={extraInfo} onChange={update} />
 
-      <ResultGroup id="eligible" title="✅ 받을 수 있음" empty="조건을 모두 만족하는 지원은 아직 없어요.">
+      <ResultGroup id="eligible" title="받을 수 있음" empty="조건을 모두 만족하는 지원은 아직 없어요.">
         {renderCards(groups.eligible)}
       </ResultGroup>
-      <ResultGroup id="check" title="⚠️ 확인 필요" empty="확인이 필요한 지원이 없어요.">
+      <ResultGroup id="check" title="확인 필요" empty="확인이 필요한 지원이 없어요.">
         {renderCards(groups.check)}
       </ResultGroup>
 
       {groups.ineligible.length > 0 && (
         <details className="sp-group sp-group--collapsible">
-          <summary className="sp-group__title">❌ 해당 없음 {groups.ineligible.length}개</summary>
+          <summary className="sp-group__title" data-tone="ineligible">
+            해당 없음 <span className="sp-group__count">{groups.ineligible.length}개</span>
+          </summary>
           <div className="sp-group__cards">{renderCards(groups.ineligible)}</div>
         </details>
       )}
@@ -206,7 +211,7 @@ function EstimateSummary({ estimate, includesCheck }: { estimate: SupportEstimat
 function ResultGroup({ id, title, empty, children }: { id: string; title: string; empty: string; children: ReactNode[] }) {
   return (
     <section className="sp-group" aria-labelledby={`sp-group-${id}`}>
-      <h2 id={`sp-group-${id}`} className="sp-group__title">
+      <h2 id={`sp-group-${id}`} className="sp-group__title" data-tone={id}>
         {title} <span className="sp-group__count">{children.length}개</span>
       </h2>
       {children.length > 0 ? <div className="sp-group__cards">{children}</div> : <p className="sp-muted">{empty}</p>}

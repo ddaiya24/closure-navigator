@@ -1,5 +1,6 @@
 'use client'
 
+import { ArrowRight } from 'lucide-react'
 import Link from 'next/link'
 import { useState } from 'react'
 import { SIDO_NAMES } from '@/lib/shared/diagnosis'
@@ -73,7 +74,8 @@ export function ExtraQuestions({ plan, extraInfo, onChange }: ExtraQuestionsProp
             진단 정보에서 답하면 더 정확해져요: {plan.diagnosisFields.map((f) => FIELD_META[f].askName).join(', ')}
           </p>
           <Link className="sp-link" href={ROUTES.roadmap}>
-            진단 정보 수정하러 가기 →
+            진단 정보 수정하러 가기
+            <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-3px', marginLeft: 4 }} />
           </Link>
         </div>
       )}

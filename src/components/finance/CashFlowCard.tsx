@@ -22,9 +22,9 @@ const SCENARIO_OPTIONS: { value: ScenarioKey; label: string }[] = [
 
 const EXCLUDED_GROUPS: { status: CashFlowEventStatus; title: string; desc: string }[] = [
   { status: 'beforeAsOf', title: '기준일 이전 · 반영 여부 확인 필요', desc: '이미 현재 현금·예금에 들어갔는지 재무정보 입력의 현금 이동 일정에서 확인해 주세요.' },
-  { status: 'undated', title: '날짜 미확정', desc: '날짜를 입력하지 않아 그래프에 넣지 않았습니다 (임의 날짜로 배치하지 않음).' },
-  { status: 'amountUnknown', title: '금액 미확정', desc: '금액이 정해지지 않아 계산에서 제외했습니다.' },
-  { status: 'completed', title: '기준일 이전 반영 완료', desc: '현재 보유 현금·예금(시작 잔액)에 이미 포함되어 다시 계산하지 않습니다.' },
+  { status: 'undated', title: '날짜 미확정', desc: '날짜를 입력하지 않아 그래프에 넣지 않았어요 (임의 날짜로 배치하지 않음).' },
+  { status: 'amountUnknown', title: '금액 미확정', desc: '금액이 정해지지 않아 계산에서 제외했어요.' },
+  { status: 'completed', title: '기준일 이전 반영 완료', desc: '현재 보유 현금·예금(시작 잔액)에 이미 포함되어 다시 계산하지 않아요.' },
 ]
 
 /**
@@ -53,13 +53,13 @@ export function CashFlowCard({
     <Card
       icon={<Activity size={18} />}
       title="폐업 자금 흐름"
-      subtitle="날짜별 예상 현금 잔액입니다. 입력한 금액과 날짜 가정에 기반한 예상치이며 확정된 미래 잔액이 아닙니다."
+      subtitle="날짜별 예상 현금 잔액이에요. 입력한 금액과 날짜 가정에 기반한 예상치이며 확정된 미래 잔액이 아니에요."
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <div className="w-full max-w-xs">
           <SegmentedControl size="sm" ariaLabel="현금흐름 시나리오" value={scenario} options={SCENARIO_OPTIONS} onChange={setScenario} />
         </div>
-        <p className="text-[11px] text-ink-muted">
+        <p className="text-xs text-ink-muted">
           기준일 {formatDateKo(asOfDate)} · 대출 원금·이자는 시나리오와 무관하게 입력값 유지
         </p>
       </div>
@@ -69,9 +69,9 @@ export function CashFlowCard({
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
             <strong>{formatDateKo(sim.firstShortageDate)}</strong>에 약 <strong>{formatMoney(shortageOn(sim, sim.firstShortageDate), unit)}</strong>의
-            일시적 자금 부족이 예상됩니다{sim.maxShortage > shortageOn(sim, sim.firstShortageDate) && ` (최대 ${formatMoney(sim.maxShortage, unit)})`}.
+            일시적 자금 부족이 예상돼요{sim.maxShortage > shortageOn(sim, sim.firstShortageDate) && ` (최대 ${formatMoney(sim.maxShortage, unit)})`}.
             임대보증금 반환 예정일과 대출 상환일을 확인하고 자금 마련 계획을 검토해 보세요.
-            {sim.endBalance >= 0 && ' 최종 잔액이 0원 이상이어도 중간에 부족 구간이 생길 수 있습니다.'}
+            {sim.endBalance >= 0 && ' 최종 잔액이 0원 이상이어도 중간에 부족 구간이 생길 수 있어요.'}
           </span>
         </p>
       )}
@@ -83,7 +83,7 @@ export function CashFlowCard({
               .filter((d) => d.intradayShortagePossible)
               .map((d) => formatDateKo(d.date))
               .join(', ')}
-            에는 입금과 출금이 함께 있어 하루 합계는 0원 이상이지만, 실제 순서에 따라 일시적으로 부족할 수 있습니다 (순서를 알 수 없어 부족으로 확정하지 않음).
+            에는 입금과 출금이 함께 있어 하루 합계는 0원 이상이지만, 실제 순서에 따라 일시적으로 부족할 수 있어요 (순서를 알 수 없어 부족으로 확정하지 않음).
           </span>
         </p>
       )}
@@ -91,7 +91,7 @@ export function CashFlowCard({
       {hasTimeline ? (
         <>
           <CashFlowChart simulation={sim} closureDate={closureDate} unit={unit} />
-          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-ink-muted">
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
             <li className="flex items-center gap-1.5">
               <span className="h-0.5 w-4 bg-brand-600" /> 예상 현금 잔액
             </li>
@@ -105,7 +105,7 @@ export function CashFlowCard({
         </>
       ) : (
         <div className="rounded-xl bg-surface p-6 text-center text-[13px] text-ink-muted">
-          날짜가 입력된 현금 이동이 없습니다. 재무정보 입력의 &lsquo;현금 이동 일정&rsquo;에서 보증금 반환일·대출 상환일 등을 입력하면 그래프가 표시됩니다.
+          날짜가 입력된 현금 이동이 없어요. 재무정보 입력의 &lsquo;현금 이동 일정&rsquo;에서 보증금 반환일·대출 상환일 등을 입력하면 그래프가 표시돼요.
           {onNavigateInput && (
             <button type="button" onClick={onNavigateInput} className="mx-auto mt-3 flex items-center gap-1 font-medium text-brand-600 hover:underline">
               날짜 입력하기 <ArrowRight size={14} />
@@ -131,9 +131,9 @@ export function CashFlowCard({
         <p className="mt-4 flex gap-2 text-xs leading-relaxed text-ink-muted">
           <Info size={13} className="mt-0.5 shrink-0" />
           <span>
-            {pendingCount > 0 && `그래프에 반영되지 않은 항목 ${pendingCount}건이 있어 실제 잔액은 달라질 수 있습니다. `}
+            {pendingCount > 0 && `그래프에 반영되지 않은 항목 ${pendingCount}건이 있어 실제 잔액은 달라질 수 있어요. `}
             {sim.endBalance !== netCash &&
-              `대시보드의 예상 잔여 현금(${formatMoney(netCash, unit)})은 날짜와 관계없는 합계로, 날짜 미확정·기준일 이전 항목 때문에 위 종료 잔액과 다를 수 있습니다.`}
+              `대시보드의 예상 잔여 현금(${formatMoney(netCash, unit)})은 날짜와 관계없는 합계로, 날짜 미확정·기준일 이전 항목 때문에 위 종료 잔액과 다를 수 있어요.`}
           </span>
         </p>
       )}
@@ -168,7 +168,7 @@ export function CashFlowCard({
                     ))}
                   </ul>
                   {d.events.length > 1 && (
-                    <p className="tabular mt-1.5 text-[11px] text-ink-muted">
+                    <p className="tabular mt-1.5 text-xs text-ink-muted">
                       일별 합계 유입 {formatMoney(d.inflow, unit)} · 유출 {formatMoney(d.outflow, unit)} · 순변동 {d.net >= 0 ? '+' : '−'}
                       {formatMoney(Math.abs(d.net), unit)}
                     </p>
@@ -185,7 +185,7 @@ export function CashFlowCard({
                 <p className="text-xs font-semibold text-ink-soft">
                   {g.title} {items.length}건
                 </p>
-                <p className="mb-1.5 text-[11px] text-ink-muted">{g.desc}</p>
+                <p className="mb-1.5 text-xs text-ink-muted">{g.desc}</p>
                 <ul className="space-y-1 rounded-xl bg-surface px-3.5 py-2.5 text-[13px]">
                   {items.map((e) => (
                     <EventRow key={e.id} event={e} unit={unit} showDate />
@@ -209,9 +209,9 @@ function shortageOn(sim: ReturnType<typeof useCashFlow>['simulation'], date: str
 function Stat({ label, value, sub, tone = 'ink', small }: { label: string; value: string; sub?: string; tone?: 'ink' | 'loss'; small?: boolean }) {
   return (
     <div className="rounded-xl bg-surface px-3.5 py-3">
-      <dt className="text-[11px] text-ink-muted">{label}</dt>
-      <dd className={`tabular mt-1 font-bold ${small ? 'text-sm' : 'text-[15px]'} ${tone === 'loss' ? 'text-loss-600' : 'text-ink'}`}>{value}</dd>
-      {sub && <dd className="mt-0.5 text-[11px] text-ink-muted">{sub}</dd>}
+      <dt className="text-xs text-ink-muted">{label}</dt>
+      <dd className={`tabular mt-1 font-semibold ${small ? 'text-sm' : 'text-[15px]'} ${tone === 'loss' ? 'text-loss-600' : 'text-ink'}`}>{value}</dd>
+      {sub && <dd className="mt-0.5 text-xs text-ink-muted">{sub}</dd>}
     </div>
   )
 }
@@ -224,9 +224,9 @@ function EventRow({ event: e, unit, showDate }: { event: CashFlowEvent; unit: Di
           {e.label}
           {e.kind === 'deposit' && <Badge tone="gain">보증금</Badge>}
           {e.kind === 'loan' && <Badge tone="loss">대출</Badge>}
-          {showDate && e.date && <span className="text-[11px] text-ink-muted">{formatDateKo(e.date)}</span>}
+          {showDate && e.date && <span className="text-xs text-ink-muted">{formatDateKo(e.date)}</span>}
         </span>
-        {e.note && <span className="block text-[11px] text-ink-muted">{e.note}</span>}
+        {e.note && <span className="block text-xs text-ink-muted">{e.note}</span>}
       </span>
       <span className={`tabular shrink-0 ${e.direction === 'in' ? 'text-gain-600' : 'text-loss-600'}`}>
         {e.amount === null ? (

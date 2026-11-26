@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react'
 import { useState } from 'react'
 import type { RoadmapItem, Stage } from '@/lib/roadmap/data/types'
 import type { ItemDeadline } from './hooks/useRoadmapView'
@@ -111,7 +112,8 @@ export function ItemDetailPanel({
               className="rm-button"
               onClick={() => (onNavigate ? onNavigate(target.path) : setNotConnected(true))}
             >
-              {target.buttonLabel} →
+              {target.buttonLabel}
+              <ArrowRight size={16} strokeWidth={1.75} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-3px', marginLeft: 4 }} />
             </button>
             {notConnected && (
               <p className="rm-muted" role="status">
@@ -151,7 +153,10 @@ export function ItemDetailPanel({
                 <li key={link.url}>
                   {/* 앱 안의 주소(다른 기능 화면)는 같은 탭, 외부 누리집은 새 탭 */}
                   {isInternalUrl(link.url) ? (
-                    <a href={link.url}>{link.label} →</a>
+                    <a href={link.url}>
+                      {link.label}
+                      <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" style={{ display: 'inline-block', verticalAlign: '-3px', marginLeft: 4 }} />
+                    </a>
                   ) : (
                     <a href={link.url} target="_blank" rel="noopener noreferrer">
                       {link.label} ↗
