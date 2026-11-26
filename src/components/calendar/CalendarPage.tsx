@@ -1,5 +1,6 @@
 'use client'
 import Link from 'next/link'
+import { PageHero } from '@/components/shared/PageHero'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
 import { daysUntil, displayDate, shiftMonth } from '@/lib/calendar/dates'
@@ -41,10 +42,13 @@ export function CalendarPage({roadmapSchedules=EMPTY,onRoadmapStatusChange,roadm
   const actions:CardActions={busy,onOpen:openDetail,onEdit:row=>{closeDialogs();setEditor({date:row.date,schedule:row})},onDelete:row=>{if(window.confirm(`“${row.title}” 일정을 삭제할까요?`))void run(async()=>{await schedules.remove(row.id);setMessage('일정을 삭제했습니다.')})},onComplete:(id,value)=>{void run(()=>schedules.update(id,{completed:value}))},onImportant:(id,value)=>{void run(()=>setRoadmapImportant(id,value))},roadmapHref,onRoadmapStatus:onRoadmapStatusChange?(id,status)=>run(()=>onRoadmapStatusChange(id,status)):undefined}
   async function save(input:ScheduleInput){if(editor?.schedule)await schedules.update(editor.schedule.id,input);else await schedules.create(input);setMessage('일정을 저장했습니다.')}
   const card=(row:CalendarSchedule,showDate=false)=><ScheduleCard key={`${row.source}:${row.id}`} row={row} actions={actions} showDate={showDate}/>
-  return <div className={styles.root}>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" precedence="calendar-font"/>
+  return <>
+    {/* 머리 띠 (Stitch 디자인, 2026-11-25). 앱 공통 글꼴은 layout.tsx가 불러온다 */}
+    <PageHero feature="calendar" eyebrow="마감 캘린더" title={mode==='calendar'?'일정 캘린더':'일정 연동 테스트'} lead={mode==='calendar'?'로드맵 마감일과 직접 등록한 일정을 한 달력에서 확인해요':'다른 페이지에서도 같은 일정 서비스를 사용합니다.'}
+      actions={<button className="hero-button" id="add" disabled={!personal.ready||!selected} onClick={()=>addSchedule(selected)}>+ 일정 추가</button>}/>
+    <div className={styles.root}>
     {/* 앱 이름·메뉴는 공통 메뉴(AppNav)가 그린다 (2026-11-25 디자인 통일). 연동 테스트 화면은 주소로 연다: /calendar/integration-test */}
-    <main><div className="intro"><div><h1>{mode==='calendar'?'일정 캘린더':'일정 연동 테스트'}</h1><p className="muted">{mode==='calendar'?'로드맵 마감일과 직접 등록한 일정을 한 달력에서 확인해요':'다른 페이지에서도 같은 일정 서비스를 사용합니다.'}</p></div><button className="primary" id="add" disabled={!personal.ready||!selected} onClick={()=>addSchedule(selected)}>+ 일정 추가</button></div>
+    <main>
     {notice&&<div className="notice">{notice}</div>}
     {(personal.error||failure)&&<p role="alert" className="form-error">{failure||personal.error}</p>}
     {!personal.ready||!month||!today?<p role="status">저장된 일정을 불러오는 중이에요…</p>:mode==='integration-test'?<><div className="notice">이 페이지와 캘린더가 같은 데이터를 사용합니다. <Link href="/calendar" target="_blank">캘린더를 새 탭에서 열기</Link></div><section className="panel all-panel"><div className="list-heading"><h2>전체 일정</h2><span className="muted">총 {rows.length}개</span></div><div id="all-list">{rows.length?rows.map(row=>card(row,true)):<EmptyState/>}</div></section></>:<>
@@ -64,4 +68,5 @@ export function CalendarPage({roadmapSchedules=EMPTY,onRoadmapStatusChange,roadm
     </CalendarDialog>}
     {editor&&<ScheduleEditor date={editor.date} schedule={editor.schedule} onSave={save} onClose={()=>setEditor(null)}/>}
   </div>
+  </>
 }
