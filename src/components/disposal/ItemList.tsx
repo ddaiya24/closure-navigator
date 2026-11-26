@@ -80,7 +80,7 @@ export function ItemList({
   const [pickA, pickB] = picks.map((id) => items.find((item) => item.id === id))
 
   return (
-    <section className="rounded-[var(--radius-card)] bg-card p-4 shadow-sm sm:p-5">
+    <section className="rounded-[var(--radius-card)] border border-line bg-card p-5 sm:p-6">
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-base font-semibold">
           처분 품목 <span className="text-ink-muted tabular">{items.length}개</span>
@@ -146,7 +146,7 @@ export function ItemList({
         </div>
       )}
 
-      <ul className="mt-3 space-y-3">
+      <ul className="mt-3 grid gap-3 md:grid-cols-2">
         {items.map((item, index) => {
           const selected = item.id === selectedId
           const picked = picks.includes(item.id)
@@ -295,7 +295,7 @@ export function ItemList({
             type="button"
             onClick={onConfirm}
             disabled={busy || mergeMode}
-            className="flex min-h-14 w-full items-center justify-center rounded-xl bg-ink px-4 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
+            className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
           >
             {busy ? '분석이 끝나면 확정할 수 있어요' : '목록 확정'}
           </button>

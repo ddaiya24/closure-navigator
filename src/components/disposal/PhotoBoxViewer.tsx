@@ -34,7 +34,7 @@ export function PhotoBoxViewer({
   const status = statuses[photo.id]
 
   return (
-    <section className="rounded-[var(--radius-card)] bg-card p-4 shadow-sm sm:p-5">
+    <section className="rounded-[var(--radius-card)] border border-line bg-card p-5 sm:p-6">
       {photos.length > 1 && (
         <div role="tablist" aria-label="사진 선택" className="mb-3 flex gap-2 overflow-x-auto">
           {photos.map((p, index) => {

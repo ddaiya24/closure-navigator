@@ -21,5 +21,5 @@
   --color-caution-500: #b9821a;
   --color-caution-700: #7d5608;
 
-  --radius-card: 1rem;
+  --radius-card: 20px; /* Stitch 카드 모서리 (2026-11-25) */
 }

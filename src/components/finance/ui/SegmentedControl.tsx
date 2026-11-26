@@ -13,7 +13,7 @@ interface SegmentedControlProps<T extends string> {
 
 export function SegmentedControl<T extends string>({ value, options, onChange, ariaLabel, size = 'md' }: SegmentedControlProps<T>) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className="flex w-full flex-wrap gap-1 rounded-xl bg-surface p-1">
+    <div role="radiogroup" aria-label={ariaLabel} className="flex w-full flex-wrap gap-1 rounded-[20px] bg-raised p-1">
       {options.map((o) => {
         const active = o.value === value
         return (
@@ -23,9 +23,9 @@ export function SegmentedControl<T extends string>({ value, options, onChange, a
             role="radio"
             aria-checked={active}
             onClick={() => onChange(o.value)}
-            className={`flex-1 rounded-lg font-medium whitespace-nowrap transition-all ${
+            className={`app-focus flex-1 rounded-full font-medium whitespace-nowrap transition-colors ${
               size === 'sm' ? 'px-2.5 py-1 text-xs' : 'px-3 py-2 text-sm'
-            } ${active ? 'bg-card text-brand-700 shadow-sm' : 'text-ink-muted hover:text-ink-soft'}`}
+            } ${active ? 'bg-brand-600 text-white' : 'text-ink-soft hover:text-ink'}`}
           >
             {o.label}
           </button>

@@ -1,6 +1,8 @@
 'use client'
 
+import { Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { PageHero } from '@/components/shared/PageHero'
 import {
   addAnalysisUsage,
   boxPhotoIndex,
@@ -37,9 +39,9 @@ export function DisposalPage() {
   const hydrated = useHydrated()
   if (!hydrated) {
     return (
-      <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
-        <h1 className="text-xl font-semibold">처분 물품 정리</h1>
-        <p className="mt-4 text-sm text-ink-muted">저장된 작업을 불러오는 중…</p>
+      <main>
+        <DisposalHero />
+        <p className="mx-auto max-w-[1120px] px-6 py-8 text-sm text-ink-muted">저장된 작업을 불러오는 중…</p>
       </main>
     )
   }
@@ -210,16 +212,23 @@ function DisposalWorkspace() {
   }
 
   const hasWork = photos.length > 0 || analysis.started || list.items.length > 0
+  // 지금 단계 (위 단계 표시용): 1 사진 올리기 → 2 사진 분석 → 3 목록 확정 → 4 중고 가격 → 5 판매글
+  const currentStep = !analysis.started
+    ? 1
+    : analysis.running
+      ? 2
+      : !list.confirmed || step === 'list'
+        ? 3
+        : !confirmedPrices
+          ? 4
+          : 5
 
   return (
-    <main className="mx-auto max-w-2xl px-4 py-6 sm:py-10">
-      <h1 className="text-xl font-semibold">처분 물품 정리</h1>
-      <p className="mt-1 text-sm text-ink-soft">
-        매장 사진을 올리면 AI가 가구·집기 목록 초안을 만들어 드려요. 최종 목록과 가격은 직접 확정해요.
-      </p>
-      <p className="mt-2 text-xs text-ink-muted tabular">
-        오늘 남은 분석 {remaining} / {DAILY_ANALYSIS_LIMIT}장 · 작업 내용은 이 브라우저에 자동 저장돼요
-      </p>
+    <main>
+      <DisposalHero remaining={remaining} />
+      <div className="mx-auto max-w-[1120px] px-6 pt-8 pb-16">
+      <StepBar current={currentStep} />
+      <p className="mt-3 text-sm text-ink-muted">작업 내용은 이 브라우저에 자동 저장돼요</p>
 
       {photosDropped && (
         <p className="mt-3 rounded-lg bg-caution-50 px-3 py-2 text-sm text-caution-700">
@@ -251,7 +260,7 @@ function DisposalWorkspace() {
               type="button"
               onClick={startAnalysis}
               disabled={!canAnalyze}
-              className="flex min-h-14 w-full items-center justify-center rounded-xl bg-brand-600 px-4 font-semibold text-white active:bg-brand-700 disabled:bg-line disabled:text-ink-muted"
+              className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 font-semibold text-white active:bg-brand-700 disabled:bg-line disabled:text-ink-muted"
             >
               {remaining === 0
                 ? '오늘 분석 횟수를 모두 썼어요'
@@ -304,7 +313,7 @@ function DisposalWorkspace() {
                 type="button"
                 disabled={!list.confirmed}
                 onClick={() => setStep('price')}
-                className="flex min-h-14 w-full items-center justify-center rounded-xl bg-brand-600 px-4 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
+                className="flex min-h-14 w-full items-center justify-center rounded-full bg-brand-600 px-6 hover:bg-brand-700 font-semibold text-white disabled:bg-line disabled:text-ink-muted"
               >
                 {list.confirmed ? '다음: 중고 가격 정하기' : "'목록 확정'을 누르면 다음 단계로 갈 수 있어요"}
               </button>
@@ -342,12 +351,63 @@ function DisposalWorkspace() {
           <button
             type="button"
             onClick={clearAll}
-            className="w-full rounded-xl border border-loss-500 py-3 text-sm font-semibold text-loss-600"
+            className="w-full rounded-full border border-loss-500 bg-card py-3 text-sm font-semibold text-loss-600 hover:bg-loss-50"
           >
             전체 삭제 (사진·결과·가격·판매글)
           </button>
         )}
       </div>
+      </div>
     </main>
+  )
+}
+
+const STEPS = ['사진 올리기', '사진 분석', '목록 확정', '중고 가격', '판매글'] as const
+
+/** 머리 띠 (Stitch 디자인, 2026-11-25). 오늘 남은 분석 횟수를 오른쪽 위에 보여 준다 */
+function DisposalHero({ remaining }: { remaining?: number }) {
+  return (
+    <PageHero
+      feature="disposal"
+      eyebrow="처분 물품 정리"
+      title="매장 사진으로 처분할 물품을 정리해요"
+      lead="AI가 가구·집기 목록 초안을 만들고, 최종 목록과 가격은 사장님이 직접 확정해요"
+      actions={
+        remaining !== undefined && (
+          <span className="tabular rounded-full bg-hero-arc px-4 py-2 font-mono text-sm text-white">
+            오늘 남은 분석 {remaining} / {DAILY_ANALYSIS_LIMIT}장
+          </span>
+        )
+      }
+    />
+  )
+}
+
+/** 다섯 단계 중 지금 단계 표시 (지난 단계는 체크, 지금 단계는 초록 테두리) */
+function StepBar({ current }: { current: number }) {
+  return (
+    <ol aria-label="진행 단계" className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-[var(--radius-panel)] border border-line bg-card px-5 py-4 text-sm">
+      {STEPS.map((label, i) => {
+        const n = i + 1
+        const done = n < current
+        const now = n === current
+        return (
+          <li key={label} aria-current={now ? 'step' : undefined} className="flex items-center gap-2">
+            {i > 0 && <span aria-hidden="true" className={`hidden h-px w-6 sm:block md:w-10 ${done || now ? 'bg-brand-600' : 'bg-line-strong'}`} />}
+            <span
+              className={`flex size-7 shrink-0 items-center justify-center rounded-full font-mono text-xs ${
+                done ? 'bg-brand-600 text-white' : now ? 'border-2 border-brand-600 text-brand-600' : 'bg-raised text-ink-muted'
+              }`}
+            >
+              {done ? <Check size={14} strokeWidth={2.5} aria-hidden="true" /> : n}
+            </span>
+            <span className={now ? 'font-semibold text-brand-600' : done ? 'text-ink' : 'text-ink-muted'}>
+              {label}
+              {done && <span className="sr-only"> (완료)</span>}
+            </span>
+          </li>
+        )
+      })}
+    </ol>
   )
 }

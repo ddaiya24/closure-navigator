@@ -96,41 +96,43 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
   const conservative = scenarios.find((s) => s.key === 'conservative')!
 
   return (
-    <div className="space-y-5">
-      {/* 1. 대표 카드 */}
+    <div className="space-y-6">
+      {/* 1. 대표 카드 (Stitch: 흰 카드 + 초록 테두리, 큰 숫자. 부족하면 빨강) */}
       <section
-        className={`relative overflow-hidden rounded-[var(--radius-card)] p-6 text-white shadow-lg sm:p-8 ${
-          negative ? 'bg-gradient-to-br from-loss-600 to-loss-700' : 'bg-gradient-to-br from-brand-700 to-brand-900'
+        className={`grid gap-6 rounded-[var(--radius-card)] border-2 bg-card p-6 sm:p-8 md:grid-cols-[1fr_auto] ${
+          negative ? 'border-danger' : 'border-brand-600'
         }`}
       >
-        <div className="pointer-events-none absolute -top-16 -right-16 h-56 w-56 rounded-full bg-white/5" />
-        <div className="pointer-events-none absolute -right-4 -bottom-24 h-48 w-48 rounded-full bg-white/5" />
-        <div className="relative">
+        <div>
           <div className="flex flex-wrap items-center gap-2">
-            <p className="text-sm font-medium text-white/80">{netCashLabel(summary.confidence)}</p>
+            <p className="text-lg font-semibold text-ink">{netCashLabel(summary.confidence)}</p>
             {summary.confidence !== 'complete' && (
-              <span className="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium">확정 금액 아님</span>
+              <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">확정 금액 아님</span>
             )}
           </div>
-          <p className="tabular mt-2 text-[34px] leading-tight font-semibold tracking-tight sm:text-5xl">
-            {negative && <span className="mr-2 align-middle text-base font-semibold sm:text-lg">부족액</span>}
+          <p className={`tabular mt-3 font-mono text-[40px] leading-tight font-semibold sm:text-5xl ${negative ? 'text-danger' : 'text-brand-600'}`}>
+            {negative && <span className="mr-2 align-middle font-sans text-lg font-semibold">부족액</span>}
             {formatMoney(Math.abs(summary.netCash), unit)}
           </p>
-          <p className="tabular mt-3 text-[13px] text-white/75">
+          <p className="tabular mt-3 font-mono text-sm text-ink-muted">
             회수·보유 {formatMoney(summary.totalAssets, unit)} − 지출·상환 {formatMoney(summary.totalExpenses, unit)}
           </p>
           {taxPending && (
-            <p className="mt-4 rounded-xl bg-white/10 px-3.5 py-2.5 text-[13px] leading-relaxed text-white/90">
+            <p className="mt-4 rounded-[var(--radius-box)] bg-raised px-4 py-3 text-sm leading-relaxed text-ink-soft">
               예상 납부 세금이 {state.inputs.expenses.estimatedTax === 'unknown' ? '미확정' : '미입력'} 상태라 세금을 차감하기 전 금액입니다.
               실제 남는 현금은 이보다 적을 수 있습니다.
             </p>
           )}
-          {summary.remainingLoan !== null && summary.remainingLoan > 0 && (
-            <p className="mt-3 text-[13px] text-white/75">
-              + 폐업 후에도 계속 상환할 대출 잔액 <strong className="text-white">{formatMoney(summary.remainingLoan, unit)}</strong> (위 금액에 미포함{summary.loanSettlement ? ` · 대출 ${summary.loanSettlement.loans.length}건 상세 계산` : ''})
-            </p>
-          )}
         </div>
+        {summary.remainingLoan !== null && summary.remainingLoan > 0 && (
+          <div className="border-line md:min-w-56 md:border-l md:pl-6">
+            <p className="text-sm font-medium text-ink-soft">폐업 후에도 남는 대출</p>
+            <p className="tabular mt-2 font-mono text-2xl font-semibold text-ink">{formatMoney(summary.remainingLoan, unit)}</p>
+            <p className="mt-1 text-sm text-ink-muted">
+              위 금액에 포함되지 않아요{summary.loanSettlement ? ` · 대출 ${summary.loanSettlement.loans.length}건 상세 계산` : ''}
+            </p>
+          </div>
+        )}
       </section>
 
       {/* 1-1. 날짜별 현금흐름 (잔여 현금 합계와 별도 분석) */}
@@ -242,7 +244,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
         className="group flex w-full flex-col gap-4 rounded-[var(--radius-card)] border border-brand-100 bg-brand-50 p-5 text-left transition-colors hover:border-brand-200 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <div className="flex items-start gap-3">
-          <span className="rounded-xl bg-card p-2.5 text-brand-600 shadow-sm">
+          <span className="rounded-xl bg-card p-2.5 text-brand-600">
             <GitCompareArrows size={20} />
           </span>
           <div>
