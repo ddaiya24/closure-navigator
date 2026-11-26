@@ -1,0 +1,255 @@
+/*
+ * 기능 소개 카드의 움직이는 아이콘 (FeatureIcon.tsx)
+ *
+ * 기본 규칙 = 끝 상태. 움직임 줄이기 설정이면 이 규칙만 적용돼 처음부터 끝 상태로 보인다.
+ * 움직임을 허용한 경우에만(no-preference) data-active가 'true'가 아닐 때 시작 상태로 두고,
+ * 'true'가 되면 transition/animation으로 끝 상태까지 움직인다.
+ */
+
+.icon {
+  display: block;
+  overflow: visible;
+}
+
+.line {
+  stroke: var(--color-line-strong);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.pale {
+  fill: var(--color-brand-100);
+  stroke: var(--color-line-strong);
+  stroke-width: 1.5;
+}
+
+/* ---------- roadmap: 이어진 원 3개가 왼쪽부터 채워짐 ---------- */
+.rmDot {
+  stroke-width: 1.5;
+  fill: var(--color-brand-600);
+  stroke: var(--color-brand-600);
+}
+
+.rmDot3 {
+  fill: var(--color-brand-200);
+  stroke: var(--color-brand-200);
+}
+
+.rmLink {
+  stroke-width: 1.5;
+  stroke: var(--color-brand-600);
+}
+
+.rmLink2 {
+  stroke: var(--color-brand-200);
+}
+
+/* ---------- support: 원 2개가 다가와 겹치고, 겹친 곳만 채워짐 ---------- */
+.spLeft,
+.spRight {
+  transform: translateX(0);
+}
+
+.spOverlap {
+  fill: var(--color-brand-600);
+  opacity: 1;
+}
+
+/* ---------- calendar: 강조 칸이 격자를 따라 이동 ---------- */
+.calCell {
+  fill: var(--color-brand-100);
+}
+
+.calMark {
+  fill: var(--color-brand-600);
+  /* 첫 칸(왼쪽 위) → 오른쪽 → 아래 → 오른쪽: 가운데 줄 마지막 칸에 멈춤 */
+  transform: translate(64px, 32px);
+}
+
+/* ---------- community: 흩어진 원 3개가 가운데로 모임 ---------- */
+.cmTop {
+  fill: var(--color-brand-600);
+}
+
+.cmLeft {
+  fill: var(--color-brand-500);
+}
+
+.cmRight {
+  fill: var(--color-brand-200);
+}
+
+.cmTop,
+.cmLeft,
+.cmRight {
+  transform: translate(0, 0);
+}
+
+/* ---------- finance: 막대 3개가 아래에서 자라남 ---------- */
+.fnBar {
+  fill: var(--color-brand-200);
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(1);
+}
+
+.fnBarTall {
+  fill: var(--color-brand-600);
+}
+
+/* ---------- disposal: 상자 3개가 위에서 떨어져 쌓임 ---------- */
+.dpBox {
+  transform: translateY(0);
+  opacity: 1;
+}
+
+.dpBottom {
+  fill: var(--color-brand-200);
+}
+
+.dpTop {
+  fill: var(--color-brand-600);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* 공통 움직임 */
+  .rmDot,
+  .rmLink,
+  .spLeft,
+  .spRight,
+  .cmTop,
+  .cmLeft,
+  .cmRight,
+  .fnBar,
+  .dpBox {
+    transition-duration: 700ms;
+    transition-timing-function: var(--ease-app);
+  }
+
+  /* roadmap: 150ms 간격으로 왼쪽부터 */
+  .rmDot {
+    transition-property: fill, stroke;
+    transition-duration: 600ms;
+  }
+  .rmLink {
+    transition-property: stroke;
+    transition-duration: 600ms;
+  }
+  .rmLink1 {
+    transition-delay: 75ms;
+  }
+  .rmDot2 {
+    transition-delay: 150ms;
+  }
+  .rmLink2 {
+    transition-delay: 225ms;
+  }
+  .rmDot3 {
+    transition-delay: 300ms;
+  }
+
+  .icon:not([data-active='true']) .rmDot {
+    fill: var(--color-card);
+    stroke: var(--color-line-strong);
+  }
+  .icon:not([data-active='true']) .rmLink {
+    stroke: var(--color-line-strong);
+  }
+
+  /* support: 600ms 동안 다가온 뒤 겹친 곳이 채워짐 */
+  .spLeft,
+  .spRight {
+    transition-property: transform;
+    transition-duration: 600ms;
+  }
+  .spOverlap {
+    transition: opacity 300ms var(--ease-app) 550ms;
+  }
+  .icon:not([data-active='true']) .spLeft {
+    transform: translateX(-18px);
+  }
+  .icon:not([data-active='true']) .spRight {
+    transform: translateX(18px);
+  }
+  .icon:not([data-active='true']) .spOverlap {
+    opacity: 0;
+  }
+
+  /* calendar: 칸 단위로 이동 (keyframes) */
+  .icon:not([data-active='true']) .calMark {
+    transform: translate(0, 0);
+  }
+  .icon[data-active='true'] .calMark {
+    animation: cal-walk 900ms var(--ease-app) both;
+  }
+
+  /* community: 조금씩 늦게 출발 */
+  .cmTop,
+  .cmLeft,
+  .cmRight {
+    transition-property: transform;
+  }
+  .cmLeft {
+    transition-delay: 80ms;
+  }
+  .cmRight {
+    transition-delay: 160ms;
+  }
+  .icon:not([data-active='true']) .cmTop {
+    transform: translate(0, -18px);
+  }
+  .icon:not([data-active='true']) .cmLeft {
+    transform: translate(-23px, 30px);
+  }
+  .icon:not([data-active='true']) .cmRight {
+    transform: translate(23px, 30px);
+  }
+
+  /* finance: 낮은 막대부터 100ms 간격 */
+  .fnBar {
+    transition-property: transform;
+  }
+  .fnBar2 {
+    transition-delay: 100ms;
+  }
+  .fnBar3 {
+    transition-delay: 200ms;
+  }
+  .icon:not([data-active='true']) .fnBar {
+    transform: scaleY(0);
+  }
+
+  /* disposal: 아래 상자부터 200ms 간격으로 떨어짐 */
+  .dpBox {
+    transition-property: transform, opacity;
+    transition-duration: 600ms;
+  }
+  .dpMiddle {
+    transition-delay: 200ms;
+  }
+  .dpTop {
+    transition-delay: 400ms;
+  }
+  .icon:not([data-active='true']) .dpBox {
+    transform: translateY(-40px);
+    opacity: 0;
+  }
+}
+
+@keyframes cal-walk {
+  0%,
+  10% {
+    transform: translate(0, 0);
+  }
+  35%,
+  42% {
+    transform: translate(32px, 0);
+  }
+  65%,
+  72% {
+    transform: translate(32px, 32px);
+  }
+  100% {
+    transform: translate(64px, 32px);
+  }
+}

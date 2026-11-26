@@ -1,0 +1,22 @@
+/*
+ * 스크롤 리빌 (Reveal.tsx): 화면에 들어오면 아래에서 살짝 올라오며 나타난다.
+ * 숨기는 규칙은 움직임을 허용하고(no-preference) 스크립트가 켜져 있을 때만 적용한다.
+ * 움직임 줄이기 설정이거나 스크립트가 꺼져 있으면 처음부터 그대로 보인다.
+ */
+.reveal {
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .reveal {
+    transition:
+      opacity 700ms var(--ease-app),
+      transform 700ms var(--ease-app);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  .reveal[data-revealed='false'] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}

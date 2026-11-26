@@ -1,26 +1,21 @@
 import Link from 'next/link'
-import { FeatureSymbol, type FeatureKey } from '@/components/shared/FeatureSymbol'
-import { STAGES } from '@/lib/roadmap'
+import { FeatureCard, HeroEntrance, HeroPhone, Reveal, type FeatureIconVariant } from '@/components/landing'
+// 미리보기 내용은 서버에서만 만든다 (로드맵·지원제도 데이터를 브라우저 코드에 싣지 않게)
+import { PREVIEW_CONTENT } from '@/components/landing/preview/previewContent'
 import { ROUTES } from '@/lib/shared/routes'
 
 /**
  * 홈 화면 (Stitch 디자인, 2026-11-25). 기능 소개와 각 기능 화면으로 가는 링크만 있다.
+ * 기능 카드 아이콘은 움직이는 FeatureIcon (@/components/landing, 2026-11-26).
  * 진단·저장 같은 기능은 없다: '상황 진단 시작하기'는 로드맵(첫 방문이면 진단 양식이 먼저 나온다)으로 간다.
  */
-const FEATURES: { feature: FeatureKey; href: string; title: string; text: string; first?: boolean }[] = [
+const FEATURES: { feature: FeatureIconVariant; href: string; title: string; text: string; first?: boolean }[] = [
   { feature: 'roadmap', href: ROUTES.roadmap, title: '폐업 로드맵', text: '내 상황에 맞는 절차를 순서대로, 빠짐없이', first: true },
   { feature: 'support', href: ROUTES.supportMatching, title: '지원제도 매칭', text: '받을 수 있는 지원을 조건에 맞춰 찾아드려요' },
   { feature: 'calendar', href: ROUTES.calendar, title: '마감 캘린더', text: '신고·신청 마감일을 한눈에, 놓치지 않게' },
   { feature: 'disposal', href: ROUTES.disposal, title: '물품 정리', text: '매장 사진으로 처분할 집기 목록과 판매글을 정리해요' },
   { feature: 'finance', href: ROUTES.simulator, title: '재무·세금 시뮬레이터', text: '폐업 후 남는 돈과 세금 신고 일정을 계산해요' },
   { feature: 'community', href: ROUTES.community, title: '커뮤니티', text: '물건을 나누고 궁금한 점을 다른 사장님께 물어요' },
-]
-
-const STATS = [
-  { value: `${STAGES.length}단계`, label: '폐업 로드맵' },
-  { value: '맞춤', label: '지원제도 매칭' },
-  { value: 'D-day', label: '마감 캘린더' },
-  { value: '사진', label: '처분 물품 정리' },
 ]
 
 const STEPS = [
@@ -32,77 +27,49 @@ const STEPS = [
 export default function Home() {
   return (
     <>
+      {/*
+        머리 띠: 가운데 1단 (라벨 → 제목 → 부제 → 버튼 → 휴대폰). 글자가 0/100/200/300ms로 나타난 뒤 폰이 아래에서 올라온다.
+        폰은 머리 띠 아래 끝에 걸치고, 아래 약 30%는 다음 섹션(<main>, 위 모서리 40px)이 덮는다.
+        main의 -mt는 폰 높이의 30%: 좁은 화면 폰 540px → 162px, 넓은 화면 627px → 188px (preview/PhoneFrame.tsx 크기와 맞춤)
+      */}
       <section className="relative overflow-hidden bg-hero text-white">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-1/2 size-[1600px] translate-x-[-50%] translate-y-[48%] rounded-full bg-hero-arc"
-        />
-        <div className="relative mx-auto flex max-w-[1120px] flex-col items-center px-6 pt-14 pb-14 text-center md:pt-20 md:pb-16">
-          <span className="mb-6 inline-flex rounded-full border border-on-hero-muted px-4 py-1.5 text-xs font-medium text-on-hero-muted">
+        <HeroEntrance className="relative isolate mx-auto flex max-w-[1120px] flex-col items-center px-6 pt-14 text-center md:pt-20">
+          <span className="hero-enter mb-4 text-sm leading-5 font-medium text-on-hero-muted [--enter-delay:0ms]">
             소상공인 폐업 정리 서비스
           </span>
-          <h1 className="mb-6 text-[32px] leading-[42px] font-bold tracking-[-0.6px] text-balance md:text-[54px] md:leading-[68px] md:tracking-[-1.2px]">
+          <h1 className="hero-enter text-hero-title mb-6 text-balance [--enter-delay:100ms]">
             폐업, 혼자 정리하지 마세요
             <br />
             지금, 폐업 내비게이터에서
           </h1>
-          <p className="mb-10 max-w-xl text-[17px] leading-[27px] text-pretty text-on-hero-muted">
+          <p className="hero-enter mb-10 max-w-xl text-[17px] leading-[28px] text-pretty text-on-hero-muted [--enter-delay:200ms]">
             내 상황에 맞는 폐업 절차와 받을 수 있는 지원제도를 진단 한 번으로 정리해 드려요
           </p>
-          <Link href={ROUTES.roadmap} className="hero-button mb-16 px-8 py-4 text-[15px] md:mb-20">
+          <Link href={ROUTES.roadmap} className="hero-button hero-enter px-8 py-4 text-[15px] [--enter-delay:300ms]">
             상황 진단 시작하기
           </Link>
-          <dl className="grid w-full grid-cols-2 rounded-[20px] border border-brand-500 bg-hero-arc lg:grid-cols-4">
-            {STATS.map((stat, i) => (
-              <div
-                key={stat.label}
-                className={`flex flex-col-reverse items-center gap-1 px-6 py-6 ${i % 2 === 1 ? 'border-l border-brand-500' : ''} ${
-                  i >= 2 ? 'border-t border-brand-500 lg:border-t-0' : ''
-                } ${i === 2 ? 'lg:border-l' : ''}`}
-              >
-                <dt className="text-sm text-on-hero-muted">{stat.label}</dt>
-                <dd className="text-[30px] leading-10 font-bold tabular-nums">{stat.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+          <HeroPhone content={PREVIEW_CONTENT} />
+        </HeroEntrance>
       </section>
 
-      <main>
+      <main className="relative z-10 -mt-[162px] rounded-t-[40px] bg-surface md:-mt-[188px]">
         <section className="mx-auto max-w-[1120px] px-6 pt-20 pb-16 md:pt-24 md:pb-24" aria-labelledby="home-features">
           <div className="mb-12 flex flex-col gap-2 md:mb-14">
-            <h2 id="home-features" className="text-[32px] leading-[42px] font-bold tracking-[-0.5px] md:text-[44px] md:leading-[56px]">
+            <h2 id="home-features" className="text-section-title-lg">
               폐업 내비게이터가 함께하는 일
             </h2>
-            <p className="text-[17px] leading-[27px] text-ink-soft">
+            <p className="text-[17px] leading-[28px] text-ink-soft">
               서류처럼 정확한 절차 안내부터 놓치기 쉬운 지원금 신청까지 차분하게 동행합니다
             </p>
           </div>
-          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {FEATURES.map((f) => (
-              <li key={f.feature}>
-                <Link
-                  href={f.href}
-                  className={`app-focus group relative flex h-full min-h-[320px] flex-col justify-between gap-6 rounded-[20px] border bg-card p-6 transition-colors hover:border-brand-600 ${
-                    f.first ? 'border-brand-600' : 'border-line'
-                  }`}
-                >
-                  {f.first && (
-                    <span className="absolute top-5 right-5 rounded-full bg-brand-600 px-2.5 py-1 text-xs font-medium text-white">
-                      가장 먼저
-                    </span>
-                  )}
-                  <div className={`flex flex-col gap-2 ${f.first ? 'pr-20' : ''}`}>
-                    <h3 className="text-lg font-semibold text-ink">{f.title}</h3>
-                    <p className="text-sm text-ink-muted">{f.text}</p>
-                  </div>
-                  <div className="flex items-center justify-center py-2">
-                    <FeatureSymbol feature={f.feature} />
-                  </div>
-                  <span className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-600 group-hover:text-brand-700">
-                    바로 가기 <span aria-hidden="true">→</span>
-                  </span>
-                </Link>
+          {/* 넓은 화면은 4열: 첫 줄 '폐업 로드맵'(3칸) + 지원제도, 둘째 줄 4장. 중간 폭(2열)은 같은 크기 */}
+          <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
+            {FEATURES.map((f, i) => (
+              <li key={f.feature} className={f.first ? 'lg:col-span-3' : undefined}>
+                {/* 한 줄의 카드가 90ms 간격으로 차례로 나타난다 (첫 줄 0·1번, 둘째 줄 2~5번) */}
+                <Reveal delay={(i < 2 ? i : i - 2) * 90}>
+                  <FeatureCard variant={f.feature} href={f.href} title={f.title} text={f.text} first={f.first} />
+                </Reveal>
               </li>
             ))}
           </ul>
@@ -112,8 +79,11 @@ export default function Home() {
           <ol className="grid gap-8 rounded-[20px] border border-line bg-card p-8 md:grid-cols-3 md:p-10">
             {STEPS.map((step, i) => (
               <li key={step.title} className="flex flex-col gap-2">
-                <span className="font-mono text-[30px] leading-10 font-semibold text-brand-600">{i + 1}</span>
-                <h3 className="text-lg font-semibold text-ink">{step.title}</h3>
+                {/* 단계 번호: 날짜 도장 모양의 테두리 + 글자 규칙의 숫자(Wanted Sans 700) */}
+                <span className="text-figure-xs mb-2 self-start rounded-[4px] border border-line-strong bg-card px-1.5 text-ink-soft">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 className="text-card-title text-ink">{step.title}</h3>
                 <p className="text-sm leading-relaxed text-ink-soft">{step.text}</p>
               </li>
             ))}
@@ -121,10 +91,9 @@ export default function Home() {
         </section>
 
         <section className="mx-auto max-w-[1120px] px-6 pb-20 md:pb-24">
-          <div className="relative overflow-hidden rounded-[20px] bg-hero px-8 py-12 text-white md:px-12 md:py-16">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-24 -bottom-40 size-[420px] rounded-full bg-hero-arc" />
-            <div className="relative flex flex-col items-start gap-8">
-              <h2 className="text-[30px] leading-10 font-bold tracking-[-0.5px] md:text-[44px] md:leading-[56px]">
+          <div className="rounded-[20px] bg-hero px-8 py-12 text-white md:px-12 md:py-16">
+            <div className="flex flex-col items-start gap-8">
+              <h2 className="text-section-title-lg">
                 정리가 끝나야 새로 시작할 수 있어요
               </h2>
               <Link href={ROUTES.roadmap} className="hero-button px-8 py-4 text-[15px]">

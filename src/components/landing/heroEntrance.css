@@ -1,0 +1,49 @@
+/*
+ * 홈 머리 띠 등장 애니메이션 (HeroEntrance.tsx, HeroPhone.tsx).
+ * 라벨 → 제목 → 부제 → 버튼(0/100/200/300ms) 다음, 700ms에 폰이 아래에서 올라온다 (1000ms).
+ * CSS @keyframes + fill-mode both라 서버가 보낸 첫 화면부터 숨김 상태에서 시작한다 (JS가 늦어도 깜빡이지 않음).
+ * 전역 클래스: 화면 글자(서버 컴포넌트)와 폰(클라이언트 컴포넌트)이 함께 쓴다.
+ */
+.hero-enter {
+  animation: hero-enter-fade 600ms var(--ease-app) both;
+  animation-delay: var(--enter-delay, 0ms);
+}
+
+.hero-phone-enter {
+  animation: hero-phone-rise 1000ms var(--ease-app) 700ms both;
+}
+
+@keyframes hero-enter-fade {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-phone-rise {
+  from {
+    opacity: 0;
+    transform: translateY(160px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* 같은 탭에서 이미 본 경우(HeroEntrance가 붙임)와 움직임 줄이기 설정이면 등장 없이 바로 제자리 */
+.hero-entered .hero-enter,
+.hero-entered .hero-phone-enter {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter,
+  .hero-phone-enter {
+    animation: none;
+  }
+}

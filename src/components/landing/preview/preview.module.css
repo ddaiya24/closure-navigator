@@ -1,0 +1,156 @@
+/*
+ * 휴대폰 미리보기 (PhoneFrame.tsx, ProductPreview.tsx, parts/*).
+ * 상태는 data-* 속성으로 받고, 바뀔 때의 움직임만 여기서 정한다.
+ * 움직임 줄이기 설정이면 transition을 끄고 바로 최종 모양을 보여 준다 (맨 아래).
+ */
+
+/* ---------- 휴대폰 프레임: 특정 제품을 본뜨지 않은 단순한 모양 ---------- */
+.phone {
+  /* 폰 바깥 너비와, 화면 안 내용(가로 280px 기준으로 그림)의 축소 비율 */
+  --phone-w: 260px;
+  --phone-scale: calc(240 / 280);
+  position: relative;
+  width: var(--phone-w);
+  border: 10px solid var(--color-ink);
+  border-radius: 48px;
+  background: var(--color-ink);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-ink) 16%, transparent);
+}
+
+@media (min-width: 768px) {
+  .phone {
+    --phone-w: 300px;
+    --phone-scale: 1;
+  }
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 9 / 19.5;
+  overflow: hidden;
+  border-radius: 38px;
+  background: var(--color-surface);
+}
+
+/* 화면 내용은 280 × 607px로 그리고 폰 크기에 맞춰 줄인다 */
+.canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 607px;
+  transform: scale(var(--phone-scale));
+  transform-origin: 0 0;
+}
+
+.camera {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 3;
+  width: 76px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--color-ink);
+  transform: translateX(-50%);
+}
+
+.sideButton {
+  position: absolute;
+  top: 140px;
+  right: -13px;
+  width: 3px;
+  height: 56px;
+  border-radius: 2px;
+  background: var(--color-ink);
+}
+
+/* ---------- 화면 안 스크롤 (600ms) ---------- */
+.scroller {
+  transition: transform 600ms var(--ease-app);
+}
+
+/* ---------- 바텀시트 (500ms) + 뒤 화면 덮개 ---------- */
+.dim {
+  background: color-mix(in srgb, var(--color-ink) 12%, transparent);
+  opacity: 0;
+  transition: opacity 500ms var(--ease-app);
+}
+
+.dim[data-open='true'] {
+  opacity: 1;
+}
+
+.sheet {
+  transform: translateY(100%);
+  transition: transform 500ms var(--ease-app);
+  box-shadow: 0 -1px 2px color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+
+.sheet[data-open='true'] {
+  transform: translateY(0);
+}
+
+/* ---------- 체크 원: 차오르고 체크 표시가 그려진다 (400ms) ---------- */
+.checkCircle {
+  fill: var(--color-card);
+  stroke: var(--color-line-strong);
+  transition:
+    fill 400ms var(--ease-app),
+    stroke 400ms var(--ease-app);
+}
+
+.checkMark {
+  stroke: var(--color-card);
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  transition: stroke-dashoffset 250ms var(--ease-app) 150ms;
+}
+
+[data-checked='true'] .checkCircle {
+  fill: var(--color-brand-600);
+  stroke: var(--color-brand-600);
+}
+
+[data-checked='true'] .checkMark {
+  stroke-dashoffset: 0;
+}
+
+.taskName {
+  color: var(--color-ink);
+  transition: color 400ms var(--ease-app);
+}
+
+[data-checked='true'] .taskName {
+  color: var(--color-ink-muted);
+}
+
+/* ---------- 진행률 바 (600ms) ---------- */
+.progressFill {
+  transition: width 600ms var(--ease-app);
+}
+
+/* ---------- 날짜 도장: 찍히듯 (250ms) ---------- */
+.stamp {
+  transition:
+    opacity 250ms var(--ease-app),
+    transform 250ms var(--ease-app);
+}
+
+.stamp[data-stamped='false'] {
+  opacity: 0;
+  transform: scale(1.12) rotate(-4deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroller,
+  .dim,
+  .sheet,
+  .checkCircle,
+  .checkMark,
+  .taskName,
+  .progressFill,
+  .stamp {
+    transition: none;
+  }
+}
