@@ -33,7 +33,7 @@ export default function Home() {
         main의 -mt는 폰 높이의 30%: 좁은 화면 폰 540px → 162px, 넓은 화면 627px → 188px (preview/PhoneFrame.tsx 크기와 맞춤)
       */}
       <section className="relative overflow-hidden bg-hero text-white">
-        <HeroEntrance className="relative isolate mx-auto flex max-w-[1120px] flex-col items-center px-6 pt-14 text-center md:pt-20">
+        <HeroEntrance className="relative isolate mx-auto flex max-w-[1120px] flex-col items-center px-6 pt-10 text-center md:pt-12">
           <span className="hero-enter mb-4 text-sm leading-5 font-medium text-on-hero-muted [--enter-delay:0ms]">
             소상공인 폐업 정리 서비스
           </span>

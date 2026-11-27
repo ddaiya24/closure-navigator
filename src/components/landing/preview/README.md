@@ -12,7 +12,7 @@ preview/
   usePreviewPlayer.ts 장면을 시간에 따라 재생하는 훅 (재생·일시정지·처음부터)
   ProductPreview.tsx  상태를 받아 폰 화면 내용만 그린다 (가로 280 × 세로 607px 기준)
   PhoneFrame.tsx      CSS로 그린 단순한 휴대폰 프레임 (children을 화면에 넣음)
-  HeroPhone.tsx       홈 화면용: 등장 애니메이션 → 재생, 패럴랙스, 예시 라벨, 멈추기/재생 버튼
+  HeroPhone.tsx       홈 화면용: 등장 애니메이션 → 재생, 패럴랙스 (예시 라벨·멈추기 버튼은 2026-11-27에 뺐다)
   parts/              상태 표시줄, 상단바, 진행률 바, 체크 원, 날짜 도장, 할 일 줄, 지원제도 바텀시트
   preview.module.css  프레임 모양과 움직임 (체크 400ms, 진행률 600ms, 도장 250ms, 스크롤 600ms, 바텀시트 500ms)
 ../HeroEntrance.tsx, ../heroEntrance.css   머리 띠 등장 애니메이션 (글자 0/100/200/300ms → 700ms에 폰 1000ms)
@@ -32,7 +32,7 @@ preview/
 - 이 파일은 로드맵·지원제도 데이터를 읽으므로 **서버에서만 import** 한다 (`src/app/page.tsx`가 `PREVIEW_CONTENT`를 만들어
   `<HeroPhone content={…} />`로 넘김). 브라우저 컴포넌트에서 import하면 그 데이터 전체가 브라우저 코드에 실린다.
 - 할 일 `id`(t1, t2 …)는 `previewScript.ts`의 `taskId`와 맞춰야 한다.
-- 금액·날짜는 모두 예시다. 폰 옆에 '예시 화면' 라벨이 붙어 있다.
+- 금액·날짜는 모두 예시다. 화면 읽기 프로그램용 숨김 문장에 예시임을 밝힌다.
 
 ## 장면 추가·삭제 — `previewScript.ts`
 
@@ -82,7 +82,7 @@ props를 단순하게 두었으니, 앱 쪽에서 공개 API로 내보내면 아
   새로고침은 새 페이지 로드라 다시 올라온다. 저장소를 쓸 수 없으면 늘 올라온다
 - 폰이 화면에 20% 이상 보일 때만 재생, 화면 밖이거나 탭이 숨겨지면 일시정지
 - 스크롤하면 폰이 위로 최대 40px 올라오는 패럴랙스 (등장은 바깥 래퍼, 패럴랙스는 안쪽 래퍼로 나눠 transform이 겹치지 않게)
-- 움직임 줄이기 설정: 등장·패럴랙스·재생 없이 `STILL_SCENE_INDEX` 정지 화면, 멈추기 버튼 숨김
+- 움직임 줄이기 설정: 등장·패럴랙스·재생 없이 `STILL_SCENE_INDEX` 정지 화면
 - 폰은 장식(`aria-hidden`)이고, 화면 읽기 프로그램에는 `HeroPhone`의 숨김 문장 한 줄로 설명한다
 - 머리 띠와 다음 섹션의 겹침: `src/app/page.tsx`의 `<main>` `-mt-[162px] md:-mt-[188px]` = 폰 높이(540 / 627px)의 30%.
   폰 크기(`preview.module.css`의 `--phone-w`)를 바꾸면 이 값도 함께 바꾼다
