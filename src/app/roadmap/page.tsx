@@ -3,7 +3,7 @@ import { RoadmapWithSupport } from '@/components/support'
 import { loadStructuredPrograms } from '@/lib/support/server/loadStructuredPrograms'
 
 export const metadata: Metadata = {
-  title: '폐업 로드맵 · 폐업 내비게이터',
+  title: '폐업 로드맵 · Feather Close',
 }
 
 export default async function Page() {

@@ -3,7 +3,7 @@ import { SupportPage } from '@/components/support'
 import { loadStructuredPrograms } from '@/lib/support/server/loadStructuredPrograms'
 
 export const metadata: Metadata = {
-  title: '지원제도 매칭 · 폐업 내비게이터',
+  title: '지원제도 매칭 · Feather Close',
 }
 
 export default async function Page() {

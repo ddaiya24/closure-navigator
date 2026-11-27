@@ -2,6 +2,16 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-27 · feature/rebrand-feather-close — 브랜드명 '폐업 내비게이터' → 'Feather Close' (문구·로고만, 기능·레이아웃 변경 없음)
+- `src/components/shared/AppNav.tsx`: 왼쪽 브랜드를 lucide `Feather` 아이콘(18px, 장식) + 'Feather Close'로. 헤더 높이·색·메뉴 배치는 그대로
+- `src/app/layout.tsx`: 기본 탭 제목 'Feather Close | 소상공인을 위한 폐업 정리 서비스'
+- 페이지별 탭 제목의 서비스 이름만 교체: `roadmap`·`support`·`finance`·`disposal`·`calendar`의 `page.tsx` ('… · Feather Close')
+- `src/app/page.tsx` 홈 문구: 라벨 '소상공인을 위한 폐업 정리 서비스', 제목 '폐업의 끝을, 조금 더 가볍게',
+  설명 '복잡한 폐업 절차부터 재무·세금, 지원제도까지 Feather Close가 새로운 시작을 함께 준비합니다.', 머리 띠 버튼 '내 폐업 계획 시작하기',
+  'Feather Close가 함께하는 일', 바닥글. 설명이 넓은 화면에서 한 줄이 되도록 md 이상 최대 폭 720px
+- `src/components/landing/preview/previewContent.ts`: 휴대폰 목업 앱 바 글자만 'Feather Close'
+- 바꾸지 않음: 저장소·폴더·패키지 이름, API·환경변수, README·CLAUDE.md 등 개발 문서, 홈 아래쪽 '상황 진단 시작하기' 버튼
+
 ## 2026-11-26 · feature/design — 홈 외 화면 unslop 다듬기 (사용자가 고른 11가지, 기능·데이터 변경 없음)
 - 공통: 화면 머리 띠 제목 위 알약 라벨 → 조용한 연초록 글자 (`globals.css`의 `.page-hero__eyebrow`)
 - 글자 기호 → lucide 아이콘: 지원제도 펼치기 ▾ → ChevronDown, 로드맵 상세·변경 알림·지원제도 링크의 → → ArrowRight,

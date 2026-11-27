@@ -35,7 +35,7 @@ const sourceCodePro = Source_Code_Pro({
 })
 
 export const metadata: Metadata = {
-  title: '폐업 내비게이터',
+  title: 'Feather Close | 소상공인을 위한 폐업 정리 서비스',
   description: '폐업할 때 해야 할 일을 순서와 마감일에 맞춰 안내해요.',
   icons: { icon: '/favicon.svg' },
 }

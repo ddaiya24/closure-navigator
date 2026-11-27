@@ -83,7 +83,7 @@ function buildContent(): PreviewContent {
 
   return {
     statusTime: '9:41',
-    appBar: { logo: '폐업 내비게이터' },
+    appBar: { logo: 'Feather Close' },
     title: '나의 폐업 로드맵',
     stageNames,
     initialStage: Math.min(2, stageNames.length),
