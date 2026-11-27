@@ -106,7 +106,7 @@ export function LoanSettlementSection({ finance }: { finance: FinanceController 
           )}
 
           {settlement.loans.length > 0 && (
-            <div className="grid gap-4 lg:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {settlement.loans.map((loan, i) => (
                 <LoanCard
                   key={loan.id}

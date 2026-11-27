@@ -36,7 +36,7 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
       title="팀 모듈 연동 데이터"
       subtitle="사진 인식(집기 처분)과 지원제도 매칭 결과를 재무 계산에 반영해요. 단독 테스트용 샘플을 불러올 수 있어요."
     >
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-2xl border border-line p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="text-card-title flex items-center gap-1.5 text-ink">

@@ -75,7 +75,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
   return (
     <div className="space-y-5">
       <Card icon={<Building2 size={18} />} title="사업장 기본정보" subtitle="선택한 정보에 따라 입력 항목과 세금 안내가 달라져요.">
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <Field label="사업자 유형">
             <SegmentedControl ariaLabel="사업자 유형" value={profile.businessType} options={BUSINESS_TYPES} onChange={(v) => actions.setProfile({ businessType: v })} />
           </Field>
@@ -118,7 +118,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card
           icon={<Wallet size={18} className="text-gain-600" />}
           title="회수·보유 자금"
