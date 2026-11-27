@@ -139,7 +139,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       <CashFlowCard finance={finance} onNavigateInput={() => onNavigate('input')} />
 
       {/* 2. 회수 / 지출 요약 */}
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <Card
           icon={<TrendingUp size={18} className="text-gain-600" />}
           title="예상 회수·보유 자금"

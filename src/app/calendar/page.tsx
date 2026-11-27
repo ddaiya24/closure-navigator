@@ -3,7 +3,7 @@ import { CalendarWithSupport } from '@/components/support'
 import { loadStructuredPrograms } from '@/lib/support/server/loadStructuredPrograms'
 
 export const metadata: Metadata = {
-  title: '일정 캘린더 · 폐업 내비게이터',
+  title: '일정 캘린더 · Feather Close',
 }
 
 export default async function Page() {

@@ -33,20 +33,18 @@ export default function Home() {
         main의 -mt는 폰 높이의 30%: 좁은 화면 폰 540px → 162px, 넓은 화면 627px → 188px (preview/PhoneFrame.tsx 크기와 맞춤)
       */}
       <section className="relative overflow-hidden bg-hero text-white">
-        <HeroEntrance className="relative isolate mx-auto flex max-w-[1120px] flex-col items-center px-6 pt-14 text-center md:pt-20">
+        <HeroEntrance className="relative isolate mx-auto flex max-w-[1120px] flex-col items-center px-6 pt-12 text-center md:pt-16">
           <span className="hero-enter mb-4 text-sm leading-5 font-medium text-on-hero-muted [--enter-delay:0ms]">
-            소상공인 폐업 정리 서비스
+            소상공인을 위한 폐업 정리 서비스
           </span>
           <h1 className="hero-enter text-hero-title mb-6 text-balance [--enter-delay:100ms]">
-            폐업, 혼자 정리하지 마세요
-            <br />
-            지금, 폐업 내비게이터에서
+            폐업의 끝을, 조금 더 가볍게
           </h1>
-          <p className="hero-enter mb-10 max-w-xl text-[17px] leading-[28px] text-pretty text-on-hero-muted [--enter-delay:200ms]">
-            내 상황에 맞는 폐업 절차와 받을 수 있는 지원제도를 진단 한 번으로 정리해 드려요
+          <p className="hero-enter mb-10 max-w-xl text-[17px] md:max-w-[720px] leading-[28px] text-pretty text-on-hero-muted [--enter-delay:200ms]">
+            복잡한 폐업 절차부터 재무·세금, 지원제도까지 Feather Close가 새로운 시작을 함께 준비합니다.
           </p>
           <Link href={ROUTES.roadmap} className="hero-button hero-enter px-8 py-4 text-[15px] [--enter-delay:300ms]">
-            상황 진단 시작하기
+            내 폐업 계획 시작하기
           </Link>
           <HeroPhone content={PREVIEW_CONTENT} />
         </HeroEntrance>
@@ -56,7 +54,7 @@ export default function Home() {
         <section className="mx-auto max-w-[1120px] px-6 pt-20 pb-16 md:pt-24 md:pb-24" aria-labelledby="home-features">
           <div className="mb-12 flex flex-col gap-2 md:mb-14">
             <h2 id="home-features" className="text-section-title-lg">
-              폐업 내비게이터가 함께하는 일
+              Feather Close가 함께하는 일
             </h2>
             <p className="text-[17px] leading-[28px] text-ink-soft">
               서류처럼 정확한 절차 안내부터 놓치기 쉬운 지원금 신청까지 차분하게 동행합니다
@@ -106,7 +104,7 @@ export default function Home() {
 
       <footer className="border-t border-line">
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-6 py-8 text-sm text-ink-muted md:flex-row md:justify-between">
-          <span>폐업 내비게이터 · 소상공인 폐업·재기 지원 안내</span>
+          <span>Feather Close · 소상공인 폐업·재기 지원 안내</span>
           <span>안내는 참고용이며, 최종 기한과 조건은 관할 기관에서 확인해 주세요</span>
         </div>
       </footer>

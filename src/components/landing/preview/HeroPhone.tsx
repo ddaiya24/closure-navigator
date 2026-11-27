@@ -18,8 +18,8 @@ const PARALLAX_RATE = 0.08
  * - 등장: 바깥 래퍼가 아래에서 올라온다 (heroEntrance.css). 끝나면(animationend) 장면 재생 시작
  * - 패럴랙스: 안쪽 래퍼에 따로 적용해 등장 transform과 겹치지 않게 한다 (움직임 줄이기면 고정)
  * - 폰은 장식(aria-hidden)이고, 화면 읽기 프로그램에는 숨김 문장 하나로 설명한다
- * - 멈추기/재생 버튼과 '예시 화면' 라벨은 넓은 화면에서 폰 오른쪽 옆, 좁은 화면에서 폰 위 오른쪽
- *   (폰 아래 30%는 다음 섹션에 가려지므로 그 바깥에 둔다)
+ * - '예시 화면' 라벨과 멈추기/재생 버튼은 두지 않는다 (2026-11-27). 움직임 줄이기 설정이면 정지 화면만 보인다.
+ * - 원호는 머리 띠 글자·버튼과 겹치지 않도록 버튼 아래에서 시작하게 중심을 폰 중간보다 아래에 둔다.
  */
 export function HeroPhone({ content }: { content: PreviewContent }) {
   const { skipped, markSeen } = useHeroEntrance()
@@ -28,7 +28,7 @@ export function HeroPhone({ content }: { content: PreviewContent }) {
   const parallaxRef = useRef<HTMLDivElement>(null)
 
   const initial = useMemo(() => initialPreviewState(content, PREVIEW_SCRIPT), [content])
-  const { ref, state, playing, animated, play, pause } = usePreviewPlayer<HTMLDivElement>({
+  const { ref, state } = usePreviewPlayer<HTMLDivElement>({
     script: PREVIEW_SCRIPT,
     initial,
     restMs: LOOP_REST_MS,
@@ -79,10 +79,10 @@ export function HeroPhone({ content }: { content: PreviewContent }) {
 
   return (
     <div className="relative mx-auto mt-14 w-[260px] md:mt-16 md:w-[300px]">
-      {/* 원호: 중심이 폰 뒤. -z-10 + 부모 isolate로 글자·버튼보다 아래 층 */}
+      {/* 원호: 중심이 폰 뒤. -z-10 + 부모 isolate로 글자·버튼보다 아래 층. 위 끝이 버튼보다 아래에 오도록 중심을 내림 */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-[48%] left-1/2 -z-10 size-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-hero-arc md:size-[900px]"
+        className="pointer-events-none absolute top-[54%] left-1/2 md:top-[66%] -z-10 size-[640px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-hero-arc md:size-[900px]"
       />
       <p className="sr-only">휴대폰 화면에서 폐업 로드맵의 할 일이 하나씩 완료되고 맞춤 지원제도가 추천되는 예시</p>
 
@@ -98,22 +98,6 @@ export function HeroPhone({ content }: { content: PreviewContent }) {
             <PhoneFrame>
               <ProductPreview content={content} state={state} />
             </PhoneFrame>
-          </div>
-
-          <div className="absolute right-0 bottom-full mb-3 flex items-center gap-2 md:top-[38%] md:right-auto md:bottom-auto md:left-full md:mb-0 md:ml-6 md:flex-col md:items-start">
-            <span className="rounded-full border border-on-hero-muted px-2.5 py-0.5 text-[11px] leading-4 whitespace-nowrap text-on-hero-muted">
-              예시 화면
-            </span>
-            {animated && (
-              <button
-                type="button"
-                onClick={playing ? pause : play}
-                aria-label={playing ? '예시 화면 움직임 멈추기' : '예시 화면 움직임 재생'}
-                className="app-focus inline-flex min-h-8 items-center rounded-full border border-on-hero-muted px-3.5 font-display text-[12px] font-semibold whitespace-nowrap text-on-hero-muted transition-colors hover:bg-hero-arc hover:text-white"
-              >
-                {playing ? '멈추기' : '재생'}
-              </button>
-            )}
           </div>
         </div>
       </div>

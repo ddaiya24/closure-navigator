@@ -56,7 +56,7 @@ export function CashFlowChart({
   const ticks = data.length <= 7 ? [...new Set(data.map((d) => d.x))] : undefined
 
   return (
-    <div className="h-64 w-full sm:h-80" role="img" aria-label="날짜별 예상 현금 잔액 그래프">
+    <div className="h-64 w-full sm:h-80 [&_[tabindex='-1']:focus]:outline-none" role="img" aria-label="날짜별 예상 현금 잔액 그래프">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 22, right: 12, bottom: 4, left: 0 }}>
           <CartesianGrid vertical={false} stroke={colors.line} />

@@ -92,7 +92,7 @@ const axisProps = {
 export function ScenarioNetCashChart({ results, unit }: { results: ScenarioResult[]; unit: DisplayUnit }) {
   const data = results.map((r) => ({ ...r, label: r.label }))
   return (
-    <div className="h-64 w-full sm:h-72">
+    <div className="h-64 w-full sm:h-72 [&_[tabindex='-1']:focus]:outline-none">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 28, right: 8, bottom: 4, left: 0 }} barCategoryGap="28%">
           <CartesianGrid vertical={false} stroke={colors.line} strokeDasharray="0" />
@@ -121,7 +121,7 @@ export function ScenarioNetCashChart({ results, unit }: { results: ScenarioResul
 /** 시나리오별 회수 자금 vs 지출 비교 */
 export function ScenarioFlowChart({ results, unit }: { results: ScenarioResult[]; unit: DisplayUnit }) {
   return (
-    <div className="h-64 w-full sm:h-72">
+    <div className="h-64 w-full sm:h-72 [&_[tabindex='-1']:focus]:outline-none">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={results} margin={{ top: 8, right: 8, bottom: 4, left: 0 }} barGap={2} barCategoryGap="24%">
           <CartesianGrid vertical={false} stroke={colors.line} />

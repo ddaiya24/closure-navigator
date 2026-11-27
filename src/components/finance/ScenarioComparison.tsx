@@ -125,7 +125,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
         ))}
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card icon={<BarChart3 size={18} />} title="시나리오별 예상 잔여 현금" subtitle="음수(부족)는 붉은색으로 표시돼요.">
           <ScenarioNetCashChart results={scenarios} unit={unit} />
         </Card>
@@ -264,7 +264,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
         </div>
       </Card>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card icon={<Zap size={18} />} title="결과에 가장 큰 영향을 주는 변수" subtitle="낙관~보수 시나리오 사이 잔여 현금 변동폭">
           <ul className="space-y-3">
             {impacts.map((imp, i) => (
