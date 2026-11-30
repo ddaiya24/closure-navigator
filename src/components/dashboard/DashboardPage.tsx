@@ -119,7 +119,8 @@ function WithRoadmap({
         percent: view.overall.percent,
         done: view.overall.done,
         total: view.overall.total,
-        dueSoon: view.thisWeek.length,
+        // 로드맵 요약 카드와 같은 '마감 임박' (이번 주 할 일 중 꼭 지켜야 하는 기한, 2026-11-30)
+        dueSoon: view.urgent.length,
         overdueRequired: overdue.required,
         overdueRecommended: overdue.recommended,
       },

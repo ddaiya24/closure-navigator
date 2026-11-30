@@ -25,6 +25,10 @@ src/components/roadmap/         화면 ('use client' 경계)
 ├── StatusCheckbox.tsx          누르면 완료/미완료. 진행 중 = 반쯤 찬 원, 해당 없음 = 회색 대시 (진짜 체크박스라 Tab·Space 가능)
 ├── StatusMenu.tsx              '⋯' → 진행 중·해당 없음 (지금 상태를 다시 고르면 해제 → 미완료). ↑↓·Esc 지원
 ├── StatusSelect.tsx            네 가지 상태 선택 (상세 패널에서만 씀)
+├── StageSection.tsx            단계 카드. 머리 한 줄(번호·이름·✓ 완료·진행률·n/m·가까운 마감)을 누르면 펼치고 접는다
+├── ItemFilterBar.tsx           [전체] [미완료] [이번 주] [마감 임박] (개수는 요약 카드와 같은 계산)
+├── ScrollTopButton.tsx         '맨 위로' (페이지가 화면 두 배보다 길고 한 화면 이상 내려왔을 때만)
+├── hooks/useStageView.ts       접기 기록·필터·#rm-item-○○로 이동(그 단계를 펼치고 스크롤)
 ├── …                           요약, 단계, 상세 패널, 모달 등 화면 조각
 ├── hooks/                      React 훅 (저장소·로직을 화면에 연결, useHydrated)
 └── styles/                     roadmap.css (rm- 접두사), diagnosisForm.css (rm-df- 접두사)
@@ -36,12 +40,14 @@ src/lib/roadmap/                React에 의존하지 않는 로직 (서버에�
 │   ├── buildRoadmap.ts         진단 기반 항목 필터링 + extraItems 합치기 + 의존 관계 정리
 │   ├── dependencies.ts         완료 전 선행 항목 검사 (checkDependencies)
 │   ├── progress.ts             진행 상태 타입과 상태 변경
+│   ├── stageView.ts            현재 단계·완료 단계·펼침 규칙·가까운 마감·필터(이번 주/마감 임박)
 │   ├── quickStatus.ts          체크박스·'⋯' 메뉴로 바꿀 다음 상태, 체크박스 모양 (상태 값·저장 형식은 그대로)
 │   ├── stats.ts                진행률, 이번 주 할 일, 마감 지남(필수/권장 구분), 일정 변경으로 새로 지난 항목
 │   ├── linkedFeature.ts        다른 기능 이동 주소·버튼 문구 (routes.ts 사용)
 │   ├── format.ts               날짜·D-day 표시 문구
 │   └── diagnosisFormModel.ts   진단 폼 입력 규칙
 ├── store/progressStore.ts      진행 상태 저장소 (localStorage, 호출 시점에만 접근해 서버에서도 안전)
+├── store/stageOpenStore.ts     펼치고 접은 단계 기록 (closure-navigator:roadmap-stage-open:v1, 진행 상태와 다른 키)
 └── __tests__/                  Vitest
 ```
 

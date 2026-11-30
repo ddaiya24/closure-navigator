@@ -12,15 +12,19 @@ import { ItemDetailPanel } from './ItemDetailPanel'
 import { OverdueListModal } from './OverdueListModal'
 import { RoadmapSummary } from './RoadmapSummary'
 import { ScheduleChangeNotice } from './ScheduleChangeNotice'
+import { ItemFilterBar } from './ItemFilterBar'
+import { ScrollTopButton } from './ScrollTopButton'
 import { StageSection } from './StageSection'
 import { useHydrated } from './hooks/useHydrated'
 import { useRoadmapInteractions } from './hooks/useRoadmapInteractions'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { useRoadmapView } from './hooks/useRoadmapView'
 import { useScheduleChangeNotice } from './hooks/useScheduleChangeNotice'
+import { useStageView } from './hooks/useStageView'
 import type { RoadmapItem } from '@/lib/roadmap/data/types'
 import type { RelatedLinks } from '@/lib/roadmap/logic/relatedLinks'
 import { getCheckedItems, getItemStatus } from '@/lib/roadmap/logic/progress'
+import { findNearestDeadline, isStageComplete } from '@/lib/roadmap/logic/stageView'
 import { countOverdueByLevel } from '@/lib/roadmap/logic/stats'
 import './styles/roadmap.css'
 
@@ -158,6 +162,9 @@ function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relat
   const ui = useRoadmapInteractions(view.items, progress, setStatus)
   const notice = useScheduleChangeNotice(diagnosis, view.groups, progress, view.overdueIds)
   const stages = new Map(view.groups.map((group) => [group.stage.id as string, group.stage]))
+  const stageView = useStageView(view.groups, view.items, progress, view.dueSoonIds, view.urgentIds)
+  // 필터 중: 맞는 단계만 펼쳐서 맞는 항목만 / 아니면 모든 단계를 접기 규칙대로
+  const shown = stageView.filtered ?? view.groups.map((group) => ({ group, items: group.items }))
 
   const openItem = ui.openItemId ? view.items.find((item) => item.id === ui.openItemId) : undefined
 
@@ -170,15 +177,27 @@ function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relat
         closureDate={diagnosis.closureDate}
         overall={view.overall}
         thisWeek={view.thisWeek}
+        urgentCount={view.urgent.length}
         overdueCounts={countOverdueByLevel(view.overdue)}
         today={view.today}
         onChangeClosureDate={onChangeClosureDate}
+        onRevealItem={stageView.revealItem}
       />
-      {view.groups.map((group) => (
+      <ItemFilterBar value={stageView.filter} counts={stageView.counts} onChange={stageView.setFilter} />
+      {shown.length === 0 && (
+        <p className="rm-card rm-filter-empty" role="status">
+          해당하는 할 일이 없어요
+        </p>
+      )}
+      {shown.map(({ group, items }) => (
         <StageSection
           key={group.stage.id}
           stage={group.stage}
-          items={group.items}
+          items={items}
+          open={stageView.filtered ? true : stageView.isOpen(group.stage.id)}
+          complete={isStageComplete(group.items, progress)}
+          nearest={findNearestDeadline(group.items, progress, view.deadlines)}
+          onToggle={stageView.filtered ? undefined : () => stageView.toggle(group.stage.id)}
           rate={view.stageProgress.get(group.stage.id)}
           progress={progress}
           deadlines={view.deadlines}
@@ -232,6 +251,8 @@ function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relat
           onClose={ui.cancelDone}
         />
       )}
+
+      <ScrollTopButton />
     </>
   )
 }

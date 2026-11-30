@@ -377,18 +377,55 @@
   padding-bottom: 8px;
 }
 
-.rm-stage__head {
+/* 접힌 단계: 머리 한 줄만 (2026-11-30) */
+.rm-stage--closed {
+  padding-block: 8px;
+}
+
+.rm-stage__heading {
+  margin: 0;
+}
+
+/* 머리 줄: 단계 번호·이름·(완료) | 진행률 막대·3/5 | 가까운 마감 | ⌄ */
+.rm-stage__toggle {
   display: grid;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 -8px;
+  padding: 8px;
+  width: calc(100% + 16px);
+  border: 0;
+  border-radius: var(--radius-box);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+button.rm-stage__toggle {
+  cursor: pointer;
+}
+
+button.rm-stage__toggle:hover {
+  background: var(--rm-bg);
+}
+
+button.rm-stage__toggle:focus-visible {
+  outline: 3px solid var(--rm-accent);
+  outline-offset: 0;
+}
+
+.rm-stage__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  min-width: 0;
 }
 
 .rm-stage__title {
   @apply text-section-title;
-  margin: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
 }
 
 .rm-stage__order {
@@ -396,11 +433,173 @@
   color: var(--rm-accent);
 }
 
+.rm-stage__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--rm-accent-soft);
+  color: var(--rm-accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
 .rm-stage__rate {
+  grid-column: 1 / -1;
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: minmax(80px, 1fr) auto;
   align-items: center;
   gap: 12px;
+}
+
+/* 머리 줄 안의 막대는 span이라 블록으로 (그래야 높이·너비가 적용된다) */
+.rm-stage__rate .rm-bar,
+.rm-stage__rate .rm-bar__fill {
+  display: block;
+}
+
+.rm-stage__count {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--rm-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rm-stage__next {
+  grid-column: 1;
+  font-size: 15px;
+  color: var(--rm-muted);
+  white-space: nowrap;
+}
+
+.rm-stage__next-label {
+  font-weight: 500;
+}
+
+.rm-stage__next-dday {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--rm-ink);
+}
+
+.rm-stage__chevron {
+  grid-column: 2;
+  grid-row: 1;
+  color: var(--rm-muted);
+  transition: transform 150ms var(--ease-app);
+}
+
+.rm-stage__toggle[aria-expanded='true'] .rm-stage__chevron {
+  transform: rotate(180deg);
+}
+
+@media (min-width: 720px) {
+  /* 넓은 화면은 한 줄: 이름 | 막대 | 3/5 | 가까운 마감 | ⌄ */
+  .rm-stage__toggle {
+    grid-template-columns: minmax(0, 1fr) minmax(140px, 220px) auto auto;
+  }
+
+  .rm-stage__rate {
+    grid-column: auto;
+  }
+
+  .rm-stage__next {
+    grid-column: auto;
+  }
+
+  .rm-stage__chevron {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* ───────── 할 일 필터 ───────── */
+
+.rm-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rm-filter__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--rm-surface);
+  color: var(--rm-muted);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rm-filter__button:hover {
+  color: var(--rm-ink);
+}
+
+.rm-filter__button[aria-pressed='true'] {
+  border-color: var(--rm-accent);
+  background: var(--rm-accent);
+  color: var(--rm-surface);
+}
+
+.rm-filter__button:focus-visible {
+  outline: 3px solid var(--rm-accent);
+  outline-offset: 2px;
+}
+
+.rm-filter__count {
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+
+.rm-filter-empty {
+  margin: 0;
+  text-align: center;
+  color: var(--rm-muted);
+}
+
+/* ───────── 맨 위로 ───────── */
+
+.rm-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 8;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--rm-line);
+  border-radius: 999px;
+  background: var(--rm-surface);
+  color: var(--rm-ink);
+  box-shadow: 0 6px 20px rgb(13 51 38 / 0.14);
+  cursor: pointer;
+}
+
+.rm-to-top:hover {
+  background: var(--rm-bg);
+}
+
+.rm-to-top:focus-visible {
+  outline: 3px solid var(--rm-accent);
+  outline-offset: 2px;
+}
+
+/* 좁은 화면: 앱 하단 탭 바(높이 4rem, src/components/shared/MobileTabBar.tsx) 위에 */
+@media (max-width: 767px) {
+  .rm-to-top {
+    right: 16px;
+    bottom: calc(4rem + env(safe-area-inset-bottom) + 16px);
+  }
 }
 
 .rm-stage__items {

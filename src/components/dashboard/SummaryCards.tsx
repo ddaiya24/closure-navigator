@@ -12,7 +12,7 @@ export interface RoadmapOverview {
   percent: number
   done: number
   total: number
-  /** 이번 주(오늘~7일) 마감인 할 일 */
+  /** 마감 임박: 오늘~7일 안에 꼭 지켜야 하는 기한이 있는 할 일 (권장 시점 제외, 로드맵 요약 카드와 같은 값) */
   dueSoon: number
   /** 꼭 지켜야 하는 기한이 지난 할 일 */
   overdueRequired: number

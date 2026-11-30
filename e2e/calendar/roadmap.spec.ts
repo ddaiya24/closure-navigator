@@ -8,7 +8,7 @@ test('actual roadmap dates, original-ID progress, diagnosis filtering, no duplic
   await page.goto('/calendar')
   await page.evaluate(data=>localStorage.setItem('closure-navigator:diagnosis:v1',JSON.stringify(data)),diagnosis)
   await page.reload()
-  const roadmap=await context.newPage();await roadmap.goto('/roadmap')
+  const roadmap=await context.newPage();await roadmap.goto('/roadmap#rm-item-report.business-closure')
   await expect(roadmap.locator('#rm-item-report\\.business-closure')).toBeVisible()
   // Bring every imported event into view without choosing an artificial calendar date.
   await page.locator('#add').click();await page.locator('dialog input[name=date]').fill('2026-12-28');await page.getByRole('button',{name:'취소',exact:true}).click()

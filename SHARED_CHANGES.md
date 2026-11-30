@@ -2,6 +2,16 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-30 · feature/roadmap-ux — 로드맵 단계 접기와 할 일 필터 (캘린더 e2e 주소·대시보드 '마감 임박' 수정)
+- 로드맵은 이제 현재 단계(끝나지 않은 항목이 있는 가장 앞 단계)만 펼치고 나머지는 접는다. 접힌 단계의 항목 줄(`#rm-item-…`)은 화면에 없다.
+  주소 `/roadmap#rm-item-○○`로 열면 그 단계를 펼치고 그 줄로 스크롤한다 (캘린더 '로드맵에서 보기'가 이 주소를 쓴다)
+- '마감 임박' 정의: 이번 주(오늘~7일) 할 일 중 꼭 지켜야 하는 기한만 (권장 시점 제외). 전에는 이번 주 할 일 전체 수였다.
+  로드맵 요약 카드·필터·대시보드 '나의 폐업 로드맵' 카드가 같은 값(`useRoadmapView().urgent`)을 쓴다
+- 캘린더 담당 테스트(사용자 확인 후 수정): `e2e/calendar/roadmap.spec.ts`, `e2e/calendar/mobile.spec.ts`의
+  `roadmap.goto('/roadmap')` → `roadmap.goto('/roadmap#rm-item-report.business-closure')` (7단계 항목이 펼쳐진 채로 열리게)
+- 대시보드(`src/components/dashboard/DashboardPage.tsx`): '마감 임박' = `view.urgent.length` (전에는 `view.thisWeek.length`)
+- 진행 상태 값·저장 형식은 그대로. 펼침 기록은 새 키 `closure-navigator:roadmap-stage-open:v1`
+
 ## 2026-11-30 · feature/roadmap-ux — 로드맵 할 일 줄의 상태 드롭다운 → 체크박스·'⋯' 메뉴 (캘린더 e2e 테스트 선택자 수정)
 - 로드맵 할 일 줄(`#rm-item-…`)에 상태 `<select>`(combobox)가 더 이상 없다. 왼쪽 원형 체크박스(이름 '○○ 완료 표시')로 완료/미완료,
   오른쪽 '○○ 상태 더보기' 버튼 메뉴(`menuitemradio`)로 진행 중·해당 없음. 줄의 상태는 클래스 `rm-item--todo|doing|done|skipped`로 알 수 있다.
