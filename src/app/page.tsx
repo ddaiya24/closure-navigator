@@ -43,7 +43,7 @@ export default function Home() {
           <p className="hero-enter mb-10 max-w-xl text-[17px] md:max-w-[720px] leading-[28px] text-pretty text-on-hero-muted [--enter-delay:200ms]">
             복잡한 폐업 절차부터 재무·세금, 지원제도까지 Feather Close가 새로운 시작을 함께 준비합니다.
           </p>
-          <Link href={ROUTES.roadmap} className="hero-button hero-enter px-8 py-4 text-[15px] [--enter-delay:300ms]">
+          <Link href={ROUTES.dashboard} className="hero-button hero-enter px-8 py-4 text-[15px] [--enter-delay:300ms]">
             내 폐업 계획 시작하기
           </Link>
           <HeroPhone content={PREVIEW_CONTENT} />

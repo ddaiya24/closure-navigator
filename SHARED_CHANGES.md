@@ -2,6 +2,20 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-30 · feature/dashboard — 대시보드 페이지(/dashboard)와 주소 추가
+- `src/lib/shared/routes.ts`: `dashboard: '/dashboard'`, `diagnosisEdit: '/roadmap?edit=diagnosis'`(상황 진단 수정 양식),
+  `financeInput: '/finance?tab=input'`, `financeScenario: '/finance?tab=scenario'`(재무 탭은 FinancePage가 이미 `?tab=`을 지원) 추가. 기존 주소는 그대로
+- 새 페이지 `src/app/dashboard/page.tsx` + `src/components/dashboard/`(화면) + `src/lib/dashboard/`(계산·형식, 테스트 `__tests__/`).
+  Stitch 디자인 `dashboard/feather_close_1·2`를 앱 토큰(brand-700·brand-50·surface)과 lucide 아이콘으로 옮김. 카드 값은 각 기능의 저장 데이터를 읽기만 한다
+  (로드맵 진행·진단, 재무 정산 요약, 지원제도 판정, 캘린더 개인 일정, 물품 정리 작업, 커뮤니티 글). 다른 기능의 데이터는 쓰지 않는다
+- `src/app/page.tsx`: 홈 머리 띠 '내 폐업 계획 시작하기' 버튼 → `ROUTES.dashboard` (전에는 `ROUTES.roadmap`).
+  홈 아래쪽 '상황 진단 시작하기' 버튼은 그대로 `ROUTES.roadmap`
+- 공통 메뉴(`AppNav`·`navigation.ts`)는 바꾸지 않음: 대시보드는 아직 공통 메뉴에 없고 홈 버튼·대시보드 왼쪽 메뉴·주소로 들어간다
+- 재무 모듈(`src/lib/finance`)은 고치지 않았다. 정산 잔액 그래프에 공개 API에 없는 `@/lib/finance/utils/cashFlow`의 함수를 읽기만 해서 쓴다
+  (재무 화면 useCashFlow와 같은 계산). 재무 공개 API에 내보내 주면 그쪽 import로 바꾼다
+- 로드맵·지원제도(기범 담당) 공개 API 추가: `@/components/roadmap`에 `useRoadmapProgress`·`useRoadmapView`, `@/lib/roadmap`에 마감 통계,
+  `@/components/support`에 `useSupportOverview`. 로드맵 `/roadmap?edit=diagnosis`로 진단 수정 양식 바로 열기
+
 ## 2026-11-27 · feature/rebrand-feather-close — 브랜드명 '폐업 내비게이터' → 'Feather Close' (문구·로고만, 기능·레이아웃 변경 없음)
 - `src/components/shared/AppNav.tsx`: 왼쪽 브랜드를 lucide `Feather` 아이콘(18px, 장식) + 'Feather Close'로. 헤더 높이·색·메뉴 배치는 그대로
 - `src/app/layout.tsx`: 기본 탭 제목 'Feather Close | 소상공인을 위한 폐업 정리 서비스'

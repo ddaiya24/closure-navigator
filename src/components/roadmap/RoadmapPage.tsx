@@ -1,7 +1,7 @@
 'use client'
 
 import { RotateCcw } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PageHero } from '@/components/shared/PageHero'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
 import { clearDiagnosis, createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
@@ -52,6 +52,15 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
   const { diagnosis, update } = useDiagnosis()
   const [editing, setEditing] = useState(false)
   const showForm = hydrated && (!diagnosis || editing)
+
+  // 주소에 ?edit=diagnosis가 있으면 진단 정보 수정 양식으로 바로 연다 (대시보드의 '진단 정보 수정', 2026-11-30)
+  // 진단 정보가 없으면 어차피 양식이 먼저 나오므로 따로 할 일이 없다
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('edit') !== 'diagnosis') return
+    // 브라우저 주소는 화면을 이어받은 뒤에만 읽을 수 있어 effect에서 한 번 맞춘다
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEditing(true)
+  }, [])
 
   // 재무·세금 화면의 '데이터 초기화'와 같은 방식: 확인 후 이 브라우저에 저장된 진단 정보와 로드맵 진행 상황을 지운다.
   // 진단 정보는 지원제도 매칭·캘린더도 같이 쓰므로 확인 문구에 함께 적는다. 지우면 진단 양식이 다시 나온다.

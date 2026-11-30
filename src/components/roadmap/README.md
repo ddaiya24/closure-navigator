@@ -63,6 +63,10 @@ import { buildDefaultRoadmap } from '@/lib/roadmap'
 | `buildRoadmap(diagnosis, items, extraItems?)`, `RoadmapStageGroup` | 항목 목록을 직접 넘겨 계산 |
 | `attachRelatedLinks(groups, relatedLinks)`, `RelatedLinks` | 항목 상세에 다른 기능의 링크 덧붙이기 (계산만 할 때) |
 | `isInternalUrl(url)` | 앱 안의 주소인지 ('/'로 시작) |
+| `useRoadmapProgress()`, `useRoadmapView(diagnosis, progress, extraItems?, relatedLinks?)`, `ItemDeadline` | 화면 없이 로드맵 현황 읽기: 진행률(`overall`·`stageProgress`), 이번 주 할 일(`thisWeek`), 마감 지남(`overdue`), 항목별 마감일(`deadlines`). 대시보드·캘린더가 쓴다 (`@/components/roadmap`에만 있음, 2026-11-30) |
+| `countOverdueByLevel(entries)`, `overdueLevel(item)`, `OverdueLevel`, `THIS_WEEK_DAYS`, `ProgressRate`, `StageProgress`, `DeadlineEntry`, `ItemStatus`, `RoadmapProgress` | 마감 지남을 '마감 지남(필수)'·'권장 시점 지남'으로 나눠 세기와 진행 관련 타입 (2026-11-30) |
+
+- 주소에 `?edit=diagnosis`를 붙여 `/roadmap`을 열면(`ROUTES.diagnosisEdit`) 진단 정보 수정 양식이 바로 열린다. 진단 정보가 없으면 원래대로 진단 양식이 먼저 나온다.
 
 ### 다른 기능으로 이동 연결 (`onNavigate`)
 
