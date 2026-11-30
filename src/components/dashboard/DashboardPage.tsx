@@ -4,6 +4,8 @@ import { Bell } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { useRoadmapProgress, useRoadmapView, countOverdueByLevel, type RelatedLinks, type RoadmapItem } from '@/components/roadmap'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
+import { useAppToast } from '@/components/shared/hooks/useAppToast'
+import { UNAVAILABLE_MESSAGE } from '@/components/shared/appMenu'
 import { useSupportOverview } from '@/components/support'
 import { roadmapSchedules, type PersonalSchedule } from '@/lib/calendar'
 import {
@@ -18,7 +20,6 @@ import type { Diagnosis } from '@/lib/shared/diagnosis'
 import { ROUTES } from '@/lib/shared/routes'
 import type { StructuredProgramEntry } from '@/lib/support'
 import { CommunityCard, DisposalCard, ScheduleCard } from './ActivityCards'
-import { DashboardNav } from './DashboardNav'
 import {
   useDisposalSession,
   useFinanceSnapshot,
@@ -28,11 +29,8 @@ import {
   type Loadable,
 } from './hooks/useDashboardSources'
 import { RoadmapCard, SettlementCard, SupportCard, type RoadmapOverview, type SupportOverviewData } from './SummaryCards'
-import { useToast } from './hooks/useToast'
-import { Toast } from './Toast'
 import { PillLink } from './ui'
 
-const UNAVAILABLE_MESSAGE = '준비 중인 기능이에요'
 const RECENT_POST_LIMIT = 3
 
 /**
@@ -49,7 +47,7 @@ export function DashboardPage({ structured }: { structured?: readonly Structured
   const personal = usePersonalSchedules()
   const disposalSession = useDisposalSession()
   const posts = useRecentPosts(RECENT_POST_LIMIT)
-  const toast = useToast()
+  const showToast = useAppToast()
 
   const supportData: Loadable<SupportOverviewData | null> = !hydrated
     ? 'loading'
@@ -63,7 +61,7 @@ export function DashboardPage({ structured }: { structured?: readonly Structured
       diagnosis={hydrated ? diagnosis : undefined}
       roadmap={hydrated ? roadmap : 'loading'}
       personal={personal}
-      onUnavailable={() => toast.show(UNAVAILABLE_MESSAGE)}
+      onUnavailable={() => showToast(UNAVAILABLE_MESSAGE)}
     >
       {{
         settlement: <SettlementCard finance={finance} />,
@@ -75,9 +73,8 @@ export function DashboardPage({ structured }: { structured?: readonly Structured
   )
 
   return (
-    <>
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 p-4 lg:flex-row lg:p-6">
-        <DashboardNav onUnavailable={() => toast.show(UNAVAILABLE_MESSAGE)} />
+    // 왼쪽 메뉴는 앱 공용 사이드바(AppShell)가 그린다 (2026-11-30)
+    <div className="mx-auto flex max-w-[1348px] flex-col gap-5 p-4 lg:p-6">
         {hydrated && diagnosis ? (
           <WithRoadmap diagnosis={diagnosis} extraItems={support.links.extraItems} relatedLinks={support.links.relatedLinks}>
             {body}
@@ -85,9 +82,7 @@ export function DashboardPage({ structured }: { structured?: readonly Structured
         ) : (
           body(null)
         )}
-      </div>
-      <Toast message={toast.message} />
-    </>
+    </div>
   )
 }
 

@@ -8,11 +8,10 @@
 src/app/dashboard/page.tsx        서버: 지원제도 AI 구조화 공고를 읽어 DashboardPage에 넘긴다
 src/components/dashboard/
   DashboardPage.tsx               화면 조립, 진단 정보가 있을 때만 로드맵 계산(WithRoadmap)
-  DashboardNav.tsx                왼쪽 아이콘 메뉴 (넓은 화면만, 주소는 ROUTES), 설정은 '준비 중' 안내
+                                  (왼쪽 메뉴·작은 안내는 앱 공용 AppShell·Sidebar·useAppToast, 2026-11-30)
   SummaryCards.tsx                1행: 나의 폐업 로드맵 · 예상 정산 잔액 · 받을 수 있는 지원금
   ActivityCards.tsx               2행: 다가오는 일정 · 물품 정리 · 커뮤니티 최근 글
   ui.tsx                          카드·↗ 버튼·빈 상태·알약 링크
-  Toast.tsx, hooks/useToast.ts    작은 안내 (alert 대신)
   hooks/useDashboardSources.ts    재무·캘린더 개인 일정·물품·커뮤니티 저장값 읽기
 src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일정 고르기, 물품 단계, 그래프 경로) + __tests__/
 ```
@@ -38,4 +37,4 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 
 주소는 모두 `src/lib/shared/routes.ts`의 `ROUTES`에서 가져오고 `next/link`로 이동한다.
 진단 정보 수정 → `ROUTES.diagnosisEdit`(`/roadmap?edit=diagnosis`), 재무정보 입력·시나리오 비교 → `ROUTES.financeInput`·`financeScenario`.
-설정·알림은 아직 화면이 없어 '준비 중인 기능이에요' 안내만 띄운다.
+알림은 아직 화면이 없어 '준비 중인 기능이에요' 안내만 띄운다 (`useAppToast`). 설정 메뉴는 공용 사이드바에 있다.

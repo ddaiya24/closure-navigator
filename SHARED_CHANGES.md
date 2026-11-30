@@ -2,6 +2,21 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-30 · feature/layout-sidebar — 상단 바 제거, 모든 페이지에 왼쪽 고정 사이드바 (홈 제외)
+- `src/app/layout.tsx`: `<AppNav />`(상단 흰색 바)를 빼고 `<AppShell>`로 감쌈. `AppNav.tsx` 파일은 아직 남겨 둠(어디서도 그리지 않음)
+- 새 공용 컴포넌트 `src/components/shared/`
+  - `AppShell.tsx`: 주소가 홈('/')이면 페이지만, 그 밖에는 사이드바 + 본문(넓은 화면 왼쪽 여백 92px / 좁은 화면 아래 여백 = 탭 바 높이) + 하단 탭 바.
+    route group으로 페이지 폴더를 옮기지 않으려고(팀원 폴더 경로 유지) 주소로 나눈다
+  - `Sidebar.tsx`: 768px 이상, 화면 왼쪽 고정(폭 92px). 맨 위 로고(깃털 + Feather Close → 대시보드), 메뉴 7개, 맨 아래 설정('준비 중' 안내).
+    지금 화면 메뉴(하위 주소 포함)는 짙은 초록 원 + `aria-current="page"`. 메뉴 이름은 예전 상단 바와 같은 '주요 메뉴'(e2e 테스트가 이 이름을 쓴다)
+  - `MobileTabBar.tsx`: 768px 미만 하단 고정 탭 바. 대시보드·로드맵·지원제도·캘린더 + 더보기(재무·세금, 물품 정리, 커뮤니티, 설정).
+    층(z-index 9)을 캘린더 저장 안내(`#feedback`, z-index 10)보다 아래로 둠
+  - `appMenu.ts`(메뉴 목록, 주소는 ROUTES), `Toast.tsx`·`hooks/useToast.ts`(대시보드에서 옮김), `hooks/useAppToast.ts`(앱 전체에서 안내 하나)
+- `src/app/page.tsx`(홈): 머리 띠 왼쪽 위에 흰 로고(→ 대시보드). 넓은 화면은 위 32px·본문 정렬선에 띄우고, 좁은 화면은 맨 위 줄에 둔다.
+  글자 등장·배경 반원·휴대폰 애니메이션은 그대로
+- 대시보드: 자체 왼쪽 메뉴(`DashboardNav`)를 지우고 공용 사이드바를 씀
+- 팀원 페이지 파일은 고치지 않음. 모든 화면의 머리 띠(PageHero)가 사이드바 오른쪽부터 시작하는 것을 1440px·375px에서 확인, 브라우저 테스트 12개 통과
+
 ## 2026-11-30 · feature/dashboard — 대시보드 페이지(/dashboard)와 주소 추가
 - `src/lib/shared/routes.ts`: `dashboard: '/dashboard'`, `diagnosisEdit: '/roadmap?edit=diagnosis'`(상황 진단 수정 양식),
   `financeInput: '/finance?tab=input'`, `financeScenario: '/finance?tab=scenario'`(재무 탭은 FinancePage가 이미 `?tab=`을 지원) 추가. 기존 주소는 그대로

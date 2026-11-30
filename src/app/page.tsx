@@ -1,3 +1,4 @@
+import { Feather } from 'lucide-react'
 import Link from 'next/link'
 import { FeatureCard, HeroEntrance, HeroPhone, Reveal, type FeatureIconVariant } from '@/components/landing'
 // 미리보기 내용은 서버에서만 만든다 (로드맵·지원제도 데이터를 브라우저 코드에 싣지 않게)
@@ -33,6 +34,21 @@ export default function Home() {
         main의 -mt는 폰 높이의 30%: 좁은 화면 폰 540px → 162px, 넓은 화면 627px → 188px (preview/PhoneFrame.tsx 크기와 맞춤)
       */}
       <section className="relative overflow-hidden bg-hero text-white">
+        {/*
+          흰 로고 (2026-11-30, 상단 바를 없애며 추가). 누르면 대시보드로.
+          넓은 화면: 머리 띠 위 32px, 왼쪽은 본문 정렬선(최대 폭 1120px + 좌우 24px)에 맞춰 띄운다 (글자·애니메이션 위치는 그대로)
+          좁은 화면: 가운데 라벨과 겹치지 않도록 띄우지 않고 맨 위 줄에 둔다
+        */}
+        <div className="relative z-10 mx-auto max-w-[1120px] px-6 pt-5 md:absolute md:inset-x-0 md:top-8 md:pt-0">
+          <Link
+            href={ROUTES.dashboard}
+            aria-label="Feather Close 대시보드로 이동"
+            className="app-focus text-card-title inline-flex items-center gap-2 rounded text-white"
+          >
+            <Feather size={20} strokeWidth={1.75} aria-hidden="true" className="shrink-0" />
+            Feather Close
+          </Link>
+        </div>
         <HeroEntrance className="relative isolate mx-auto flex max-w-[1120px] flex-col items-center px-6 pt-12 text-center md:pt-16">
           <span className="hero-enter mb-4 text-sm leading-5 font-medium text-on-hero-muted [--enter-delay:0ms]">
             소상공인을 위한 폐업 정리 서비스
