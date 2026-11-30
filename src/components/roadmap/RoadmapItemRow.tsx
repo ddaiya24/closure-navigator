@@ -3,7 +3,8 @@ import type { ItemDeadline } from './hooks/useRoadmapView'
 import { formatDday, formatShortDate } from '@/lib/roadmap/logic/format'
 import type { ItemStatus } from '@/lib/roadmap/logic/progress'
 import { overdueLevel } from '@/lib/roadmap/logic/stats'
-import { StatusSelect } from './StatusSelect'
+import { StatusCheckbox } from './StatusCheckbox'
+import { StatusMenu } from './StatusMenu'
 
 interface RoadmapItemRowProps {
   item: RoadmapItem
@@ -18,8 +19,14 @@ interface RoadmapItemRowProps {
   /** 체크한 준비물 수 / 전체 준비물 수 */
   checkedCount: number
   onOpen: () => void
+  /** 상태 변경 요청 (완료로 바꿀 때 순서 경고는 requestStatus가 띄운다) */
   onChangeStatus: (status: ItemStatus) => void
 }
+
+/**
+ * 할 일 한 줄: 왼쪽 원형 체크박스(완료/미완료) · 가운데 제목(누르면 상세) · 오른쪽 마감일과 '⋯'(진행 중·해당 없음).
+ * 네 가지 상태를 모두 고르는 선택은 상세 패널에 있다 (2026-11-30, 줄의 상태 드롭다운을 체크박스와 메뉴로 바꿈).
+ */
 
 export function RoadmapItemRow({
   item,
@@ -40,6 +47,7 @@ export function RoadmapItemRow({
 
   return (
     <li id={`rm-item-${item.id}`} className={`rm-item rm-item--${status} ${itemClass}`}>
+      <StatusCheckbox title={item.title} status={status} onChange={onChangeStatus} />
       <button type="button" className="rm-item__body" onClick={onOpen} aria-haspopup="dialog">
         <span className="rm-item__title">{item.title}</span>
         <span className="rm-item__summary">{item.summary}</span>
@@ -70,12 +78,7 @@ export function RoadmapItemRow({
             <span className="rm-muted">기한 없음</span>
           )}
         </div>
-        <StatusSelect
-          id={`rm-status-${item.id}`}
-          label={`${item.title} 진행 상태`}
-          value={status}
-          onChange={onChangeStatus}
-        />
+        <StatusMenu title={item.title} status={status} onChange={onChangeStatus} />
       </div>
     </li>
   )

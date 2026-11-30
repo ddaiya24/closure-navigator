@@ -413,8 +413,11 @@
 
 .rm-item {
   display: grid;
-  gap: 10px;
-  padding: 16px 0 16px 14px;
+  /* 체크박스 | 제목·요약 (좁은 화면은 마감일·'⋯'이 제목 아래 줄로) */
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 12px;
+  row-gap: 10px;
+  padding: 16px 0 16px 10px;
   border-top: 1px solid var(--rm-line);
   border-left: 4px solid transparent;
   scroll-margin-top: 16px;
@@ -438,8 +441,165 @@
   color: var(--rm-muted);
 }
 
-.rm-item--skipped .rm-item__title {
+/* 완료: 제목에 연한 취소선 + 회색 */
+.rm-item--done .rm-item__title {
   text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--rm-muted) 55%, transparent);
+  text-decoration-thickness: 1.5px;
+}
+
+/* 해당 없음: 줄 전체를 흐리게 (체크박스·메뉴는 그대로 누를 수 있다) */
+.rm-item--skipped {
+  opacity: 0.55;
+}
+
+/* ───────── 원형 체크박스 (StatusCheckbox) ───────── */
+
+.rm-check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  align-self: start;
+  margin-top: -4px;
+}
+
+/* 진짜 체크박스를 투명하게 덮어 눌림·키보드·화면 읽기를 브라우저 기본으로 */
+.rm-check__input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.rm-check__box {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--rm-surface);
+  color: var(--rm-surface);
+  pointer-events: none;
+  transition:
+    background-color 150ms var(--ease-app),
+    border-color 150ms var(--ease-app);
+}
+
+.rm-check__input:hover + .rm-check__box {
+  border-color: var(--rm-accent);
+}
+
+.rm-check__input:focus-visible + .rm-check__box {
+  outline: 3px solid var(--rm-accent);
+  outline-offset: 2px;
+}
+
+.rm-check--checked .rm-check__box {
+  border-color: var(--rm-accent);
+  background: var(--rm-accent);
+}
+
+/* 진행 중: 아래 절반이 찬 원 */
+.rm-check--half .rm-check__box {
+  border-color: var(--rm-accent);
+  background: linear-gradient(to top, var(--rm-accent) 50%, var(--rm-surface) 50%);
+}
+
+.rm-check--dash .rm-check__box {
+  border-color: var(--color-line-strong);
+  background: var(--rm-raised);
+  color: var(--rm-muted);
+}
+
+/* ───────── '⋯' 상태 메뉴 (StatusMenu) ───────── */
+
+.rm-menu-wrap {
+  position: relative;
+}
+
+.rm-more {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--rm-line);
+  border-radius: 999px;
+  background: var(--rm-surface);
+  color: var(--rm-muted);
+  cursor: pointer;
+}
+
+.rm-more:hover,
+.rm-more[aria-expanded='true'] {
+  background: var(--rm-bg);
+  color: var(--rm-ink);
+}
+
+.rm-more:focus-visible,
+.rm-menu__item:focus-visible {
+  outline: 3px solid var(--rm-accent);
+  outline-offset: 2px;
+}
+
+.rm-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  min-width: 200px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--rm-line);
+  border-radius: var(--radius-box);
+  background: var(--rm-surface);
+  box-shadow: 0 8px 24px rgb(13 51 38 / 0.14);
+}
+
+.rm-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: none;
+  color: var(--rm-ink);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rm-menu__item:hover {
+  background: var(--rm-bg);
+}
+
+.rm-menu__item[aria-checked='true'] {
+  color: var(--rm-accent);
+  font-weight: 600;
+}
+
+.rm-menu__mark {
+  display: grid;
+  place-items: center;
+  width: 16px;
+}
+
+.rm-menu__hint {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--rm-muted);
 }
 
 .rm-item__body {
@@ -492,15 +652,22 @@
   color: var(--rm-muted);
 }
 
+/* 마감일(왼쪽, 안에서 줄바꿈) + '⋯'(오른쪽)을 한 줄에 */
 .rm-item__meta {
+  grid-column: 2;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
 
+.rm-item__meta .rm-menu-wrap {
+  flex-shrink: 0;
+}
+
 .rm-item__deadline {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -533,12 +700,18 @@
 
 @media (min-width: 720px) {
   .rm-item {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: 16px;
+    column-gap: 16px;
+  }
+
+  .rm-check {
+    align-self: center;
+    margin-top: 0;
   }
 
   .rm-item__meta {
+    grid-column: auto;
     justify-content: flex-end;
   }
 }

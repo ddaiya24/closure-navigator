@@ -21,7 +21,11 @@ src/components/roadmap/         화면 ('use client' 경계)
 ├── index.ts                    화면 공개 API — RoadmapPage + '@/lib/roadmap' 전체를 다시 내보낸다
 ├── RoadmapPage.tsx             로드맵 화면 (조립만 한다)
 ├── DiagnosisForm.tsx           상황 진단 입력 폼 (로드맵 로직에 의존하지 않음)
-├── …                           요약, 단계, 항목, 상세 패널, 모달 등 화면 조각
+├── RoadmapItemRow.tsx          할 일 한 줄: 원형 체크박스(StatusCheckbox) · 제목(누르면 상세) · 마감일 · '⋯' 메뉴(StatusMenu)
+├── StatusCheckbox.tsx          누르면 완료/미완료. 진행 중 = 반쯤 찬 원, 해당 없음 = 회색 대시 (진짜 체크박스라 Tab·Space 가능)
+├── StatusMenu.tsx              '⋯' → 진행 중·해당 없음 (지금 상태를 다시 고르면 해제 → 미완료). ↑↓·Esc 지원
+├── StatusSelect.tsx            네 가지 상태 선택 (상세 패널에서만 씀)
+├── …                           요약, 단계, 상세 패널, 모달 등 화면 조각
 ├── hooks/                      React 훅 (저장소·로직을 화면에 연결, useHydrated)
 └── styles/                     roadmap.css (rm- 접두사), diagnosisForm.css (rm-df- 접두사)
 
@@ -32,6 +36,7 @@ src/lib/roadmap/                React에 의존하지 않는 로직 (서버에�
 │   ├── buildRoadmap.ts         진단 기반 항목 필터링 + extraItems 합치기 + 의존 관계 정리
 │   ├── dependencies.ts         완료 전 선행 항목 검사 (checkDependencies)
 │   ├── progress.ts             진행 상태 타입과 상태 변경
+│   ├── quickStatus.ts          체크박스·'⋯' 메뉴로 바꿀 다음 상태, 체크박스 모양 (상태 값·저장 형식은 그대로)
 │   ├── stats.ts                진행률, 이번 주 할 일, 마감 지남(필수/권장 구분), 일정 변경으로 새로 지난 항목
 │   ├── linkedFeature.ts        다른 기능 이동 주소·버튼 문구 (routes.ts 사용)
 │   ├── format.ts               날짜·D-day 표시 문구

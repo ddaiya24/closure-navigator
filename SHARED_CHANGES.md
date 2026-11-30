@@ -2,6 +2,14 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-11-30 · feature/roadmap-ux — 로드맵 할 일 줄의 상태 드롭다운 → 체크박스·'⋯' 메뉴 (캘린더 e2e 테스트 선택자 수정)
+- 로드맵 할 일 줄(`#rm-item-…`)에 상태 `<select>`(combobox)가 더 이상 없다. 왼쪽 원형 체크박스(이름 '○○ 완료 표시')로 완료/미완료,
+  오른쪽 '○○ 상태 더보기' 버튼 메뉴(`menuitemradio`)로 진행 중·해당 없음. 줄의 상태는 클래스 `rm-item--todo|doing|done|skipped`로 알 수 있다.
+  상세 패널의 네 가지 상태 선택은 그대로. 진행 상태 값·저장 형식(`closure-navigator:roadmap-progress:v1`)은 바뀌지 않음
+- 캘린더 담당 테스트(사용자 확인 후 수정): 로드맵 줄 드롭다운을 쓰던 부분만 바꿈, 검사 내용은 그대로
+  - `e2e/calendar/roadmap.spec.ts`: `toHaveValue('done')` → `toHaveClass(/rm-item--done/)`, `selectOption('doing'|'skipped')` → '⋯' 메뉴에서 선택
+  - `e2e/calendar/mobile.spec.ts`: `toHaveValue(상태)` → `toHaveClass(/rm-item--상태/)`, `selectOption('todo'|'done')` → 체크박스 누르기
+
 ## 2026-11-30 · feature/layout-sidebar — 상단 바 제거, 모든 페이지에 왼쪽 고정 사이드바 (홈 제외)
 - `src/app/layout.tsx`: `<AppNav />`(상단 흰색 바)를 빼고 `<AppShell>`로 감쌈. `AppNav.tsx` 파일은 아직 남겨 둠(어디서도 그리지 않음)
 - 새 공용 컴포넌트 `src/components/shared/`
