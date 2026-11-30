@@ -1,6 +1,6 @@
 'use client'
 
-import { Bell } from 'lucide-react'
+import { Bell, LogOut } from 'lucide-react'
 import { useMemo, type ReactNode } from 'react'
 import { useRoadmapProgress, useRoadmapView, countOverdueByLevel, type RelatedLinks, type RoadmapItem } from '@/components/roadmap'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
@@ -185,6 +185,11 @@ function DashboardBody({
           </button>
           <PillLink href={ROUTES.diagnosisEdit} variant="outline">
             진단 정보 수정
+          </PillLink>
+          {/* 로그인 기능이 아직 없어 이름만 '로그아웃'이고, 누르면 홈(랜딩)으로 간다 (2026-11-30) */}
+          <PillLink href={ROUTES.home} variant="outline">
+            <LogOut size={16} strokeWidth={1.75} aria-hidden="true" className="mr-1.5" />
+            로그아웃
           </PillLink>
         </div>
       </section>
