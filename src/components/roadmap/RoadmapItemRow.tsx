@@ -41,7 +41,19 @@ export function RoadmapItemRow({
 }: RoadmapItemRowProps) {
   // 권장 시점이 지난 것은 주황색, 꼭 지켜야 하는 기한이 지난 것은 빨간색
   const level = overdue ? overdueLevel(item) : null
-  const ddayClass = level === 'required' ? 'rm-dday--overdue' : level === 'recommended' ? 'rm-dday--late' : dueSoon ? 'rm-dday--soon' : ''
+  const required = !item.deadlineRule?.recommended
+  const finished = status === 'done' || status === 'skipped'
+  // D-day 글자 색 (2026-11-30 디자인): 지남 → 빨강·주황 / 꼭 지켜야 하는 기한이 30일 안 → 빨강 / 권장 → 회색
+  const ddayClass =
+    level === 'required'
+      ? 'rm-item__dday--danger'
+      : level === 'recommended'
+        ? 'rm-item__dday--late'
+        : required && deadline && deadline.daysLeft <= 30
+          ? 'rm-item__dday--danger'
+          : required
+            ? ''
+            : 'rm-item__dday--muted'
   const itemClass = level === 'required' ? 'rm-item--overdue' : level === 'recommended' ? 'rm-item--late' : ''
   const checklistTotal = item.detail.checklist.length
 
@@ -51,25 +63,30 @@ export function RoadmapItemRow({
       <button type="button" className="rm-item__body" onClick={onOpen} aria-haspopup="dialog">
         <span className="rm-item__title">{item.title}</span>
         <span className="rm-item__summary">{item.summary}</span>
-        <span className="rm-item__more">
-          자세히 보기
-          {checklistTotal > 0 && (
-            <span className="rm-item__checks">
-              준비물 {checkedCount}/{checklistTotal}
-            </span>
-          )}
-        </span>
+        {checklistTotal > 0 && (
+          <span className="rm-item__checks">
+            준비물 {checkedCount}/{checklistTotal}
+          </span>
+        )}
       </button>
 
       <div className="rm-item__meta">
         <div className="rm-item__deadline">
           {deadline ? (
             <>
-              {/* 할 일 줄은 날짜 + D-day 도장 + 상태 글자 하나만 (2026-11-26 unslop). 휴일로 옮긴 날짜 안내는 상세 패널에 */}
-              {item.deadlineRule?.recommended && <span className="rm-item__kind">권장</span>}
-              <span className="rm-item__date">{formatShortDate(deadline.deadline.date, today)}</span>
-              {status !== 'done' && status !== 'skipped' && (
-                <span className={`rm-dday ${ddayClass}`}>{formatDday(deadline.daysLeft)}</span>
+              {/* 꼭 지켜야 하는 기한은 검은 '마감' 표시, 권장 시점은 회색 '권장' (2026-11-30 디자인). 휴일로 옮긴 날짜 안내는 상세 패널에 */}
+              {required && !finished ? (
+                <span className="rm-item__kind rm-item__kind--required">마감</span>
+              ) : (
+                !required && <span className="rm-item__kind">권장</span>
+              )}
+              <span className={`rm-item__date ${required && !finished ? '' : 'rm-item__date--quiet'}`}>
+                {formatShortDate(deadline.deadline.date, today)}
+              </span>
+              {!finished && (
+                <span className={`rm-item__dday ${ddayClass} ${dueSoon ? 'rm-item__dday--soon' : ''}`}>
+                  {formatDday(deadline.daysLeft)}
+                </span>
               )}
               {level === 'required' && <span className="rm-item__state rm-item__state--danger">마감 지남</span>}
               {level === 'recommended' && <span className="rm-item__state rm-item__state--late">권장 시점 지남</span>}

@@ -31,3 +31,12 @@ export function formatDday(daysLeft: number): string {
   if (daysLeft === 0) return 'D-day'
   return daysLeft > 0 ? `D-${daysLeft}` : `D+${-daysLeft}`
 }
+
+/**
+ * 타임라인용 짧은 날짜 (2026-11-30). 올해는 '11.30', 올해가 아니면 '2028.5.31'.
+ * today 기준 같은 해인지 본다.
+ */
+export function formatDotDate(date: string, today: string): string {
+  const { y, m, d } = parts(date)
+  return date.slice(0, 4) === today.slice(0, 4) ? `${m}.${d}` : `${y}.${m}.${d}`
+}
