@@ -8,6 +8,7 @@ import {
   findCurrentStageId,
   isStageOpen,
   setStageOpen,
+  type FilterIds,
   type ItemFilter,
   type StageOpenOverrides,
 } from '@/lib/roadmap/logic/stageView'
@@ -26,8 +27,8 @@ export function useStageView(
   groups: readonly RoadmapStageGroup[],
   items: readonly RoadmapItem[],
   progress: RoadmapProgress,
-  thisWeekIds: ReadonlySet<string>,
-  urgentIds: ReadonlySet<string>,
+  /** 필터별 항목 ID (요약 카드와 같은 계산 결과) */
+  ids: FilterIds,
 ) {
   const [overrides, setOverrides] = useState<StageOpenOverrides>(getStageOpen)
   const [filter, setFilter] = useState<ItemFilter>('all')
@@ -35,10 +36,10 @@ export function useStageView(
   const pendingScroll = useRef<string | null>(null)
 
   const currentStageId = findCurrentStageId(groups, progress)
-  const counts = useMemo(() => countByFilter(groups, progress, thisWeekIds, urgentIds), [groups, progress, thisWeekIds, urgentIds])
+  const counts = useMemo(() => countByFilter(groups, progress, ids), [groups, progress, ids])
   const filtered = useMemo(
-    () => (filter === 'all' ? null : filterStages(groups, filter, progress, thisWeekIds, urgentIds)),
-    [filter, groups, progress, thisWeekIds, urgentIds],
+    () => (filter === 'all' ? null : filterStages(groups, filter, progress, ids)),
+    [filter, groups, progress, ids],
   )
 
   const updateOverrides = (stageId: StageId, open: boolean) => {
@@ -95,6 +96,22 @@ export function useStageView(
     counts,
     /** 필터 중이면 맞는 단계·항목만, 아니면 null (전체 단계를 접기 규칙대로) */
     filtered,
+    /**
+     * 요약 카드 숫자에서: 그 필터를 켠다(이미 켜져 있으면 끈다).
+     * 켤 때 필터 줄이 화면 아래쪽에 있으면(좁은 화면) 그 줄까지 내려 준다
+     */
+    showFilter: (next: ItemFilter) => {
+      if (filter === next) {
+        setFilter('all')
+        return
+      }
+      setFilter(next)
+      const bar = document.getElementById('rm-filter')
+      if (bar && bar.getBoundingClientRect().top > window.innerHeight * 0.6) {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        bar.scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' })
+      }
+    },
     isOpen: (stageId: StageId) => isStageOpen(stageId, currentStageId, overrides),
     toggle: (stageId: StageId) => updateOverrides(stageId, !isStageOpen(stageId, currentStageId, overrides)),
     revealItem,

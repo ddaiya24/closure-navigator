@@ -14,8 +14,11 @@ import {
   isStageOpen,
   matchesFilter,
   setStageOpen,
+  splitOverdueIds,
+  visibleFilters,
+  type FilterIds,
 } from '../logic/stageView'
-import { findThisWeekItems } from '../logic/stats'
+import { findNextWeekItems, findOverdueItems, findThisWeekItems } from '../logic/stats'
 
 const TODAY = '2027-02-10'
 // 폐업 예정일 2027-02-12(금)
@@ -118,6 +121,9 @@ describe('할 일 필터', () => {
   const urgent = findUrgentItems(thisWeek)
   const weekIds = new Set(thisWeek.map((e) => e.item.id))
   const urgentIds = new Set(urgent.map((e) => e.item.id))
+  const overdue = findOverdueItems(groups, progress, diagnosis, new Set(), TODAY)
+  const ids: FilterIds = { week: weekIds, urgent: urgentIds, ...splitOverdueIds(overdue) }
+  const none: FilterIds = { week: new Set(), urgent: new Set(), overdue: new Set(), late: new Set() }
 
   it('이번 주는 오늘~7일 마감(권장 포함), 마감 임박은 그중 꼭 지켜야 하는 기한만', () => {
     // 오늘 2/10 기준: c 2/12(D-2, 필수), d 2/15(D-5, 권장), g 2/17(D-7, 필수). e 3/14는 7일 밖, f는 지남
@@ -127,25 +133,52 @@ describe('할 일 필터', () => {
 
   it('미완료는 완료·해당 없음 제외 (진행 중 포함)', () => {
     const p = progressOf({ 'decide.a': 'doing', 'decide.b': 'done' })
-    expect(matchesFilter('open', groups[0].items[0], p, weekIds, urgentIds)).toBe(true)
-    expect(matchesFilter('open', groups[0].items[1], p, weekIds, urgentIds)).toBe(false)
+    expect(matchesFilter('open', groups[0].items[0], p, ids)).toBe(true)
+    expect(matchesFilter('open', groups[0].items[1], p, ids)).toBe(false)
   })
 
   it('맞는 항목이 있는 단계만, 맞는 항목만 남긴다', () => {
-    const filtered = filterStages(groups, 'urgent', progress, weekIds, urgentIds)
+    const filtered = filterStages(groups, 'urgent', progress, ids)
     expect(filtered.map((s) => [s.group.stage.id, s.items.map((i) => i.id)])).toEqual([
       ['lease', ['lease.c']],
       ['tax', ['tax.g']],
     ])
-    expect(filterStages(groups, 'all', progress, weekIds, urgentIds)).toHaveLength(3)
+    expect(filterStages(groups, 'all', progress, ids)).toHaveLength(3)
   })
 
   it('맞는 항목이 없으면 빈 목록', () => {
-    expect(filterStages(groups, 'urgent', progress, new Set(), new Set())).toEqual([])
+    expect(filterStages(groups, 'urgent', progress, none)).toEqual([])
   })
 
   it('탭 개수는 요약 카드 숫자와 같다', () => {
-    const counts = countByFilter(groups, progress, weekIds, urgentIds)
-    expect(counts).toEqual({ all: 7, open: 5, week: thisWeek.length, urgent: urgent.length })
+    const counts = countByFilter(groups, progress, ids)
+    expect(counts).toEqual({ all: 7, open: 5, week: thisWeek.length, urgent: urgent.length, overdue: 1, late: 0 })
+  })
+
+  it('마감 지남은 꼭 지켜야 하는 기한만, 권장 시점은 권장 시점 지남으로', () => {
+    // tax.f(필수)는 30일 전 마감. 권장 항목을 하나 지난 것으로 만든다
+    const lateGroups = [...groups, group('after', [item('z', 'after', -20, true)])]
+    const split = splitOverdueIds(findOverdueItems(lateGroups, progress, diagnosis, new Set(), TODAY))
+    expect([...split.overdue]).toEqual(['tax.f'])
+    expect([...split.late]).toEqual(['after.z'])
+  })
+
+  it('마감 지남·권장 시점 지남 필터는 항목이 있거나 켜져 있을 때만 필터 줄에 보인다', () => {
+    const base = { all: 7, open: 5, week: 2, urgent: 1, overdue: 0, late: 0 }
+    expect(visibleFilters(base, 'all').map((f) => f.id)).toEqual(['all', 'open', 'week', 'urgent'])
+    expect(visibleFilters({ ...base, overdue: 1 }, 'all').map((f) => f.id)).toContain('overdue')
+    expect(visibleFilters(base, 'late').map((f) => f.id)).toContain('late')
+  })
+})
+
+describe('다음 주 할 일', () => {
+  it('끝나지 않은 항목 중 마감이 8~14일 뒤 (이번 주와 겹치지 않음)', () => {
+    // 오늘 2/10: 폐업일(2/12) + 6일 = 2/18(D-8), + 12일 = 2/24(D-14), + 13일 = 2/25(D-15)
+    const next = [group('report', [item('n1', 'report', 6), item('n2', 'report', 12), item('n3', 'report', 13), item('w', 'report', 5)])]
+    const result = findNextWeekItems(next, progressOf({}), diagnosis, new Set(), TODAY)
+    expect(result.map((e) => [e.item.id, e.daysLeft])).toEqual([
+      ['report.n1', 8],
+      ['report.n2', 14],
+    ])
   })
 })

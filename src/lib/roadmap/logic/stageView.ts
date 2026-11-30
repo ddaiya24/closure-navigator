@@ -59,38 +59,49 @@ export function findNearestDeadline<T extends { daysLeft: number }>(
  * - open: 미완료 (완료·해당 없음이 아닌 것, 진행 중 포함)
  * - week: 이번 주 = 끝나지 않았고 마감이 오늘부터 7일 이내 (요약 카드 '이번 주 할 일'과 같은 findThisWeekItems 결과)
  * - urgent: 마감 임박 = 이번 주 중 꼭 지켜야 하는(법정·계약) 기한만 (권장 시점 제외, 요약 카드 '마감 임박'과 같은 값)
+ * - overdue: 마감 지남 = 꼭 지켜야 하는 기한이 지난 항목 (요약 카드 '마감 지남')
+ * - late: 권장 시점 지남 (요약 카드 '권장 시점 지남')
  */
-export type ItemFilter = 'all' | 'open' | 'week' | 'urgent'
+export type ItemFilter = 'all' | 'open' | 'week' | 'urgent' | 'overdue' | 'late'
 
-export const ITEM_FILTERS: readonly { id: ItemFilter; label: string }[] = [
+export const ITEM_FILTERS: readonly { id: ItemFilter; label: string; /** 항목이 있거나 켜져 있을 때만 필터 줄에 보임 */ optional?: true }[] = [
   { id: 'all', label: '전체' },
   { id: 'open', label: '미완료' },
   { id: 'week', label: '이번 주' },
   { id: 'urgent', label: '마감 임박' },
+  { id: 'overdue', label: '마감 지남', optional: true },
+  { id: 'late', label: '권장 시점 지남', optional: true },
 ]
+
+/** 필터별 항목 ID (요약 카드와 같은 계산 결과에서 만든다) */
+export interface FilterIds {
+  week: ReadonlySet<string>
+  urgent: ReadonlySet<string>
+  overdue: ReadonlySet<string>
+  late: ReadonlySet<string>
+}
 
 /** 마감 임박: 이번 주 할 일 중 꼭 지켜야 하는 기한 (권장 시점 제외) */
 export function findUrgentItems(thisWeek: readonly DeadlineEntry[]): DeadlineEntry[] {
   return thisWeek.filter((entry) => overdueLevel(entry.item) === 'required')
 }
 
+/** 마감 지난 항목을 '마감 지남'(필수)·'권장 시점 지남'으로 나눈 ID (요약 카드 countOverdueByLevel과 같은 기준) */
+export function splitOverdueIds(overdue: readonly DeadlineEntry[]): { overdue: Set<string>; late: Set<string> } {
+  const result = { overdue: new Set<string>(), late: new Set<string>() }
+  for (const entry of overdue) (overdueLevel(entry.item) === 'required' ? result.overdue : result.late).add(entry.item.id)
+  return result
+}
+
 /** 필터에 맞는 항목인지 */
-export function matchesFilter(
-  filter: ItemFilter,
-  item: RoadmapItem,
-  progress: RoadmapProgress,
-  thisWeekIds: ReadonlySet<string>,
-  urgentIds: ReadonlySet<string>,
-): boolean {
+export function matchesFilter(filter: ItemFilter, item: RoadmapItem, progress: RoadmapProgress, ids: FilterIds): boolean {
   switch (filter) {
     case 'all':
       return true
     case 'open':
       return !isFinished(getItemStatus(progress, item.id))
-    case 'week':
-      return thisWeekIds.has(item.id)
-    case 'urgent':
-      return urgentIds.has(item.id)
+    default:
+      return ids[filter].has(item.id)
   }
 }
 
@@ -105,11 +116,10 @@ export function filterStages(
   groups: readonly RoadmapStageGroup[],
   filter: ItemFilter,
   progress: RoadmapProgress,
-  thisWeekIds: ReadonlySet<string>,
-  urgentIds: ReadonlySet<string>,
+  ids: FilterIds,
 ): FilteredStage[] {
   return groups.flatMap((group) => {
-    const items = group.items.filter((item) => matchesFilter(filter, item, progress, thisWeekIds, urgentIds))
+    const items = group.items.filter((item) => matchesFilter(filter, item, progress, ids))
     return items.length > 0 ? [{ group, items }] : []
   })
 }
@@ -118,11 +128,21 @@ export function filterStages(
 export function countByFilter(
   groups: readonly RoadmapStageGroup[],
   progress: RoadmapProgress,
-  thisWeekIds: ReadonlySet<string>,
-  urgentIds: ReadonlySet<string>,
+  ids: FilterIds,
 ): Record<ItemFilter, number> {
   const items = groups.flatMap((group) => group.items)
-  const count = (filter: ItemFilter) =>
-    items.filter((item) => matchesFilter(filter, item, progress, thisWeekIds, urgentIds)).length
-  return { all: items.length, open: count('open'), week: count('week'), urgent: count('urgent') }
+  const count = (filter: ItemFilter) => items.filter((item) => matchesFilter(filter, item, progress, ids)).length
+  return {
+    all: items.length,
+    open: count('open'),
+    week: count('week'),
+    urgent: count('urgent'),
+    overdue: count('overdue'),
+    late: count('late'),
+  }
+}
+
+/** 필터 줄에 보일 필터: 기본 넷 + (항목이 있거나 켜져 있는) 마감 지남·권장 시점 지남 */
+export function visibleFilters(counts: Record<ItemFilter, number>, active: ItemFilter) {
+  return ITEM_FILTERS.filter((filter) => !filter.optional || counts[filter.id] > 0 || filter.id === active)
 }

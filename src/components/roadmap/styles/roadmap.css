@@ -214,9 +214,11 @@
 }
 
 .rm-summary__main {
-  display: grid;
+  display: flex;
+  flex-direction: column;
+  /* 오른쪽 할 일 카드가 더 길 때(넓은 화면, 두 카드 높이가 같아짐) 남는 공간을 예정일·진행률·숫자 카드 사이에 고르게 */
+  justify-content: space-between;
   gap: 16px;
-  align-content: start;
 }
 
 .rm-summary__date {
@@ -242,17 +244,40 @@
 
 .rm-summary__counts {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-  gap: 12px;
+  /* 숫자 카드 3개를 같은 너비로 늘 한 줄에 (2026-11-30, 전에는 좁으면 2 + 1로 줄바꿈) */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .rm-count {
   display: grid;
   gap: 4px;
-  padding: 12px 16px;
+  align-content: start;
+  padding: 12px 14px;
   border: 1px solid var(--rm-line);
   border-radius: 10px;
   background: var(--rm-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-app), background-color 150ms var(--ease-app);
+}
+
+.rm-count:hover {
+  border-color: var(--color-line-strong);
+  background: var(--rm-bg);
+}
+
+.rm-count:focus-visible {
+  outline: 3px solid var(--rm-accent);
+  outline-offset: 2px;
+}
+
+/* 이 숫자의 필터가 켜져 있음 */
+.rm-count[aria-pressed='true'] {
+  border-color: var(--rm-accent);
+  background: var(--rm-accent-soft);
 }
 
 .rm-count__value {
@@ -290,9 +315,44 @@
 }
 
 .rm-week {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  align-content: start;
+}
+
+/* 이번 주·다음 주 모두 비었을 때: 남는 높이 가운데에 */
+.rm-week__empty {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  margin: 0;
+  text-align: center;
+  color: var(--rm-muted);
+}
+
+.rm-week__next {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--rm-line);
+}
+
+.rm-week__subtitle {
+  margin: 0 0 2px 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--rm-muted);
+}
+
+/* 다음 주 할 일은 연하게 */
+.rm-week__list--muted .rm-week__name {
+  font-weight: 500;
+  color: var(--rm-muted);
+}
+
+.rm-week__list--muted .rm-dday {
+  color: var(--rm-muted);
 }
 
 .rm-week__title {
@@ -305,7 +365,7 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 4px;
+  gap: 2px;
 }
 
 .rm-week__item {
@@ -313,11 +373,37 @@
   grid-template-columns: auto 1fr auto;
   align-items: center;
   gap: 10px;
-  min-height: 48px;
-  padding: 6px 8px;
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 8px;
+  border: 0;
   border-radius: 8px;
+  background: none;
   color: inherit;
+  font: inherit;
+  text-align: left;
   text-decoration: none;
+  cursor: pointer;
+}
+
+/* 좁은 화면: 날짜를 이름 아래로 (이름이 세 줄로 쪼개지지 않게) */
+@media (max-width: 719px) {
+  .rm-week__item {
+    grid-template-columns: auto 1fr;
+    row-gap: 0;
+  }
+
+  .rm-week__date {
+    grid-column: 2;
+  }
+
+  .rm-count {
+    padding: 10px 12px;
+  }
+
+  .rm-count__label {
+    font-size: 13px;
+  }
 }
 
 .rm-week__item:hover {

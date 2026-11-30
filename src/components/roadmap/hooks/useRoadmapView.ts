@@ -9,11 +9,12 @@ import type { RoadmapProgress } from '@/lib/roadmap/logic/progress'
 import {
   calculateOverallProgress,
   calculateStageProgress,
+  findNextWeekItems,
   findOverdueItems,
   findThisWeekItems,
   type StageProgress,
 } from '@/lib/roadmap/logic/stats'
-import { findUrgentItems } from '@/lib/roadmap/logic/stageView'
+import { findUrgentItems, splitOverdueIds } from '@/lib/roadmap/logic/stageView'
 
 const NO_EXTRA_ITEMS: readonly RoadmapItem[] = []
 const NO_RELATED_LINKS: RelatedLinks = {}
@@ -63,12 +64,18 @@ export function useRoadmapView(
     const overdue = findOverdueItems(groups, progress, diagnosis, holidays, today)
     // 마감 임박: 이번 주 할 일 중 꼭 지켜야 하는 기한 (권장 시점 제외, 2026-11-30)
     const urgent = findUrgentItems(thisWeek)
+    const overdueSplit = splitOverdueIds(overdue)
     return {
       stageProgress,
       overall: calculateOverallProgress(groups, progress),
       thisWeek,
       urgent,
       urgentIds: new Set<string>(urgent.map((entry) => entry.item.id)),
+      /** 다음 주(8~14일 뒤) 할 일 */
+      nextWeek: findNextWeekItems(groups, progress, diagnosis, holidays, today),
+      /** 마감 지남(꼭 지켜야 하는 기한) / 권장 시점 지남 항목 ID */
+      overdueRequiredIds: overdueSplit.overdue,
+      lateIds: overdueSplit.late,
       overdue,
       overdueIds: new Set<string>(overdue.map((entry) => entry.item.id)),
       dueSoonIds: new Set<string>(thisWeek.map((entry) => entry.item.id)),

@@ -87,6 +87,19 @@ export function findThisWeekItems(
   )
 }
 
+/** 다음 주 할 일: 끝나지 않은 항목 중 마감일이 8~14일 뒤 (마감일 순, 2026-11-30 이번 주 할 일 카드 아래에 연하게) */
+export function findNextWeekItems(
+  groups: readonly RoadmapStageGroup[],
+  progress: RoadmapProgress,
+  diagnosis: Diagnosis,
+  holidays: ReadonlySet<string>,
+  today: string,
+): DeadlineEntry[] {
+  return openDeadlines(groups, progress, diagnosis, holidays, today).filter(
+    (entry) => entry.daysLeft > THIS_WEEK_DAYS && entry.daysLeft <= THIS_WEEK_DAYS * 2,
+  )
+}
+
 /**
  * 일정 변경으로 새로 마감이 지난 항목: 바꾸기 전 진단으로는 마감 전이었는데,
  * 바꾼 뒤 진단으로는 마감이 지난 항목 (바꾼 뒤 기준, 오래 지난 순).

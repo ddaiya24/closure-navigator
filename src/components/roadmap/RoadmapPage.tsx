@@ -1,7 +1,7 @@
 'use client'
 
 import { RotateCcw } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { PageHero } from '@/components/shared/PageHero'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
 import { clearDiagnosis, createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
@@ -162,7 +162,11 @@ function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relat
   const ui = useRoadmapInteractions(view.items, progress, setStatus)
   const notice = useScheduleChangeNotice(diagnosis, view.groups, progress, view.overdueIds)
   const stages = new Map(view.groups.map((group) => [group.stage.id as string, group.stage]))
-  const stageView = useStageView(view.groups, view.items, progress, view.dueSoonIds, view.urgentIds)
+  const filterIds = useMemo(
+    () => ({ week: view.dueSoonIds, urgent: view.urgentIds, overdue: view.overdueRequiredIds, late: view.lateIds }),
+    [view.dueSoonIds, view.urgentIds, view.overdueRequiredIds, view.lateIds],
+  )
+  const stageView = useStageView(view.groups, view.items, progress, filterIds)
   // 필터 중: 맞는 단계만 펼쳐서 맞는 항목만 / 아니면 모든 단계를 접기 규칙대로
   const shown = stageView.filtered ?? view.groups.map((group) => ({ group, items: group.items }))
 
@@ -177,11 +181,14 @@ function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relat
         closureDate={diagnosis.closureDate}
         overall={view.overall}
         thisWeek={view.thisWeek}
+        nextWeek={view.nextWeek}
         urgentCount={view.urgent.length}
         overdueCounts={countOverdueByLevel(view.overdue)}
         today={view.today}
         onChangeClosureDate={onChangeClosureDate}
-        onRevealItem={stageView.revealItem}
+        activeFilter={stageView.filter}
+        onFilter={stageView.showFilter}
+        onOpenItem={ui.openItem}
       />
       <ItemFilterBar value={stageView.filter} counts={stageView.counts} onChange={stageView.setFilter} />
       {shown.length === 0 && (

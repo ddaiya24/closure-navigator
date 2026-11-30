@@ -26,7 +26,8 @@ src/components/roadmap/         화면 ('use client' 경계)
 ├── StatusMenu.tsx              '⋯' → 진행 중·해당 없음 (지금 상태를 다시 고르면 해제 → 미완료). ↑↓·Esc 지원
 ├── StatusSelect.tsx            네 가지 상태 선택 (상세 패널에서만 씀)
 ├── StageSection.tsx            단계 카드. 머리 한 줄(번호·이름·✓ 완료·진행률·n/m·가까운 마감)을 누르면 펼치고 접는다
-├── ItemFilterBar.tsx           [전체] [미완료] [이번 주] [마감 임박] (개수는 요약 카드와 같은 계산)
+├── RoadmapSummary.tsx          상단 요약: 예정일·진행률·숫자 카드 3개(누르면 해당 필터) | 이번 주 + 다음 주(최대 3개) 할 일(누르면 상세)
+├── ItemFilterBar.tsx           [전체] [미완료] [이번 주] [마감 임박] (+ 항목이 있을 때 [마감 지남] [권장 시점 지남]), 개수는 요약 카드와 같은 계산
 ├── ScrollTopButton.tsx         '맨 위로' (페이지가 화면 두 배보다 길고 한 화면 이상 내려왔을 때만)
 ├── hooks/useStageView.ts       접기 기록·필터·#rm-item-○○로 이동(그 단계를 펼치고 스크롤)
 ├── …                           요약, 단계, 상세 패널, 모달 등 화면 조각
