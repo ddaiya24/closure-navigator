@@ -2,6 +2,7 @@ import { formatManwon, formatWon, buildSparkline } from '@/lib/dashboard'
 import { ROUTES } from '@/lib/shared/routes'
 import type { EstimateItem, MatchGroups, SupportEstimate } from '@/lib/support'
 import type { FinanceSnapshot } from './hooks/useDashboardSources'
+import type { EntranceStyle } from './hooks/useEntrance'
 import { CARD_MIN_HEIGHT } from './cardHeights'
 import { Card, CardHeader, EmptyBox, PillLink, TextLink } from './ui'
 
@@ -21,9 +22,14 @@ export interface RoadmapOverview {
   overdueRecommended: number
 }
 
-export function RoadmapCard({ overview }: { overview: RoadmapOverview | null }) {
+export function RoadmapCard({ overview, motion }: { overview: RoadmapOverview | null; motion?: EntranceStyle }) {
   return (
-    <Card tone="dark" labelledBy="dash-roadmap" className={`${CARD_MIN_HEIGHT.summary} justify-between gap-5`}>
+    <Card
+      tone="dark"
+      labelledBy="dash-roadmap"
+      className={`${CARD_MIN_HEIGHT.summary} justify-between gap-5 ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-roadmap" title="나의 폐업 로드맵" href={ROUTES.roadmap} linkLabel="폐업 로드맵으로 이동" tone="dark">
         {overview && (
           <span className="self-start rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-brand-50">
@@ -88,10 +94,14 @@ const CONFIDENCE_NOTE = {
   partial: '일부 항목 미반영 · ',
 } as const
 
-export function SettlementCard({ finance }: { finance: FinanceSnapshot | null }) {
+export function SettlementCard({ finance, motion }: { finance: FinanceSnapshot | null; motion?: EntranceStyle }) {
   const ready = finance?.entered ? finance : null
   return (
-    <Card labelledBy="dash-settlement" className={`${CARD_MIN_HEIGHT.summary} justify-between`}>
+    <Card
+      labelledBy="dash-settlement"
+      className={`${CARD_MIN_HEIGHT.summary} justify-between ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-settlement" title="예상 정산 잔액" href={ROUTES.simulator} linkLabel="재무·세금으로 이동">
         {ready && ready.summary.confidence !== 'complete' && (
           <span className="self-start rounded-full bg-raised px-2.5 py-0.5 text-xs font-medium text-ink-soft">
@@ -187,9 +197,13 @@ function amountText(item: EstimateItem) {
   return `${item.basis === 'max' ? '최대' : '약'} ${formatManwon(item.amount)}`
 }
 
-export function SupportCard({ support }: { support: SupportOverviewData | null }) {
+export function SupportCard({ support, motion }: { support: SupportOverviewData | null; motion?: EntranceStyle }) {
   return (
-    <Card labelledBy="dash-support" className={`${CARD_MIN_HEIGHT.summary} justify-between`}>
+    <Card
+      labelledBy="dash-support"
+      className={`${CARD_MIN_HEIGHT.summary} justify-between ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-support" title="받을 수 있는 지원금" href={ROUTES.supportMatching} linkLabel="지원제도로 이동" />
 
       {!support ? (

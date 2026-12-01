@@ -15,6 +15,7 @@ import {
   pickUpcomingSchedules,
   summarizeDisposal,
   type DashboardSchedule,
+  type DisposalOverview,
 } from '@/lib/dashboard'
 import { daysBetween, todayString } from '@/lib/shared/deadline'
 import type { Diagnosis } from '@/lib/shared/diagnosis'
@@ -28,7 +29,10 @@ import {
   useHydrated,
   usePersonalSchedules,
   useRecentPosts,
+  type FinanceSnapshot,
+  type RecentPosts,
 } from './hooks/useDashboardSources'
+import { useEntrance } from './hooks/useEntrance'
 import { RoadmapCard, SettlementCard, SupportCard, type RoadmapOverview, type SupportOverviewData } from './SummaryCards'
 import { PillLink } from './ui'
 
@@ -65,14 +69,16 @@ export function DashboardPage({ structured }: { structured?: readonly Structured
     const supportData: SupportOverviewData | null =
       support.groups && support.estimate ? { groups: support.groups, estimate: support.estimate } : null
     const body = (roadmap: RoadmapData | null) => (
-      <DashboardBody diagnosis={diagnosis} roadmap={roadmap} personal={personal} actions={actions}>
-        {{
-          settlement: <SettlementCard finance={finance} />,
-          support: <SupportCard support={supportData} />,
-          disposal: <DisposalCard disposal={summarizeDisposal(disposalSession)} />,
-          community: <CommunityCard recent={posts} />,
-        }}
-      </DashboardBody>
+      <DashboardBody
+        diagnosis={diagnosis}
+        roadmap={roadmap}
+        personal={personal}
+        finance={finance}
+        support={supportData}
+        disposal={summarizeDisposal(disposalSession)}
+        posts={posts}
+        actions={actions}
+      />
     )
     content = diagnosis ? (
       <WithRoadmap diagnosis={diagnosis} extraItems={support.links.extraItems} relatedLinks={support.links.relatedLinks}>
@@ -179,33 +185,49 @@ function personalToSchedule(row: PersonalSchedule): DashboardSchedule {
   }
 }
 
+/**
+ * 데이터가 준비된 뒤의 실제 대시보드. 데이터 준비 뒤에만(브라우저에서만) 그려지므로 여기서 등장 효과를 시작한다:
+ * 인사 문구(+ 오른쪽 위 버튼) → 로드맵 → 정산 → 지원금 → 일정 → 물품 → 커뮤니티, 그다음 일정 표 행 (useEntrance)
+ */
 function DashboardBody({
   diagnosis,
   roadmap,
   personal,
+  finance,
+  support,
+  disposal,
+  posts,
   actions,
-  children,
 }: {
   diagnosis: Diagnosis | null
   roadmap: RoadmapData | null
   personal: PersonalSchedule[]
+  finance: FinanceSnapshot | null
+  support: SupportOverviewData | null
+  disposal: DisposalOverview
+  posts: RecentPosts
   actions: ReactNode
-  children: { settlement: ReactNode; support: ReactNode; disposal: ReactNode; community: ReactNode }
 }) {
   const today = todayString()
+  const entrance = useEntrance()
+  const greeting = entrance.item('greeting')
   const upcoming = pickUpcomingSchedules([...(roadmap?.schedules ?? []), ...personal.map(personalToSchedule)], today)
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-5">
-      <section aria-label="대시보드 머리글" className="flex flex-wrap items-center justify-between gap-4 pt-1">
+      <section
+        aria-label="대시보드 머리글"
+        className={`flex flex-wrap items-center justify-between gap-4 pt-1 ${greeting.className}`}
+        style={greeting.style}
+      >
         <DashboardGreeting diagnosis={diagnosis} today={today} />
         {actions}
       </section>
 
       <section aria-label="핵심 현황 요약" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <RoadmapCard overview={roadmap?.overview ?? null} />
-        {children.settlement}
-        {children.support}
+        <RoadmapCard overview={roadmap?.overview ?? null} motion={entrance.item('roadmap')} />
+        <SettlementCard finance={finance} motion={entrance.item('settlement')} />
+        <SupportCard support={support} motion={entrance.item('support')} />
       </section>
 
       <section aria-label="일정과 진행 현황" className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">
@@ -213,10 +235,12 @@ function DashboardBody({
           rows={upcoming}
           today={today}
           hasSource={Boolean(diagnosis) || personal.length > 0}
+          motion={entrance.item('schedule')}
+          rowMotion={entrance.row}
         />
         <div className="flex flex-col gap-5">
-          {children.disposal}
-          {children.community}
+          <DisposalCard disposal={disposal} motion={entrance.item('disposal')} />
+          <CommunityCard recent={posts} motion={entrance.item('community')} />
         </div>
       </section>
     </main>

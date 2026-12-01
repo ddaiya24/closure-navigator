@@ -14,6 +14,7 @@ src/components/dashboard/
   ui.tsx                          카드·↗ 버튼·빈 상태·알약 링크
   cardHeights.ts                  카드 최소 높이 (실제 카드·스켈레톤 공용)
   DashboardSkeleton.tsx, skeleton.module.css   로딩 스켈레톤
+  hooks/useEntrance.ts, entrance.module.css    등장 효과
   hooks/useDashboardSources.ts    재무·캘린더 개인 일정·물품·커뮤니티 저장값 읽기
 src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일정 고르기, 물품 단계, 그래프 경로) + __tests__/
 ```
@@ -38,7 +39,7 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 - 준비 전(서버 HTML 포함)에는 `DashboardSkeleton`: 실제 카드와 같은 모양·최소 높이(`cardHeights.ts`)에 둥근 블록,
   1.5초 주기의 은은한 빛(shimmer, `skeleton.module.css`, 움직임 줄이기면 끔). 초록 카드는 초록 바탕에 반투명 흰 블록
 - 준비되면 실제 카드로 한 번에 바꾼다 (카드마다 따로 바뀌며 깜빡이지 않게). 바깥 틀의 `data-ready`가 'true'가 된다.
-  등장 애니메이션은 실제 카드가 처음 그려질 때(= isReady가 true가 된 뒤) 시작하면 된다
+  등장 애니메이션은 실제 카드가 처음 그려질 때(= isReady가 true가 된 뒤) 시작한다 (아래 '등장 효과')
 - 머리글 버튼(알림·진단 정보 수정·로그아웃)은 데이터와 상관없어 스켈레톤에서도 실제 버튼
 - 다른 탭에서 저장값이 바뀌면 다시 읽는다 (이때는 스켈레톤으로 돌아가지 않는다)
 
@@ -47,3 +48,14 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 주소는 모두 `src/lib/shared/routes.ts`의 `ROUTES`에서 가져오고 `next/link`로 이동한다.
 진단 정보 수정 → `ROUTES.diagnosisEdit`(`/roadmap?edit=diagnosis`), 재무정보 입력·시나리오 비교 → `ROUTES.financeInput`·`financeScenario`.
 알림은 아직 화면이 없어 '준비 중인 기능이에요' 안내만 띄운다 (`useAppToast`). 설정 메뉴는 공용 사이드바에 있다.
+
+## 등장 효과 (2026-12-01)
+
+실제 카드가 처음 그려질 때(데이터 준비 뒤) `hooks/useEntrance.ts`가 정한다. 시간·순서는 `src/lib/dashboard/logic/entrance.ts`(테스트 있음),
+움직임은 `entrance.module.css`의 keyframes로 transform·opacity만 바꾼다 (레이아웃은 그대로).
+- 세션에서 처음: 인사 문구(+ 오른쪽 위 버튼) → 로드맵 → 정산 → 지원금 → 일정 → 물품 → 커뮤니티가 0.07초 간격으로
+  아래에서 20px 떠오르며 나타난다 (각 0.45초, 감속 곡선). 일정 카드가 다 나타난 뒤(0.73초) 표 행이 0.04초 간격으로 위로 8px
+- 같은 세션에서 다시 들어옴(다른 페이지에 갔다 오기·새로고침): 간격 없이 0.2초 페이드인만. sessionStorage `closure-navigator:dashboard-entered:v1`
+- 움직임 줄이기 설정: 효과 없이 바로 보인다
+- 다가오는 일정 행: 마우스를 올리면 0.15초 동안 연한 초록(#E3EFE8). 누르면 로드맵 할 일은 `/roadmap#rm-item-○○`(그 단계를 골라 스크롤),
+  개인 일정은 캘린더로. 키보드·화면 읽기 프로그램은 행 안 제목 링크로 이동한다

@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 
 /**
  * 대시보드 카드 공통 조각 (Stitch 디자인 dashboard/feather_close_1·2).
@@ -14,6 +14,7 @@ export function Card({
   className = '',
   labelledBy,
   skeleton = false,
+  style,
   children,
 }: {
   /** dark = 짙은 초록 바탕(메인 진행 카드) */
@@ -23,6 +24,8 @@ export function Card({
   labelledBy?: string
   /** 로딩 스켈레톤 카드: 화면 읽기 프로그램에서 숨긴다 (불러오는 중 안내는 따로 한 번) */
   skeleton?: boolean
+  /** 등장 효과의 시작 지연 등 */
+  style?: CSSProperties
   children: ReactNode
 }) {
   const toneClass =
@@ -31,6 +34,7 @@ export function Card({
     <article
       aria-labelledby={labelledBy}
       aria-hidden={skeleton || undefined}
+      style={style}
       className={`flex flex-col gap-4 rounded-[var(--radius-panel)] p-6 ${toneClass} ${className}`}
     >
       {children}
