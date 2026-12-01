@@ -60,6 +60,7 @@ export function ScheduleCard({
   return (
     <Card
       labelledBy="dash-schedule"
+      href={ROUTES.calendar}
       className={`${CARD_MIN_HEIGHT.schedule} lg:col-span-2 ${motion?.className ?? ''}`}
       style={motion?.style}
     >
@@ -99,6 +100,7 @@ export function ScheduleCard({
                   // 행 어디를 눌러도 이동 (키보드·화면 읽기는 제목 링크로). 마우스를 올리면 0.15초 동안 연한 초록 바탕
                   <tr
                     key={`${row.source}:${row.id}`}
+                    data-card-nav-ignore
                     className={`cursor-pointer transition-colors duration-150 ease-out hover:bg-[#E3EFE8] ${appear?.className ?? ''}`}
                     style={appear?.style}
                     onClick={(event) => {
@@ -148,7 +150,12 @@ export function ScheduleCard({
 
 export function DisposalCard({ disposal, motion }: { disposal: DisposalOverview; motion?: EntranceStyle }) {
   return (
-    <Card labelledBy="dash-disposal" className={`${CARD_MIN_HEIGHT.disposal} ${motion?.className ?? ''}`} style={motion?.style}>
+    <Card
+      labelledBy="dash-disposal"
+      href={ROUTES.disposal}
+      className={`${CARD_MIN_HEIGHT.disposal} ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-disposal" title="물품 정리" href={ROUTES.disposal} linkLabel="물품 정리로 이동" />
       {!disposal.started ? (
         <EmptyBox action={<PillLink href={ROUTES.disposal} variant="outline">사진 올리기</PillLink>}>
@@ -228,6 +235,7 @@ export function CommunityCard({ recent, motion }: { recent: RecentPosts; motion?
   return (
     <Card
       labelledBy="dash-community"
+      href={ROUTES.community}
       className={`${CARD_MIN_HEIGHT.community} flex-1 justify-between ${motion?.className ?? ''}`}
       style={motion?.style}
     >

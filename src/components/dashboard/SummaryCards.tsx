@@ -38,6 +38,7 @@ export function RoadmapCard({
     <Card
       tone="dark"
       labelledBy="dash-roadmap"
+      href={ROUTES.roadmap}
       className={`${CARD_MIN_HEIGHT.summary} justify-between gap-5 ${motion?.className ?? ''}`}
       style={motion?.style}
     >
@@ -150,6 +151,7 @@ export function SettlementCard({
   return (
     <Card
       labelledBy="dash-settlement"
+      href={ROUTES.simulator}
       className={`${CARD_MIN_HEIGHT.summary} justify-between ${motion?.className ?? ''}`}
       style={motion?.style}
     >
@@ -260,6 +262,7 @@ export function SupportCard({
   return (
     <Card
       labelledBy="dash-support"
+      href={ROUTES.supportMatching}
       className={`${CARD_MIN_HEIGHT.summary} justify-between ${motion?.className ?? ''}`}
       style={motion?.style}
     >
