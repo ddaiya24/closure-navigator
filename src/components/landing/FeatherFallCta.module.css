@@ -89,16 +89,17 @@
   }
 }
 
+/* 앞뒤 기울기(rotateX)는 15~30°: 깃털이 너무 눕지 않아 길쭉한 모양이 보인다 (전에는 50~65°) */
 @keyframes feather-sway {
   from {
-    transform: rotateZ(-25deg) rotateX(50deg) rotateY(0deg);
+    transform: rotateZ(-25deg) rotateX(15deg) rotateY(0deg);
   }
   to {
-    transform: rotateZ(25deg) rotateX(65deg) rotateY(20deg);
+    transform: rotateZ(25deg) rotateX(30deg) rotateY(20deg);
   }
 }
 
-/* 좁은 화면은 깃털 4개만 */
+/* 좁은 화면은 깃털 10개만 (모양마다 5개) */
 @media (max-width: 767px) {
   .desktopOnly {
     display: none;
@@ -143,7 +144,7 @@
   }
 }
 
-/* 움직임 줄이기: 깃털 3개만 멈춘 채 은은하게 */
+/* 움직임 줄이기: 깃털 2개(모양마다 1개)만 멈춘 채 은은하게 */
 @media (prefers-reduced-motion: reduce) {
   .fall {
     top: var(--rest-top);
@@ -157,6 +158,6 @@
 
   .sway {
     animation: none;
-    transform: rotateZ(var(--rest-rotate)) rotateX(55deg);
+    transform: rotateZ(var(--rest-rotate)) rotateX(20deg);
   }
 }

@@ -4,8 +4,10 @@
 
 ## 2026-12-01 · feature/landing-carousel — 홈 맨 아래 섹션 → 깃털 배경 + '상황 진단 시작하기'
 - `src/app/page.tsx`: 맨 아래 '정리가 끝나야 새로 시작할 수 있어요' 문구 섹션을 `<FeatherFallCta />`로 교체.
-  짙은 초록 상자(히어로 색, 높이 420px / 좁은 화면 320px)에 흰 선 깃털이 흔들리며 떨어지고, 가운데 버튼(`hero-button`, 주소 `ROUTES.roadmap` 그대로)만 둔다
-- 새 컴포넌트 `src/components/landing/LineFeather.tsx`(선 깃털 SVG, 재사용 가능), `FeatherFallCta.tsx`(+ `.module.css`).
+  짙은 초록 상자(히어로 색, 높이 420px / 좁은 화면 320px)에 흰 깃털이 흔들리며 떨어지고, 가운데 버튼(`hero-button`, 주소 `ROUTES.roadmap` 그대로)만 둔다
+- 새 컴포넌트 `src/components/landing/FeatherFallCta.tsx`(+ `.module.css`)와 사진을 본뜬 흰 깃털 SVG 두 종류(재사용 가능):
+  `Feather.tsx`(곧은 깃털)·`PaintedFeather.tsx`(넓은 깃털), 공용 계산 `featherMath.ts`.
+  깃털 16개 = 모양마다 8개 (좁은 화면 10개 = 5개씩).
   버튼은 섹션이 30% 보이면 0.6초 뒤 1.2초 동안 떠오르며 나타남. 움직임 줄이기면 깃털 3개 정지·버튼 처음부터 보임. 새 패키지 없음
 
 ## 2026-12-01 · feature/landing-carousel — 홈 '이용 순서' 섹션 → 서비스 차별점 3D 원형 캐러셀
