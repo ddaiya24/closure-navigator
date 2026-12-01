@@ -12,6 +12,8 @@ src/components/dashboard/
   SummaryCards.tsx                1행: 나의 폐업 로드맵 · 예상 정산 잔액 · 받을 수 있는 지원금
   ActivityCards.tsx               2행: 다가오는 일정 · 물품 정리 · 커뮤니티 최근 글
   ui.tsx                          카드·↗ 버튼·빈 상태·알약 링크
+  cardHeights.ts                  카드 최소 높이 (실제 카드·스켈레톤 공용)
+  DashboardSkeleton.tsx, skeleton.module.css   로딩 스켈레톤
   hooks/useDashboardSources.ts    재무·캘린더 개인 일정·물품·커뮤니티 저장값 읽기
 src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일정 고르기, 물품 단계, 그래프 경로) + __tests__/
 ```
@@ -28,10 +30,17 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 | 물품 정리 | 물품 정리 작업(`loadSession`) | 단계는 물품 정리 화면과 같은 규칙, 금액은 가격 확정 품목의 단가 × 수량 |
 | 커뮤니티 최근 글 | 커뮤니티 체험 저장소(`previewCommunity.list`) | 최신 3개, 제목을 누르면 글 상세 |
 
-## 서버 렌더링
+## 서버 렌더링과 로딩 스켈레톤 (2026-12-01)
 
-모든 데이터가 localStorage에 있어서 서버 HTML과 첫 화면은 '불러오는 중'으로 그리고, 화면을 이어받은 뒤 읽는다
-(빈 데이터의 '정보를 입력해 주세요'가 잠깐 보였다가 바뀌지 않게). 다른 탭에서 저장값이 바뀌면 다시 읽는다.
+모든 데이터가 localStorage에 있어서 서버 HTML과 첫 화면에서는 값을 알 수 없다.
+- `isReady = isDashboardReady(hydrated, [재무, 개인 일정, 물품, 커뮤니티])` (`src/lib/dashboard/logic/ready.ts`):
+  화면을 이어받았고 비동기로 읽는 값이 모두 'loading'이 아니면 true. 진단 정보·로드맵 진행은 이어받는 즉시 읽힌다
+- 준비 전(서버 HTML 포함)에는 `DashboardSkeleton`: 실제 카드와 같은 모양·최소 높이(`cardHeights.ts`)에 둥근 블록,
+  1.5초 주기의 은은한 빛(shimmer, `skeleton.module.css`, 움직임 줄이기면 끔). 초록 카드는 초록 바탕에 반투명 흰 블록
+- 준비되면 실제 카드로 한 번에 바꾼다 (카드마다 따로 바뀌며 깜빡이지 않게). 바깥 틀의 `data-ready`가 'true'가 된다.
+  등장 애니메이션은 실제 카드가 처음 그려질 때(= isReady가 true가 된 뒤) 시작하면 된다
+- 머리글 버튼(알림·진단 정보 수정·로그아웃)은 데이터와 상관없어 스켈레톤에서도 실제 버튼
+- 다른 탭에서 저장값이 바뀌면 다시 읽는다 (이때는 스켈레톤으로 돌아가지 않는다)
 
 ## 이동
 

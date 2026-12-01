@@ -1,8 +1,9 @@
 import { formatManwon, formatWon, buildSparkline } from '@/lib/dashboard'
 import { ROUTES } from '@/lib/shared/routes'
 import type { EstimateItem, MatchGroups, SupportEstimate } from '@/lib/support'
-import type { FinanceSnapshot, Loadable } from './hooks/useDashboardSources'
-import { Card, CardHeader, EmptyBox, LoadingBox, PillLink, TextLink } from './ui'
+import type { FinanceSnapshot } from './hooks/useDashboardSources'
+import { CARD_MIN_HEIGHT } from './cardHeights'
+import { Card, CardHeader, EmptyBox, PillLink, TextLink } from './ui'
 
 /* ───────── 1. 나의 폐업 로드맵 (짙은 초록) ───────── */
 
@@ -20,20 +21,18 @@ export interface RoadmapOverview {
   overdueRecommended: number
 }
 
-export function RoadmapCard({ overview }: { overview: Loadable<RoadmapOverview | null> }) {
+export function RoadmapCard({ overview }: { overview: RoadmapOverview | null }) {
   return (
-    <Card tone="dark" labelledBy="dash-roadmap" className="min-h-[290px] justify-between gap-5">
+    <Card tone="dark" labelledBy="dash-roadmap" className={`${CARD_MIN_HEIGHT.summary} justify-between gap-5`}>
       <CardHeader id="dash-roadmap" title="나의 폐업 로드맵" href={ROUTES.roadmap} linkLabel="폐업 로드맵으로 이동" tone="dark">
-        {overview !== 'loading' && overview && (
+        {overview && (
           <span className="self-start rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-brand-50">
             {overview.currentStage ? `지금 단계 · ${overview.currentStage}` : '모든 단계를 마쳤어요'}
           </span>
         )}
       </CardHeader>
 
-      {overview === 'loading' ? (
-        <p className="flex flex-1 items-center justify-center text-sm text-brand-100">불러오는 중이에요…</p>
-      ) : !overview ? (
+      {!overview ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 py-4 text-center">
           <p className="font-medium text-white">상황 진단을 하면 내 폐업 로드맵이 만들어져요</p>
           <PillLink href={ROUTES.roadmap} variant="onDark">
@@ -89,10 +88,10 @@ const CONFIDENCE_NOTE = {
   partial: '일부 항목 미반영 · ',
 } as const
 
-export function SettlementCard({ finance }: { finance: Loadable<FinanceSnapshot | null> }) {
-  const ready = finance !== 'loading' && finance?.entered ? finance : null
+export function SettlementCard({ finance }: { finance: FinanceSnapshot | null }) {
+  const ready = finance?.entered ? finance : null
   return (
-    <Card labelledBy="dash-settlement" className="min-h-[290px] justify-between">
+    <Card labelledBy="dash-settlement" className={`${CARD_MIN_HEIGHT.summary} justify-between`}>
       <CardHeader id="dash-settlement" title="예상 정산 잔액" href={ROUTES.simulator} linkLabel="재무·세금으로 이동">
         {ready && ready.summary.confidence !== 'complete' && (
           <span className="self-start rounded-full bg-raised px-2.5 py-0.5 text-xs font-medium text-ink-soft">
@@ -101,9 +100,7 @@ export function SettlementCard({ finance }: { finance: Loadable<FinanceSnapshot 
         )}
       </CardHeader>
 
-      {finance === 'loading' ? (
-        <LoadingBox />
-      ) : !ready ? (
+      {!ready ? (
         <EmptyBox action={<PillLink href={ROUTES.financeInput}>재무정보 입력</PillLink>}>
           재무정보를 입력하면 폐업 후 남는 돈을 계산해요
         </EmptyBox>
@@ -190,14 +187,12 @@ function amountText(item: EstimateItem) {
   return `${item.basis === 'max' ? '최대' : '약'} ${formatManwon(item.amount)}`
 }
 
-export function SupportCard({ support }: { support: Loadable<SupportOverviewData | null> }) {
+export function SupportCard({ support }: { support: SupportOverviewData | null }) {
   return (
-    <Card labelledBy="dash-support" className="min-h-[290px] justify-between">
+    <Card labelledBy="dash-support" className={`${CARD_MIN_HEIGHT.summary} justify-between`}>
       <CardHeader id="dash-support" title="받을 수 있는 지원금" href={ROUTES.supportMatching} linkLabel="지원제도로 이동" />
 
-      {support === 'loading' ? (
-        <LoadingBox />
-      ) : !support ? (
+      {!support ? (
         <EmptyBox action={<PillLink href={ROUTES.roadmap}>상황 진단 시작하기</PillLink>}>
           상황 진단을 하면 받을 수 있는 지원제도를 찾아드려요
         </EmptyBox>

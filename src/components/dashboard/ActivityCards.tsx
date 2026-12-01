@@ -13,8 +13,9 @@ import {
 } from '@/lib/dashboard'
 import { daysBetween } from '@/lib/shared/deadline'
 import { ROUTES } from '@/lib/shared/routes'
-import type { Loadable, RecentPosts } from './hooks/useDashboardSources'
-import { Card, CardHeader, EmptyBox, LoadingBox, PillLink, TextLink } from './ui'
+import type { RecentPosts } from './hooks/useDashboardSources'
+import { CARD_MIN_HEIGHT } from './cardHeights'
+import { Card, CardHeader, EmptyBox, PillLink, TextLink } from './ui'
 
 /* ───────── 4. 다가오는 일정 ───────── */
 
@@ -38,20 +39,18 @@ export function ScheduleCard({
   today,
   hasSource,
 }: {
-  rows: Loadable<DashboardSchedule[]>
+  rows: DashboardSchedule[]
   today: string
   /** 진단 정보나 개인 일정이 있는지 (없으면 진단 안내) */
   hasSource: boolean
 }) {
   return (
-    <Card labelledBy="dash-schedule" className="min-h-[340px] lg:col-span-2">
+    <Card labelledBy="dash-schedule" className={`${CARD_MIN_HEIGHT.schedule} lg:col-span-2`}>
       <CardHeader id="dash-schedule" title="다가오는 일정" href={ROUTES.calendar} linkLabel="캘린더로 이동">
         <p className="text-sm text-ink-soft">로드맵 할 일과 캘린더 일정을 가까운 순으로 보여 줘요</p>
       </CardHeader>
 
-      {rows === 'loading' ? (
-        <LoadingBox />
-      ) : rows.length === 0 ? (
+      {rows.length === 0 ? (
         hasSource ? (
           <EmptyBox action={<PillLink href={ROUTES.calendar} variant="outline">캘린더 열기</PillLink>}>
             앞으로 남은 일정이 없어요
@@ -115,13 +114,11 @@ export function ScheduleCard({
 
 /* ───────── 5. 물품 정리 ───────── */
 
-export function DisposalCard({ disposal }: { disposal: Loadable<DisposalOverview> }) {
+export function DisposalCard({ disposal }: { disposal: DisposalOverview }) {
   return (
-    <Card labelledBy="dash-disposal" className="min-h-[160px]">
+    <Card labelledBy="dash-disposal" className={CARD_MIN_HEIGHT.disposal}>
       <CardHeader id="dash-disposal" title="물품 정리" href={ROUTES.disposal} linkLabel="물품 정리로 이동" />
-      {disposal === 'loading' ? (
-        <LoadingBox />
-      ) : !disposal.started ? (
+      {!disposal.started ? (
         <EmptyBox action={<PillLink href={ROUTES.disposal} variant="outline">사진 올리기</PillLink>}>
           매장 사진을 올리면 처분할 물품 목록을 만들어 드려요
         </EmptyBox>
@@ -195,13 +192,11 @@ const POST_CATEGORY_CLASS: Record<PostCategory, string> = {
   free: 'bg-raised text-ink-soft',
 }
 
-export function CommunityCard({ recent }: { recent: Loadable<RecentPosts> }) {
+export function CommunityCard({ recent }: { recent: RecentPosts }) {
   return (
-    <Card labelledBy="dash-community" className="min-h-[160px] flex-1 justify-between">
+    <Card labelledBy="dash-community" className={`${CARD_MIN_HEIGHT.community} flex-1 justify-between`}>
       <CardHeader id="dash-community" title="커뮤니티 최근 글" href={ROUTES.community} linkLabel="커뮤니티로 이동" />
-      {recent === 'loading' ? (
-        <LoadingBox />
-      ) : recent.posts.length === 0 ? (
+      {recent.posts.length === 0 ? (
         <EmptyBox>아직 올라온 글이 없어요. 궁금한 점을 먼저 물어보세요</EmptyBox>
       ) : (
         <ul className="flex flex-col gap-1">

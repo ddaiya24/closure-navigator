@@ -13,12 +13,16 @@ export function Card({
   tone = 'light',
   className = '',
   labelledBy,
+  skeleton = false,
   children,
 }: {
   /** dark = 짙은 초록 바탕(메인 진행 카드) */
   tone?: 'light' | 'dark'
   className?: string
-  labelledBy: string
+  /** 카드 제목 id (스켈레톤에는 없음) */
+  labelledBy?: string
+  /** 로딩 스켈레톤 카드: 화면 읽기 프로그램에서 숨긴다 (불러오는 중 안내는 따로 한 번) */
+  skeleton?: boolean
   children: ReactNode
 }) {
   const toneClass =
@@ -26,6 +30,7 @@ export function Card({
   return (
     <article
       aria-labelledby={labelledBy}
+      aria-hidden={skeleton || undefined}
       className={`flex flex-col gap-4 rounded-[var(--radius-panel)] p-6 ${toneClass} ${className}`}
     >
       {children}
@@ -80,15 +85,6 @@ export function EmptyBox({ children, action }: { children: ReactNode; action?: R
     <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-[var(--radius-box)] border-2 border-dashed border-line-strong bg-surface p-6 text-center">
       <p className="text-sm font-medium text-ink-soft">{children}</p>
       {action}
-    </div>
-  )
-}
-
-/** 저장된 정보를 읽기 전 (서버 HTML·첫 화면) */
-export function LoadingBox() {
-  return (
-    <div className="flex flex-1 items-center justify-center rounded-[var(--radius-box)] bg-surface p-6">
-      <p className="text-sm text-ink-muted">불러오는 중이에요…</p>
     </div>
   )
 }

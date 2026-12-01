@@ -11,6 +11,7 @@ import { roadmapSchedules, type PersonalSchedule } from '@/lib/calendar'
 import {
   dDayText,
   formatFullDate,
+  isDashboardReady,
   pickUpcomingSchedules,
   summarizeDisposal,
   type DashboardSchedule,
@@ -20,13 +21,13 @@ import type { Diagnosis } from '@/lib/shared/diagnosis'
 import { ROUTES } from '@/lib/shared/routes'
 import type { StructuredProgramEntry } from '@/lib/support'
 import { CommunityCard, DisposalCard, ScheduleCard } from './ActivityCards'
+import { DashboardSkeleton } from './DashboardSkeleton'
 import {
   useDisposalSession,
   useFinanceSnapshot,
   useHydrated,
   usePersonalSchedules,
   useRecentPosts,
-  type Loadable,
 } from './hooks/useDashboardSources'
 import { RoadmapCard, SettlementCard, SupportCard, type RoadmapOverview, type SupportOverviewData } from './SummaryCards'
 import { PillLink } from './ui'
@@ -36,7 +37,9 @@ const RECENT_POST_LIMIT = 3
 /**
  * 대시보드 (/dashboard). 기능마다 저장된 실제 데이터를 모아 한 화면에 보여 준다 (Stitch 디자인 dashboard/feather_close_1·2).
  * - 로드맵·캘린더와 같은 할 일 목록을 쓰도록 지원제도 할 일(extraItems)을 같은 방법으로 더한다
- * - 모든 데이터가 브라우저 저장소에 있어서, 서버 HTML과 첫 화면은 '불러오는 중'으로 그린다
+ * - 모든 데이터가 브라우저 저장소에 있어서, 모두 읽기 전(서버 HTML·첫 화면)에는 로딩 스켈레톤을 그리고
+ *   준비되면(isReady) 실제 카드로 한 번에 바꾼다 (2026-12-01). 카드마다 따로 바뀌며 깜빡이지 않게.
+ *   다음 단계의 등장 애니메이션은 실제 카드가 처음 그려질 때(= isReady가 true가 된 뒤) 시작한다
  * @param structured AI 구조화 공고 (page.tsx가 서버에서 읽어 넘김). 로드맵·지원제도 화면과 같은 제도로 판정하려고 받는다
  */
 export function DashboardPage({ structured }: { structured?: readonly StructuredProgramEntry[] }) {
@@ -49,39 +52,66 @@ export function DashboardPage({ structured }: { structured?: readonly Structured
   const posts = useRecentPosts(RECENT_POST_LIMIT)
   const showToast = useAppToast()
 
-  const supportData: Loadable<SupportOverviewData | null> = !hydrated
-    ? 'loading'
-    : support.groups && support.estimate
-      ? { groups: support.groups, estimate: support.estimate }
-      : null
-  const disposal = disposalSession === 'loading' ? 'loading' : summarizeDisposal(disposalSession)
+  // 진단 정보·로드맵 진행은 화면을 이어받는 즉시 읽히고, 나머지는 effect에서 따로 읽는다 → 모두 읽었을 때 준비
+  const isReady = isDashboardReady(hydrated, [finance, personal, disposalSession, posts])
+  const actions = <HeaderActions onUnavailable={() => showToast(UNAVAILABLE_MESSAGE)} />
 
-  const body = (roadmap: RoadmapData | null) => (
-    <DashboardBody
-      diagnosis={hydrated ? diagnosis : undefined}
-      roadmap={hydrated ? roadmap : 'loading'}
-      personal={personal}
-      onUnavailable={() => showToast(UNAVAILABLE_MESSAGE)}
-    >
-      {{
-        settlement: <SettlementCard finance={finance} />,
-        support: <SupportCard support={supportData} />,
-        disposal: <DisposalCard disposal={disposal} />,
-        community: <CommunityCard recent={posts} />,
-      }}
-    </DashboardBody>
-  )
+  let content: ReactNode
+  // isReady와 같은 조건이지만, 아래에서 각 값의 타입을 'loading'이 아닌 것으로 좁히려고 한 번 더 적는다
+  if (!isReady || finance === 'loading' || personal === 'loading' || disposalSession === 'loading' || posts === 'loading') {
+    // 진단 정보는 화면을 이어받는 즉시 알 수 있어 인사 문구 줄 수를 맞춘다 (서버 렌더링 때는 진단 정보가 있는 쪽으로 가정)
+    content = <DashboardSkeleton actions={actions} twoLineGreeting={!hydrated || diagnosis !== null} />
+  } else {
+    const supportData: SupportOverviewData | null =
+      support.groups && support.estimate ? { groups: support.groups, estimate: support.estimate } : null
+    const body = (roadmap: RoadmapData | null) => (
+      <DashboardBody diagnosis={diagnosis} roadmap={roadmap} personal={personal} actions={actions}>
+        {{
+          settlement: <SettlementCard finance={finance} />,
+          support: <SupportCard support={supportData} />,
+          disposal: <DisposalCard disposal={summarizeDisposal(disposalSession)} />,
+          community: <CommunityCard recent={posts} />,
+        }}
+      </DashboardBody>
+    )
+    content = diagnosis ? (
+      <WithRoadmap diagnosis={diagnosis} extraItems={support.links.extraItems} relatedLinks={support.links.relatedLinks}>
+        {body}
+      </WithRoadmap>
+    ) : (
+      body(null)
+    )
+  }
 
   return (
-    // 왼쪽 메뉴는 앱 공용 사이드바(AppShell)가 그린다 (2026-11-30)
-    <div className="mx-auto flex max-w-[1348px] flex-col gap-5 p-4 lg:p-6">
-        {hydrated && diagnosis ? (
-          <WithRoadmap diagnosis={diagnosis} extraItems={support.links.extraItems} relatedLinks={support.links.relatedLinks}>
-            {body}
-          </WithRoadmap>
-        ) : (
-          body(null)
-        )}
+    // 왼쪽 메뉴는 앱 공용 사이드바(AppShell)가 그린다 (2026-11-30). data-ready: 데이터 준비 여부 (등장 애니메이션·테스트용)
+    <div className="mx-auto flex max-w-[1348px] flex-col gap-5 p-4 lg:p-6" data-ready={isReady ? 'true' : 'false'}>
+      {content}
+    </div>
+  )
+}
+
+/** 머리글 오른쪽 버튼 (데이터와 상관없어 스켈레톤에서도 그대로 보인다) */
+function HeaderActions({ onUnavailable }: { onUnavailable: () => void }) {
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        aria-label="알림 보기"
+        title="알림 보기"
+        onClick={onUnavailable}
+        className="app-focus flex size-11 items-center justify-center rounded-full border border-line bg-card text-ink-soft shadow-[0_2px_8px_rgba(22,85,64,0.04)] hover:text-brand-700"
+      >
+        <Bell size={21} strokeWidth={1.75} aria-hidden="true" />
+      </button>
+      <PillLink href={ROUTES.diagnosisEdit} variant="outline">
+        진단 정보 수정
+      </PillLink>
+      {/* 로그인 기능이 아직 없어 이름만 '로그아웃'이고, 누르면 홈(랜딩)으로 간다 (2026-11-30) */}
+      <PillLink href={ROUTES.home} variant="outline">
+        <LogOut size={16} strokeWidth={1.75} aria-hidden="true" className="mr-1.5" />
+        로그아웃
+      </PillLink>
     </div>
   )
 }
@@ -153,50 +183,27 @@ function DashboardBody({
   diagnosis,
   roadmap,
   personal,
-  onUnavailable,
+  actions,
   children,
 }: {
-  /** undefined = 아직 저장소를 읽기 전 */
-  diagnosis: Diagnosis | null | undefined
-  roadmap: Loadable<RoadmapData | null>
-  personal: Loadable<PersonalSchedule[]>
-  onUnavailable: () => void
+  diagnosis: Diagnosis | null
+  roadmap: RoadmapData | null
+  personal: PersonalSchedule[]
+  actions: ReactNode
   children: { settlement: ReactNode; support: ReactNode; disposal: ReactNode; community: ReactNode }
 }) {
   const today = todayString()
-
-  const upcoming: Loadable<DashboardSchedule[]> =
-    roadmap === 'loading' || personal === 'loading'
-      ? 'loading'
-      : pickUpcomingSchedules([...(roadmap?.schedules ?? []), ...personal.map(personalToSchedule)], today)
+  const upcoming = pickUpcomingSchedules([...(roadmap?.schedules ?? []), ...personal.map(personalToSchedule)], today)
 
   return (
     <main className="flex min-w-0 flex-1 flex-col gap-5">
       <section aria-label="대시보드 머리글" className="flex flex-wrap items-center justify-between gap-4 pt-1">
         <DashboardGreeting diagnosis={diagnosis} today={today} />
-        <div className="flex items-center gap-3">
-          <button
-            type="button"
-            aria-label="알림 보기"
-            title="알림 보기"
-            onClick={onUnavailable}
-            className="app-focus flex size-11 items-center justify-center rounded-full border border-line bg-card text-ink-soft shadow-[0_2px_8px_rgba(22,85,64,0.04)] hover:text-brand-700"
-          >
-            <Bell size={21} strokeWidth={1.75} aria-hidden="true" />
-          </button>
-          <PillLink href={ROUTES.diagnosisEdit} variant="outline">
-            진단 정보 수정
-          </PillLink>
-          {/* 로그인 기능이 아직 없어 이름만 '로그아웃'이고, 누르면 홈(랜딩)으로 간다 (2026-11-30) */}
-          <PillLink href={ROUTES.home} variant="outline">
-            <LogOut size={16} strokeWidth={1.75} aria-hidden="true" className="mr-1.5" />
-            로그아웃
-          </PillLink>
-        </div>
+        {actions}
       </section>
 
       <section aria-label="핵심 현황 요약" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <RoadmapCard overview={roadmap === 'loading' ? 'loading' : (roadmap?.overview ?? null)} />
+        <RoadmapCard overview={roadmap?.overview ?? null} />
         {children.settlement}
         {children.support}
       </section>
@@ -205,7 +212,7 @@ function DashboardBody({
         <ScheduleCard
           rows={upcoming}
           today={today}
-          hasSource={Boolean(diagnosis) || (personal !== 'loading' && personal.length > 0)}
+          hasSource={Boolean(diagnosis) || personal.length > 0}
         />
         <div className="flex flex-col gap-5">
           {children.disposal}
@@ -216,7 +223,7 @@ function DashboardBody({
   )
 }
 
-function DashboardGreeting({ diagnosis, today }: { diagnosis: Diagnosis | null | undefined; today: string }) {
+function DashboardGreeting({ diagnosis, today }: { diagnosis: Diagnosis | null; today: string }) {
   if (!diagnosis) {
     return (
       <div className="flex flex-col gap-1">
@@ -224,7 +231,7 @@ function DashboardGreeting({ diagnosis, today }: { diagnosis: Diagnosis | null |
           사장님, 반가워요
         </h1>
         <p className="text-sm text-ink-soft">
-          {diagnosis === undefined ? '저장된 정보를 불러오는 중이에요…' : '상황 진단을 하면 내 폐업 현황을 한눈에 보여 드려요'}
+          상황 진단을 하면 내 폐업 현황을 한눈에 보여 드려요
         </p>
       </div>
     )
