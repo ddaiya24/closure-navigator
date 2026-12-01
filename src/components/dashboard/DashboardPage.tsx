@@ -225,9 +225,9 @@ function DashboardBody({
       </section>
 
       <section aria-label="핵심 현황 요약" className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <RoadmapCard overview={roadmap?.overview ?? null} motion={entrance.item('roadmap')} />
-        <SettlementCard finance={finance} motion={entrance.item('settlement')} />
-        <SupportCard support={support} motion={entrance.item('support')} />
+        <RoadmapCard overview={roadmap?.overview ?? null} motion={entrance.item('roadmap')} countDelay={entrance.delay('roadmap')} />
+        <SettlementCard finance={finance} motion={entrance.item('settlement')} countDelay={entrance.delay('settlement')} />
+        <SupportCard support={support} motion={entrance.item('support')} countDelay={entrance.delay('support')} />
       </section>
 
       <section aria-label="일정과 진행 현황" className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-3">

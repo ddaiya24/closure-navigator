@@ -19,3 +19,4 @@ export {
   type EntranceKey,
   type EntranceMode,
 } from './logic/entrance'
+export { COUNT_UP_MS, countUpValue, easeOutCubic, shouldCountUp, supportTotalCounter } from './logic/countUp'

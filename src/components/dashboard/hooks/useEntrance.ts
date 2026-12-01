@@ -34,6 +34,8 @@ export interface Entrance {
   mode: EntranceMode
   /** 카드·인사 문구에 붙일 클래스와 시작 지연 */
   item: (key: EntranceKey) => EntranceStyle
+  /** 그 요소가 나타나기 시작하는 시점(ms). 카드 안 숫자 카운트업도 이때 시작한다 (quick이면 0) */
+  delay: (key: EntranceKey) => number
   /** 다가오는 일정 표 행 (quick이면 효과 없음: 카드의 페이드인과 함께 나타남) */
   row: (rowIndex: number) => EntranceStyle
 }
@@ -57,6 +59,7 @@ export function useEntrance(): Entrance {
       className: mode === 'full' ? s.rise : s.fade,
       style: { '--enter-delay': `${entranceDelay(key, mode)}ms` } as CSSProperties,
     }),
+    delay: (key) => entranceDelay(key, mode),
     row: (rowIndex) => {
       const delay = scheduleRowDelay(rowIndex, mode)
       return delay === null ? { className: '' } : { className: s.row, style: { '--enter-delay': `${delay}ms` } as CSSProperties }

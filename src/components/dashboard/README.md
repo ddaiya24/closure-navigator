@@ -15,6 +15,7 @@ src/components/dashboard/
   cardHeights.ts                  카드 최소 높이 (실제 카드·스켈레톤 공용)
   DashboardSkeleton.tsx, skeleton.module.css   로딩 스켈레톤
   hooks/useEntrance.ts, entrance.module.css    등장 효과
+  CountUp.tsx, hooks/useCountUp.ts             숫자 카운트업
   hooks/useDashboardSources.ts    재무·캘린더 개인 일정·물품·커뮤니티 저장값 읽기
 src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일정 고르기, 물품 단계, 그래프 경로) + __tests__/
 ```
@@ -59,3 +60,15 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 - 움직임 줄이기 설정: 효과 없이 바로 보인다
 - 다가오는 일정 행: 마우스를 올리면 0.15초 동안 연한 초록(#E3EFE8). 누르면 로드맵 할 일은 `/roadmap#rm-item-○○`(그 단계를 골라 스크롤),
   개인 일정은 캘린더로. 키보드·화면 읽기 프로그램은 행 안 제목 링크로 이동한다
+
+## 숫자 카운트업과 진행률 막대 (2026-12-01)
+
+`<CountUp />`(`CountUp.tsx`)와 `useCountUp`(`hooks/useCountUp.ts`). 계산은 `src/lib/dashboard/logic/countUp.ts`(테스트 있음).
+- 대상: 로드맵 진행률(%)·마감 임박·마감 지남·권장 시점 지남, 정산 잔액(입력돼 있을 때), 지원금 합계(금액이 있을 때)
+- 카드가 나타나기 시작할 때(등장 지연) 0.8초 동안 끝으로 갈수록 느려지는 곡선(ease-out cubic)으로 올라간다. 고정폭 숫자
+- 로드맵 진행률 막대는 같은 값으로 `transform: scaleX`를 바꿔 왼쪽부터 채운다 (너비를 바꾸지 않음)
+- 값이 0이면 효과 없이 0, 동작 줄이기 설정이면 바로 최종 값
+- 세션 안에서 마지막으로 보여 준 값을 기억해(sessionStorage `closure-navigator:dashboard-counts:v1`), 다시 들어오거나 값이 바뀌면
+  0부터가 아니라 이전 값에서 새 값으로 바뀐다
+- 지원금이 만 원으로 나누어떨어지면 만 원 단위로 센다 (중간에 원 단위로 바뀌지 않게, `supportTotalCounter`)
+- 화면 읽기 프로그램: 실제 값은 숨김 글자(sr-only)로 한 번, 움직이는 숫자는 aria-hidden. 막대는 progressbar의 aria-valuenow·aria-label이 실제 값
