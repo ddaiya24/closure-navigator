@@ -1,0 +1,45 @@
+/*
+ * 대시보드 로딩 스켈레톤 (2026-12-01, DashboardSkeleton.tsx).
+ * 회색 블록 위로 왼쪽 → 오른쪽 옅은 빛이 1.5초마다 지나간다 (아주 은은하게).
+ * 움직임 줄이기 설정이면 빛은 지나가지 않고 블록만 보인다.
+ * components 층에 둔다: 층 밖의 CSS는 Tailwind 유틸리티(hidden, lg:hidden …)를 이겨 반응형 숨김이 안 먹기 때문
+ */
+@layer components {
+  .bone {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--color-raised);
+  }
+
+  /* 초록 카드 안: 반투명 흰 블록 */
+  .onDark {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .box {
+    border-radius: var(--radius-box);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bone::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.55) 50%, transparent 100%);
+      animation: shimmer 1.5s ease-in-out infinite;
+    }
+
+    .onDark::after {
+      background: linear-gradient(90deg, transparent 0%, rgb(255 255 255 / 0.14) 50%, transparent 100%);
+    }
+  }
+}
+
+@keyframes shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}

@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import type { Category as PostCategory } from '@/lib/community/types'
 import { CATEGORIES as POST_CATEGORIES } from '@/lib/community/types'
 import {
@@ -13,8 +14,10 @@ import {
 } from '@/lib/dashboard'
 import { daysBetween } from '@/lib/shared/deadline'
 import { ROUTES } from '@/lib/shared/routes'
-import type { Loadable, RecentPosts } from './hooks/useDashboardSources'
-import { Card, CardHeader, EmptyBox, LoadingBox, PillLink, TextLink } from './ui'
+import type { RecentPosts } from './hooks/useDashboardSources'
+import type { EntranceStyle } from './hooks/useEntrance'
+import { CARD_MIN_HEIGHT } from './cardHeights'
+import { Card, CardHeader, EmptyBox, PillLink, TextLink } from './ui'
 
 /* ───────── 4. 다가오는 일정 ───────── */
 
@@ -33,25 +36,39 @@ const CATEGORY_CLASS: Record<ScheduleCategory, string> = {
   other: 'bg-raised text-ink-soft',
 }
 
+/** 일정 행을 눌렀을 때 갈 곳: 로드맵 할 일은 로드맵의 그 줄(단계를 골라 스크롤), 개인 일정은 캘린더 */
+function scheduleHref(row: DashboardSchedule): string {
+  return row.source === 'roadmap' ? `${ROUTES.roadmap}#rm-item-${row.id}` : ROUTES.calendar
+}
+
 export function ScheduleCard({
   rows,
   today,
   hasSource,
+  motion,
+  rowMotion,
 }: {
-  rows: Loadable<DashboardSchedule[]>
+  rows: DashboardSchedule[]
   today: string
   /** 진단 정보나 개인 일정이 있는지 (없으면 진단 안내) */
   hasSource: boolean
+  motion?: EntranceStyle
+  /** 표 행 등장 효과 (행 번호 → 클래스·지연) */
+  rowMotion?: (rowIndex: number) => EntranceStyle
 }) {
+  const router = useRouter()
   return (
-    <Card labelledBy="dash-schedule" className="min-h-[340px] lg:col-span-2">
+    <Card
+      labelledBy="dash-schedule"
+      href={ROUTES.calendar}
+      className={`${CARD_MIN_HEIGHT.schedule} lg:col-span-2 ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-schedule" title="다가오는 일정" href={ROUTES.calendar} linkLabel="캘린더로 이동">
         <p className="text-sm text-ink-soft">로드맵 할 일과 캘린더 일정을 가까운 순으로 보여 줘요</p>
       </CardHeader>
 
-      {rows === 'loading' ? (
-        <LoadingBox />
-      ) : rows.length === 0 ? (
+      {rows.length === 0 ? (
         hasSource ? (
           <EmptyBox action={<PillLink href={ROUTES.calendar} variant="outline">캘린더 열기</PillLink>}>
             앞으로 남은 일정이 없어요
@@ -74,12 +91,28 @@ export function ScheduleCard({
               </tr>
             </thead>
             <tbody className="divide-y divide-line text-sm">
-              {rows.map((row) => {
+              {rows.map((row, index) => {
                 const daysLeft = daysBetween(today, row.date)
                 const doing = row.status === 'doing'
+                const href = scheduleHref(row)
+                const appear = rowMotion?.(index)
                 return (
-                  <tr key={`${row.source}:${row.id}`}>
-                    <td className="py-3.5 pr-4 font-semibold text-ink">{row.title}</td>
+                  // 행 어디를 눌러도 이동 (키보드·화면 읽기는 제목 링크로). 마우스를 올리면 0.15초 동안 연한 초록 바탕
+                  <tr
+                    key={`${row.source}:${row.id}`}
+                    data-card-nav-ignore
+                    className={`cursor-pointer transition-colors duration-150 ease-out hover:bg-[#E3EFE8] ${appear?.className ?? ''}`}
+                    style={appear?.style}
+                    onClick={(event) => {
+                      if ((event.target as HTMLElement).closest('a')) return
+                      router.push(href)
+                    }}
+                  >
+                    <td className="py-3.5 pr-4 font-semibold text-ink">
+                      <Link href={href} className="app-focus rounded">
+                        {row.title}
+                      </Link>
+                    </td>
                     <td className="tabular px-3 py-3.5 whitespace-nowrap text-ink-soft">{formatShortDate(row.date, today)}</td>
                     <td className="px-3 py-3.5 whitespace-nowrap">
                       <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${CATEGORY_CLASS[row.category]}`}>
@@ -115,13 +148,16 @@ export function ScheduleCard({
 
 /* ───────── 5. 물품 정리 ───────── */
 
-export function DisposalCard({ disposal }: { disposal: Loadable<DisposalOverview> }) {
+export function DisposalCard({ disposal, motion }: { disposal: DisposalOverview; motion?: EntranceStyle }) {
   return (
-    <Card labelledBy="dash-disposal" className="min-h-[160px]">
+    <Card
+      labelledBy="dash-disposal"
+      href={ROUTES.disposal}
+      className={`${CARD_MIN_HEIGHT.disposal} ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-disposal" title="물품 정리" href={ROUTES.disposal} linkLabel="물품 정리로 이동" />
-      {disposal === 'loading' ? (
-        <LoadingBox />
-      ) : !disposal.started ? (
+      {!disposal.started ? (
         <EmptyBox action={<PillLink href={ROUTES.disposal} variant="outline">사진 올리기</PillLink>}>
           매장 사진을 올리면 처분할 물품 목록을 만들어 드려요
         </EmptyBox>
@@ -195,13 +231,16 @@ const POST_CATEGORY_CLASS: Record<PostCategory, string> = {
   free: 'bg-raised text-ink-soft',
 }
 
-export function CommunityCard({ recent }: { recent: Loadable<RecentPosts> }) {
+export function CommunityCard({ recent, motion }: { recent: RecentPosts; motion?: EntranceStyle }) {
   return (
-    <Card labelledBy="dash-community" className="min-h-[160px] flex-1 justify-between">
+    <Card
+      labelledBy="dash-community"
+      href={ROUTES.community}
+      className={`${CARD_MIN_HEIGHT.community} flex-1 justify-between ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-community" title="커뮤니티 최근 글" href={ROUTES.community} linkLabel="커뮤니티로 이동" />
-      {recent === 'loading' ? (
-        <LoadingBox />
-      ) : recent.posts.length === 0 ? (
+      {recent.posts.length === 0 ? (
         <EmptyBox>아직 올라온 글이 없어요. 궁금한 점을 먼저 물어보세요</EmptyBox>
       ) : (
         <ul className="flex flex-col gap-1">

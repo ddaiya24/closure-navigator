@@ -14,6 +14,7 @@ import { buildCashFlowEvents, simulateCashFlow, startBalanceOf, todayInSeoul } f
  * 대시보드가 읽는 다른 기능의 저장 데이터 (모두 브라우저 localStorage).
  * 서버 렌더링 중에는 읽지 않고, 화면을 이어받은 뒤(effect) 읽는다. 다른 탭에서 바뀌면 다시 읽는다.
  * 'loading'은 아직 읽기 전이라는 뜻이다 (빈 데이터 null·[]과 구분해 '정보를 입력해주세요'가 깜빡이지 않게).
+ * 모두 읽었는지는 isDashboardReady(@/lib/dashboard)로 판단하고, 그 전에는 DashboardSkeleton을 그린다.
  */
 
 export type Loadable<T> = T | 'loading'

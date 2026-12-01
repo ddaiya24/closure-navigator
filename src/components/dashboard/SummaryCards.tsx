@@ -1,8 +1,12 @@
-import { formatManwon, formatWon, buildSparkline } from '@/lib/dashboard'
+import { formatManwon, formatWon, buildSparkline, supportTotalCounter } from '@/lib/dashboard'
 import { ROUTES } from '@/lib/shared/routes'
 import type { EstimateItem, MatchGroups, SupportEstimate } from '@/lib/support'
-import type { FinanceSnapshot, Loadable } from './hooks/useDashboardSources'
-import { Card, CardHeader, EmptyBox, LoadingBox, PillLink, TextLink } from './ui'
+import { CountUp } from './CountUp'
+import type { FinanceSnapshot } from './hooks/useDashboardSources'
+import { useCountUp } from './hooks/useCountUp'
+import type { EntranceStyle } from './hooks/useEntrance'
+import { CARD_MIN_HEIGHT } from './cardHeights'
+import { Card, CardHeader, EmptyBox, PillLink, TextLink } from './ui'
 
 /* ───────── 1. 나의 폐업 로드맵 (짙은 초록) ───────── */
 
@@ -20,20 +24,33 @@ export interface RoadmapOverview {
   overdueRecommended: number
 }
 
-export function RoadmapCard({ overview }: { overview: Loadable<RoadmapOverview | null> }) {
+export function RoadmapCard({
+  overview,
+  motion,
+  countDelay = 0,
+}: {
+  overview: RoadmapOverview | null
+  motion?: EntranceStyle
+  /** 카드가 나타나기 시작하는 시점(ms): 숫자 카운트업·막대 채우기도 이때 시작 */
+  countDelay?: number
+}) {
   return (
-    <Card tone="dark" labelledBy="dash-roadmap" className="min-h-[290px] justify-between gap-5">
+    <Card
+      tone="dark"
+      labelledBy="dash-roadmap"
+      href={ROUTES.roadmap}
+      className={`${CARD_MIN_HEIGHT.summary} justify-between gap-5 ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-roadmap" title="나의 폐업 로드맵" href={ROUTES.roadmap} linkLabel="폐업 로드맵으로 이동" tone="dark">
-        {overview !== 'loading' && overview && (
+        {overview && (
           <span className="self-start rounded-full bg-white/12 px-3 py-1 text-xs font-medium text-brand-50">
             {overview.currentStage ? `지금 단계 · ${overview.currentStage}` : '모든 단계를 마쳤어요'}
           </span>
         )}
       </CardHeader>
 
-      {overview === 'loading' ? (
-        <p className="flex flex-1 items-center justify-center text-sm text-brand-100">불러오는 중이에요…</p>
-      ) : !overview ? (
+      {!overview ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 py-4 text-center">
           <p className="font-medium text-white">상황 진단을 하면 내 폐업 로드맵이 만들어져요</p>
           <PillLink href={ROUTES.roadmap} variant="onDark">
@@ -41,42 +58,74 @@ export function RoadmapCard({ overview }: { overview: Loadable<RoadmapOverview |
           </PillLink>
         </div>
       ) : (
-        <>
-          <div className="flex flex-col gap-2.5">
-            <div className="flex items-baseline justify-between gap-2">
-              <span className="text-figure-lg text-white">{overview.percent}%</span>
-              <span className="tabular text-sm text-brand-100">
-                할 일 {overview.total}개 중 {overview.done}개 완료
-              </span>
-            </div>
-            <div
-              role="progressbar"
-              aria-valuenow={overview.percent}
-              aria-valuemin={0}
-              aria-valuemax={100}
-              aria-label={`폐업 로드맵 진행률 ${overview.percent}%`}
-              className="h-2.5 w-full overflow-hidden rounded-full bg-white/15"
-            >
-              <div className="h-full rounded-full bg-brand-50" style={{ width: `${overview.percent}%` }} />
-            </div>
-          </div>
-
-          <dl className="grid grid-cols-3 gap-2 border-t border-white/15 pt-4">
-            <RoadmapCount label="마감 임박" value={overview.dueSoon} />
-            <RoadmapCount label="마감 지남" value={overview.overdueRequired} />
-            <RoadmapCount label="권장 시점 지남" value={overview.overdueRecommended} />
-          </dl>
-        </>
+        <RoadmapProgress overview={overview} countDelay={countDelay} />
       )}
     </Card>
   )
 }
 
-function RoadmapCount({ label, value }: { label: string; value: number }) {
+/** 진행률(숫자 + 막대가 같은 값으로 함께 차오름)과 마감 숫자 3개 */
+function RoadmapProgress({ overview, countDelay }: { overview: RoadmapOverview; countDelay: number }) {
+  const percent = useCountUp(overview.percent, { key: 'roadmap.percent', delayMs: countDelay })
+  return (
+    <>
+      <div className="flex flex-col gap-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-figure-lg text-white">
+            <span className="sr-only">{overview.percent}%</span>
+            <span aria-hidden="true">{Math.round(percent)}%</span>
+          </span>
+          <span className="tabular text-sm text-brand-100">
+            할 일 {overview.total}개 중 {overview.done}개 완료
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-valuenow={overview.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`폐업 로드맵 진행률 ${overview.percent}%`}
+          className="h-2.5 w-full overflow-hidden rounded-full bg-white/15"
+        >
+          {/* 너비 대신 transform으로 왼쪽부터 채운다 (레이아웃을 다시 계산하지 않게) */}
+          <div
+            className="h-full w-full origin-left rounded-full bg-brand-50"
+            style={{ transform: `scaleX(${percent / 100})` }}
+          />
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-3 gap-2 border-t border-white/15 pt-4">
+        <RoadmapCount label="마감 임박" value={overview.dueSoon} countKey="roadmap.dueSoon" countDelay={countDelay} />
+        <RoadmapCount label="마감 지남" value={overview.overdueRequired} countKey="roadmap.overdue" countDelay={countDelay} />
+        <RoadmapCount
+          label="권장 시점 지남"
+          value={overview.overdueRecommended}
+          countKey="roadmap.late"
+          countDelay={countDelay}
+        />
+      </dl>
+    </>
+  )
+}
+
+function RoadmapCount({
+  label,
+  value,
+  countKey,
+  countDelay,
+}: {
+  label: string
+  value: number
+  countKey: string
+  countDelay: number
+}) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-xs text-brand-100">{label}</dt>
-      <dd className="text-figure-sm text-white">{value}</dd>
+      <dd className="text-figure-sm text-white">
+        <CountUp value={value} countKey={countKey} delayMs={countDelay} />
+      </dd>
     </div>
   )
 }
@@ -89,10 +138,23 @@ const CONFIDENCE_NOTE = {
   partial: '일부 항목 미반영 · ',
 } as const
 
-export function SettlementCard({ finance }: { finance: Loadable<FinanceSnapshot | null> }) {
-  const ready = finance !== 'loading' && finance?.entered ? finance : null
+export function SettlementCard({
+  finance,
+  motion,
+  countDelay = 0,
+}: {
+  finance: FinanceSnapshot | null
+  motion?: EntranceStyle
+  countDelay?: number
+}) {
+  const ready = finance?.entered ? finance : null
   return (
-    <Card labelledBy="dash-settlement" className="min-h-[290px] justify-between">
+    <Card
+      labelledBy="dash-settlement"
+      href={ROUTES.simulator}
+      className={`${CARD_MIN_HEIGHT.summary} justify-between ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-settlement" title="예상 정산 잔액" href={ROUTES.simulator} linkLabel="재무·세금으로 이동">
         {ready && ready.summary.confidence !== 'complete' && (
           <span className="self-start rounded-full bg-raised px-2.5 py-0.5 text-xs font-medium text-ink-soft">
@@ -101,9 +163,7 @@ export function SettlementCard({ finance }: { finance: Loadable<FinanceSnapshot 
         )}
       </CardHeader>
 
-      {finance === 'loading' ? (
-        <LoadingBox />
-      ) : !ready ? (
+      {!ready ? (
         <EmptyBox action={<PillLink href={ROUTES.financeInput}>재무정보 입력</PillLink>}>
           재무정보를 입력하면 폐업 후 남는 돈을 계산해요
         </EmptyBox>
@@ -111,7 +171,7 @@ export function SettlementCard({ finance }: { finance: Loadable<FinanceSnapshot 
         <>
           <div className="flex flex-col gap-1">
             <span className={`text-figure ${ready.summary.netCash < 0 ? 'text-danger' : 'text-ink'}`}>
-              {formatWon(ready.summary.netCash)}
+              <CountUp value={ready.summary.netCash} countKey="settlement.netCash" delayMs={countDelay} format={formatWon} />
             </span>
             <p className="tabular text-xs text-ink-muted">
               {CONFIDENCE_NOTE[ready.summary.confidence]}회수 {formatWon(ready.summary.totalAssets)} − 지출{' '}
@@ -190,31 +250,52 @@ function amountText(item: EstimateItem) {
   return `${item.basis === 'max' ? '최대' : '약'} ${formatManwon(item.amount)}`
 }
 
-export function SupportCard({ support }: { support: Loadable<SupportOverviewData | null> }) {
+export function SupportCard({
+  support,
+  motion,
+  countDelay = 0,
+}: {
+  support: SupportOverviewData | null
+  motion?: EntranceStyle
+  countDelay?: number
+}) {
   return (
-    <Card labelledBy="dash-support" className="min-h-[290px] justify-between">
+    <Card
+      labelledBy="dash-support"
+      href={ROUTES.supportMatching}
+      className={`${CARD_MIN_HEIGHT.summary} justify-between ${motion?.className ?? ''}`}
+      style={motion?.style}
+    >
       <CardHeader id="dash-support" title="받을 수 있는 지원금" href={ROUTES.supportMatching} linkLabel="지원제도로 이동" />
 
-      {support === 'loading' ? (
-        <LoadingBox />
-      ) : !support ? (
+      {!support ? (
         <EmptyBox action={<PillLink href={ROUTES.roadmap}>상황 진단 시작하기</PillLink>}>
           상황 진단을 하면 받을 수 있는 지원제도를 찾아드려요
         </EmptyBox>
       ) : (
-        <SupportSummary {...support} />
+        <SupportSummary {...support} countDelay={countDelay} />
       )}
     </Card>
   )
 }
 
-function SupportSummary({ groups, estimate }: SupportOverviewData) {
+/** 지원금 합계: 만 원으로 나누어떨어지면 만 원 단위로 세어 올라간다 (supportTotalCounter) */
+function SupportTotal({ total, isMaxBased, countDelay }: { total: number; isMaxBased: boolean; countDelay: number }) {
+  const { count, format } = supportTotalCounter(total, isMaxBased)
+  return <CountUp value={count} countKey="support.total" delayMs={countDelay} format={format} />
+}
+
+function SupportSummary({ groups, estimate, countDelay }: SupportOverviewData & { countDelay: number }) {
   const top = [...estimate.items].sort((a, b) => b.amount - a.amount).slice(0, 2)
   return (
     <>
       <div className="flex flex-col gap-2.5">
         <span className="text-figure text-ink">
-          {estimate.total > 0 ? `${estimate.isMaxBased ? '최대' : '약'} ${formatManwon(estimate.total)}` : '아직 없어요'}
+          {estimate.total > 0 ? (
+            <SupportTotal total={estimate.total} isMaxBased={estimate.isMaxBased} countDelay={countDelay} />
+          ) : (
+            '아직 없어요'
+          )}
         </span>
         <div className="flex flex-wrap items-center gap-2">
           <span className="tabular rounded-full bg-brand-50 px-3 py-1 text-xs font-semibold text-brand-700">

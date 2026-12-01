@@ -1,0 +1,57 @@
+/*
+ * 대시보드 등장 효과 (2026-12-01). 시간·순서는 src/lib/dashboard/logic/entrance.ts.
+ * transform·opacity만 움직여 레이아웃이 흔들리지 않는다.
+ * 움직임 줄이기 설정이면 아무 효과도 없이 바로 보인다 (모든 규칙이 no-preference 안에만 있음).
+ * components 층에 둔다 (Tailwind 유틸리티보다 약하게, skeleton.module.css와 같은 이유)
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    /* 처음 들어옴: 아래에서 20px 떠오르며 0.45초, 부드럽게 감속 */
+    .rise {
+      animation: dashboard-rise 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--enter-delay, 0ms);
+    }
+
+    /* 다시 들어옴: 간격 없이 0.2초 페이드인 */
+    .fade {
+      animation: dashboard-fade 200ms ease-out both;
+    }
+
+    /* 다가오는 일정 표 행: 위로 8px 이동하며 하나씩 */
+    .row {
+      animation: dashboard-row 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation-delay: var(--enter-delay, 0ms);
+    }
+  }
+}
+
+@keyframes dashboard-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dashboard-row {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dashboard-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
