@@ -1,0 +1,304 @@
+/*
+ * 랜딩 '사장님을 위한, 맞춤 도우미' 3D 원형 캐러셀 (FeatureCarousel.tsx, 2026-12-01).
+ * 카드 위치는 JS가 정한 CSS 변수(--angle 위치각, --counter 정면 쪽으로 돌아보기, --card-opacity 흐림)로만 그린다.
+ * 위치·크기·흐림은 transform·opacity로만 바꾼다 (정면 카드의 초록 바탕도 겹친 층의 opacity로).
+ * 정면이 바뀔 때 글자·아이콘 색은 0.3초 색 전환 (레이아웃을 다시 계산하지 않음).
+ */
+.section {
+  /* 좁은 화면 */
+  --card-w: 248px;
+  --card-h: 330px;
+  --radius: 210px;
+  --perspective: 900px;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+  /* 옆 카드가 화면 밖으로 나가도 가로 스크롤이 생기지 않게 */
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  .section {
+    --card-w: 300px;
+    --card-h: 340px;
+    --radius: 380px;
+    --perspective: 1400px;
+    padding-bottom: 96px;
+  }
+}
+
+.viewport {
+  position: relative;
+  height: calc(var(--card-h) + 64px);
+  margin-top: 32px;
+  perspective: var(--perspective);
+  /* 세로 스크롤은 브라우저에, 가로 끌기는 캐러셀에 */
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+.viewport[data-dragging] {
+  cursor: grabbing;
+}
+
+.viewport:focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 4px;
+  border-radius: 28px;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.card {
+  position: absolute;
+  top: 32px;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin-left: calc(var(--card-w) / -2);
+  padding: 28px 24px 24px;
+  overflow: hidden;
+  border-radius: 24px;
+  background: var(--color-card);
+  box-shadow: 0 4px 18px rgb(13 51 38 / 0.06);
+  color: var(--color-ink);
+  /* 고리 중심을 뒤로 → 위치각만큼 돌기 → 고리 바깥으로 → 정면 쪽으로 조금 돌아보기 */
+  transform: translateZ(calc(var(--radius) * -1)) rotateY(var(--angle)) translateZ(var(--radius)) rotateY(var(--counter));
+  /* 뒤쪽 카드의 뒷면이 비쳐 보이지 않게 */
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  transition: color 300ms ease-out;
+}
+
+/* 정면 카드의 짙은 초록 바탕: 겹친 층의 투명도로 0.3초 동안 바꾼다 */
+.face {
+  position: absolute;
+  inset: 0;
+  background: var(--color-brand-700);
+  opacity: 0;
+  transition: opacity 300ms ease-out;
+}
+
+.card > :not(.face, .veil) {
+  position: relative;
+}
+
+/*
+ * 정면에서 멀어질수록 흐리게: 카드 자체를 투명하게 하면 뒤 카드 글자가 비쳐 보여서,
+ * 카드는 불투명하게 두고 맨 위에 페이지 바탕색 층을 (1 − --card-opacity)만큼 덮는다 (1 → 0.35와 같은 모습)
+ */
+.veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--color-surface);
+  opacity: calc(1 - var(--card-opacity));
+  pointer-events: none;
+}
+
+.front {
+  color: #fff;
+}
+
+.front .face {
+  opacity: 1;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 999px;
+  background: var(--color-brand-50);
+  color: var(--color-brand-700);
+  transition: background-color 300ms ease-out, color 300ms ease-out;
+}
+
+.front .icon {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+
+.label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-ink-muted);
+  transition: color 300ms ease-out;
+}
+
+.front .label {
+  color: var(--color-brand-100);
+}
+
+.slogan {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+}
+
+.text {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--color-ink-soft);
+  transition: color 300ms ease-out;
+}
+
+.front .text {
+  color: var(--color-brand-100);
+}
+
+@media (min-width: 768px) {
+  .slogan {
+    font-size: 24px;
+  }
+
+  .text {
+    font-size: 15px;
+  }
+}
+
+/* 점과 좌우 화살표 */
+.controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 8px;
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--color-line-strong);
+  border-radius: 999px;
+  background: var(--color-card);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.arrow:hover {
+  background: var(--color-brand-50);
+}
+
+.dots {
+  display: flex;
+  gap: 4px;
+}
+
+/* 점은 8px이지만 누르는 자리는 24px */
+.dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.dot::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--color-line-strong);
+  transition: transform 300ms ease-out, background-color 300ms ease-out;
+}
+
+.dot[aria-current='true']::before {
+  background: var(--color-brand-700);
+  transform: scale(1.35);
+}
+
+.arrow:focus-visible,
+.dot:focus-visible {
+  outline: 3px solid var(--color-brand-500);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* 동작 줄이기: 3D 회전 대신 2×2 격자 (좁은 화면은 세로 목록), 점·화살표 없음 */
+@media (prefers-reduced-motion: reduce) {
+  .viewport {
+    height: auto;
+    perspective: none;
+    touch-action: auto;
+    cursor: auto;
+    user-select: auto;
+    -webkit-user-select: auto;
+  }
+
+  .ring {
+    position: static;
+    display: grid;
+    gap: 16px;
+    transform-style: flat;
+  }
+
+  .card {
+    position: static;
+    width: auto;
+    height: auto;
+    min-height: var(--card-h);
+    margin: 0;
+    transform: none;
+  }
+
+  .veil {
+    display: none;
+  }
+
+  .controls {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+  .ring {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+}
+
+/*
+ * 화면에 들어올 때 한 번 등장 (2026-12-01): 위 섹션의 Reveal과 같은 0.7초·아래에서 24px·0.09초 간격.
+ * 카드는 3D 위치를 transform으로 잡고 있어서 떠오르기는 따로 동작하는 translate 속성으로 한다.
+ * 숨기는 규칙은 움직임을 허용하고 스크립트가 켜져 있을 때만 (움직임 줄이기·스크립트 꺼짐이면 처음부터 보임).
+ */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .appear,
+  .card {
+    transition:
+      opacity 700ms var(--ease-app),
+      translate 700ms var(--ease-app),
+      color 300ms ease-out;
+    transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms;
+  }
+
+  .section[data-revealed='false'] .appear,
+  .section[data-revealed='false'] .card {
+    opacity: 0;
+    translate: 0 24px;
+  }
+}

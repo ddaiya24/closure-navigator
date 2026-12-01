@@ -2,6 +2,21 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-01 · feature/landing-carousel — 홈 맨 아래 섹션 → 깃털 배경 + '상황 진단 시작하기'
+- `src/app/page.tsx`: 맨 아래 '정리가 끝나야 새로 시작할 수 있어요' 문구 섹션을 `<FeatherFallCta />`로 교체.
+  짙은 초록 상자(히어로 색, 높이 420px / 좁은 화면 320px)에 흰 깃털이 흔들리며 떨어지고, 가운데 버튼(`hero-button`, 주소 `ROUTES.roadmap` 그대로)만 둔다
+- 새 컴포넌트 `src/components/landing/FeatherFallCta.tsx`(+ `.module.css`)와 사진을 본뜬 흰 깃털 SVG 두 종류(재사용 가능):
+  `Feather.tsx`(곧은 깃털)·`PaintedFeather.tsx`(넓은 깃털), 공용 계산 `featherMath.ts`.
+  깃털 16개 = 모양마다 8개 (좁은 화면 10개 = 5개씩).
+  버튼은 섹션이 30% 보이면 0.6초 뒤 1.2초 동안 떠오르며 나타남. 움직임 줄이기면 깃털 3개 정지·버튼 처음부터 보임. 새 패키지 없음
+
+## 2026-12-01 · feature/landing-carousel — 홈 '이용 순서' 섹션 → 서비스 차별점 3D 원형 캐러셀
+- `src/app/page.tsx`: '01 상황 진단 / 02 맞춤 로드맵 / 03 지원 신청' 섹션과 `STEPS` 데이터를 지우고 그 자리에 `<FeatureCarousel />`.
+  머리 띠, 'Feather Close가 함께하는 일', 맨 아래 '상황 진단 시작하기'는 그대로
+- 새 컴포넌트 `src/components/landing/FeatureCarousel.tsx`(+ `.module.css`), 계산 `src/lib/landing/carousel.ts`(+ 테스트).
+  '사장님을 위한, 맞춤 도우미' 카드 4장(맞춤 로드맵·마감 캘린더·재무·세금 시뮬레이터·물품 정리, 링크 없이 소개만)을 3D 고리에 올려
+  끌기·스와이프·점·화살표·방향키로 돌린다. 동작 줄이기 설정이면 2×2 격자(좁은 화면은 세로 목록). 새 패키지 없음
+
 ## 2026-12-01 · feature/roadmap-ux — 로드맵 화면 디자인 개편 (roadmap design.html, 캘린더 e2e 제목 선택자 수정)
 - 로드맵 화면에 초록 머리 띠(`PageHero`)가 없다. 흰 바탕 머리글의 제목은 `h1.rm-title`('나의 폐업 로드맵')
 - 구성: 머리글(폐업 예정일·완료 수·원형 진행률) → 주요 일정 타임라인 → 왼쪽 9단계 목록 | '다음 할 일' 카드 + 고른 단계의 할 일.
