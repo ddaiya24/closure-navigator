@@ -1,27 +1,32 @@
 'use client'
 
-import { RotateCcw } from 'lucide-react'
-import { useState } from 'react'
-import { PageHero } from '@/components/shared/PageHero'
+import { useEffect, useMemo, useState } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
 import { clearDiagnosis, createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
 import { clearRoadmapProgress } from '@/lib/roadmap/store/progressStore'
 import { DependencyWarningModal } from './DependencyWarningModal'
 import { DiagnosisForm } from './DiagnosisForm'
+import { ClosureDateEditor } from './ClosureDateEditor'
 import { ItemDetailPanel } from './ItemDetailPanel'
+import { NextActionCard } from './NextActionCard'
 import { OverdueListModal } from './OverdueListModal'
-import { RoadmapSummary } from './RoadmapSummary'
+import { RoadmapHeader } from './RoadmapHeader'
+import { RoadmapTimeline } from './RoadmapTimeline'
 import { ScheduleChangeNotice } from './ScheduleChangeNotice'
-import { StageSection } from './StageSection'
+import { ScrollTopButton } from './ScrollTopButton'
+import { StageCard } from './StageCard'
+import { StageNav } from './StageNav'
 import { useHydrated } from './hooks/useHydrated'
 import { useRoadmapInteractions } from './hooks/useRoadmapInteractions'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { useRoadmapView } from './hooks/useRoadmapView'
 import { useScheduleChangeNotice } from './hooks/useScheduleChangeNotice'
+import { useStageView } from './hooks/useStageView'
 import type { RoadmapItem } from '@/lib/roadmap/data/types'
 import type { RelatedLinks } from '@/lib/roadmap/logic/relatedLinks'
 import { getCheckedItems, getItemStatus } from '@/lib/roadmap/logic/progress'
-import { countOverdueByLevel } from '@/lib/roadmap/logic/stats'
+import { findNextItem, isStageComplete } from '@/lib/roadmap/logic/stageView'
+import { buildTimeline } from '@/lib/roadmap/logic/timeline'
 import './styles/roadmap.css'
 
 /** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
@@ -53,6 +58,15 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
   const [editing, setEditing] = useState(false)
   const showForm = hydrated && (!diagnosis || editing)
 
+  // 주소에 ?edit=diagnosis가 있으면 진단 정보 수정 양식으로 바로 연다 (대시보드의 '진단 정보 수정', 2026-11-30)
+  // 진단 정보가 없으면 어차피 양식이 먼저 나오므로 따로 할 일이 없다
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('edit') !== 'diagnosis') return
+    // 브라우저 주소는 화면을 이어받은 뒤에만 읽을 수 있어 effect에서 한 번 맞춘다
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setEditing(true)
+  }, [])
+
   // 재무·세금 화면의 '데이터 초기화'와 같은 방식: 확인 후 이 브라우저에 저장된 진단 정보와 로드맵 진행 상황을 지운다.
   // 진단 정보는 지원제도 매칭·캘린더도 같이 쓰므로 확인 문구에 함께 적는다. 지우면 진단 양식이 다시 나온다.
   const handleReset = () => {
@@ -69,27 +83,18 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
 
   return (
     <main className="rm-page">
-      <PageHero
-        feature="roadmap"
-        eyebrow="폐업 로드맵"
-        title="나의 폐업 로드맵"
-        lead="폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요"
-        actions={
-          diagnosis &&
-          !editing && (
-            <>
-              <button type="button" className="hero-button hero-button--ghost" onClick={() => setEditing(true)}>
-                진단 정보 수정
-              </button>
-              <button type="button" className="hero-button hero-button--ghost" onClick={handleReset}>
-                <RotateCcw size={16} strokeWidth={1.75} aria-hidden="true" />
-                데이터 초기화
-              </button>
-            </>
-          )
-        }
-      />
       <div className="rm-container">
+        {/* 진단 정보가 있고 수정 중이 아니면 Roadmap이 머리글(예정일·진행률·버튼 포함)을 그린다 */}
+        {(!diagnosis || editing) && (
+          <RoadmapHeader
+            lead={
+              editing
+                ? '진단 정보를 고치면 할 일과 마감일이 다시 계산돼요'
+                : '폐업 예정일을 기준으로 해야 할 일과 마감일을 순서대로 안내해요'
+            }
+          />
+        )}
+
         {!hydrated && (
           <p className="rm-muted" role="status">
             저장된 정보를 불러오는 중이에요…
@@ -123,6 +128,8 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
               relatedLinks={relatedLinks}
               onNavigate={onNavigate}
               onChangeClosureDate={(closureDate) => update({ closureDate })}
+              onEditDiagnosis={() => setEditing(true)}
+              onReset={handleReset}
             />
           </div>
         )}
@@ -138,48 +145,108 @@ interface RoadmapProps {
   diagnosis: Diagnosis
   /** 폐업 예정일 변경 (updateDiagnosis로만 저장) */
   onChangeClosureDate: (date: string) => void
+  onEditDiagnosis: () => void
+  onReset: () => void
   onNavigate?: (path: string) => void
   extraItems?: readonly RoadmapItem[]
   relatedLinks?: RelatedLinks
 }
 
-function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relatedLinks }: RoadmapProps) {
+const STAGE_PANEL_ID = 'rm-stage-panel'
+
+/**
+ * 진단 정보가 있을 때의 로드맵 (2026-11-30 디자인 개편, roadmap design.html):
+ * 머리글(예정일·완료 수·원형 진행률) → 주요 일정 타임라인 → 왼쪽 단계 목록 | 오른쪽 '다음 할 일' + 고른 단계의 할 일
+ */
+function Roadmap({ diagnosis, onChangeClosureDate, onEditDiagnosis, onReset, onNavigate, extraItems, relatedLinks }: RoadmapProps) {
   const { progress, setStatus, toggleCheck } = useRoadmapProgress()
   const view = useRoadmapView(diagnosis, progress, extraItems, relatedLinks)
   const ui = useRoadmapInteractions(view.items, progress, setStatus)
   const notice = useScheduleChangeNotice(diagnosis, view.groups, progress, view.overdueIds)
   const stages = new Map(view.groups.map((group) => [group.stage.id as string, group.stage]))
+  const stageView = useStageView(view.groups, view.items, progress, view.dueSoonIds)
+
+  const timeline = useMemo(
+    () => buildTimeline(view.items, view.deadlines, progress, diagnosis.closureDate, view.today),
+    [view.items, view.deadlines, progress, diagnosis.closureDate, view.today],
+  )
+  const next = findNextItem(view.groups, progress, view.deadlines)
+  const navEntries = view.groups.map((group) => ({
+    stage: group.stage,
+    rate: view.stageProgress.get(group.stage.id),
+    complete: isStageComplete(group.items, progress),
+  }))
+  const selected = stageView.selected
 
   const openItem = ui.openItemId ? view.items.find((item) => item.id === ui.openItemId) : undefined
 
+  // [시작하기]: 미완료면 진행 중으로 바꾸고(완료가 아니라 순서 경고 없음) 상세 패널을 연다
+  const startNext = () => {
+    if (!next) return
+    if (getItemStatus(progress, next.item.id) === 'todo') ui.requestStatus(next.item, 'doing')
+    ui.openItem(next.item.id)
+  }
+
   return (
     <>
+      <RoadmapHeader
+        lead={
+          <>
+            <ClosureDateEditor closureDate={diagnosis.closureDate} onChange={onChangeClosureDate} />
+            <span className="rm-header__sep" aria-hidden="true">
+              ·
+            </span>
+            <span>
+              할 일 {view.overall.total}개 중 {view.overall.done}개 완료
+            </span>
+          </>
+        }
+        percent={view.overall.percent}
+        onEditDiagnosis={onEditDiagnosis}
+        onReset={onReset}
+      />
       {notice.ids.length > 0 && (
         <ScheduleChangeNotice count={notice.ids.length} onShow={ui.showOverdueList} onDismiss={notice.dismiss} />
       )}
-      <RoadmapSummary
-        closureDate={diagnosis.closureDate}
-        overall={view.overall}
-        thisWeek={view.thisWeek}
-        overdueCounts={countOverdueByLevel(view.overdue)}
-        today={view.today}
-        onChangeClosureDate={onChangeClosureDate}
-      />
-      {view.groups.map((group) => (
-        <StageSection
-          key={group.stage.id}
-          stage={group.stage}
-          items={group.items}
-          rate={view.stageProgress.get(group.stage.id)}
-          progress={progress}
-          deadlines={view.deadlines}
-          overdueIds={view.overdueIds}
-          dueSoonIds={view.dueSoonIds}
-          today={view.today}
-          onOpenItem={ui.openItem}
-          onChangeStatus={ui.requestStatus}
+
+      <RoadmapTimeline points={timeline} today={view.today} onOpenItem={ui.openItem} />
+
+      <div className="rm-layout">
+        <StageNav
+          entries={navEntries}
+          selectedId={selected?.stage.id ?? null}
+          currentId={stageView.currentStageId}
+          panelId={STAGE_PANEL_ID}
+          onSelect={stageView.selectStage}
         />
-      ))}
+        <div className="rm-layout__main">
+          <NextActionCard
+            next={next}
+            stage={next ? stages.get(next.item.stageId) : undefined}
+            status={next ? getItemStatus(progress, next.item.id) : 'todo'}
+            onStart={startNext}
+          />
+          {selected && (
+            <StageCard
+              id={STAGE_PANEL_ID}
+              stage={selected.stage}
+              rate={view.stageProgress.get(selected.stage.id)}
+              complete={isStageComplete(selected.items, progress)}
+              items={stageView.visibleItems}
+              filter={stageView.filter}
+              counts={stageView.counts}
+              progress={progress}
+              deadlines={view.deadlines}
+              overdueIds={view.overdueIds}
+              dueSoonIds={view.dueSoonIds}
+              today={view.today}
+              onFilter={stageView.setFilter}
+              onOpenItem={ui.openItem}
+              onChangeStatus={ui.requestStatus}
+            />
+          )}
+        </div>
+      </div>
 
       {openItem && (
         <ItemDetailPanel
@@ -223,6 +290,8 @@ function Roadmap({ diagnosis, onChangeClosureDate, onNavigate, extraItems, relat
           onClose={ui.cancelDone}
         />
       )}
+
+      <ScrollTopButton />
     </>
   )
 }

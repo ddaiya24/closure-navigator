@@ -2,6 +2,63 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-01 · feature/roadmap-ux — 로드맵 화면 디자인 개편 (roadmap design.html, 캘린더 e2e 제목 선택자 수정)
+- 로드맵 화면에 초록 머리 띠(`PageHero`)가 없다. 흰 바탕 머리글의 제목은 `h1.rm-title`('나의 폐업 로드맵')
+- 구성: 머리글(폐업 예정일·완료 수·원형 진행률) → 주요 일정 타임라인 → 왼쪽 9단계 목록 | '다음 할 일' 카드 + 고른 단계의 할 일.
+  할 일 줄(`#rm-item-…`)은 고른 단계의 것만 화면에 있다. `/roadmap#rm-item-○○`로 열면 그 단계를 고르고 그 줄로 스크롤
+- 바로 전 단계의 상단 요약(숫자 카드·이번 주/다음 주 할 일)·단계 접기·'마감 임박/지남/권장 시점 지남' 필터는 사용자 결정으로 뺐다.
+  대시보드의 '마감 임박'(`useRoadmapView().urgent`)은 그대로. 펼침 기록 키 `closure-navigator:roadmap-stage-open:v1`은 더 이상 쓰지 않는다
+- 폐업 예정일 [변경] 버튼과 입력칸 `#rm-closure-date`·[저장]은 이름 그대로 (머리글 한 줄 안으로 옮김)
+- 캘린더 담당 테스트(사용자 확인 후 수정): `e2e/calendar/roadmap.spec.ts`의 `.page-hero__title` 3곳 → `.rm-title` (검사 내용은 그대로)
+- 진행 상태 값·저장 형식은 그대로
+
+## 2026-11-30 · feature/roadmap-ux — 로드맵 단계 접기와 할 일 필터 (캘린더 e2e 주소·대시보드 '마감 임박' 수정)
+- 로드맵은 이제 현재 단계(끝나지 않은 항목이 있는 가장 앞 단계)만 펼치고 나머지는 접는다. 접힌 단계의 항목 줄(`#rm-item-…`)은 화면에 없다.
+  주소 `/roadmap#rm-item-○○`로 열면 그 단계를 펼치고 그 줄로 스크롤한다 (캘린더 '로드맵에서 보기'가 이 주소를 쓴다)
+- '마감 임박' 정의: 이번 주(오늘~7일) 할 일 중 꼭 지켜야 하는 기한만 (권장 시점 제외). 전에는 이번 주 할 일 전체 수였다.
+  로드맵 요약 카드·필터·대시보드 '나의 폐업 로드맵' 카드가 같은 값(`useRoadmapView().urgent`)을 쓴다
+- 캘린더 담당 테스트(사용자 확인 후 수정): `e2e/calendar/roadmap.spec.ts`, `e2e/calendar/mobile.spec.ts`의
+  `roadmap.goto('/roadmap')` → `roadmap.goto('/roadmap#rm-item-report.business-closure')` (7단계 항목이 펼쳐진 채로 열리게)
+- 대시보드(`src/components/dashboard/DashboardPage.tsx`): '마감 임박' = `view.urgent.length` (전에는 `view.thisWeek.length`)
+- 진행 상태 값·저장 형식은 그대로. 펼침 기록은 새 키 `closure-navigator:roadmap-stage-open:v1`
+
+## 2026-11-30 · feature/roadmap-ux — 로드맵 할 일 줄의 상태 드롭다운 → 체크박스·'⋯' 메뉴 (캘린더 e2e 테스트 선택자 수정)
+- 로드맵 할 일 줄(`#rm-item-…`)에 상태 `<select>`(combobox)가 더 이상 없다. 왼쪽 원형 체크박스(이름 '○○ 완료 표시')로 완료/미완료,
+  오른쪽 '○○ 상태 더보기' 버튼 메뉴(`menuitemradio`)로 진행 중·해당 없음. 줄의 상태는 클래스 `rm-item--todo|doing|done|skipped`로 알 수 있다.
+  상세 패널의 네 가지 상태 선택은 그대로. 진행 상태 값·저장 형식(`closure-navigator:roadmap-progress:v1`)은 바뀌지 않음
+- 캘린더 담당 테스트(사용자 확인 후 수정): 로드맵 줄 드롭다운을 쓰던 부분만 바꿈, 검사 내용은 그대로
+  - `e2e/calendar/roadmap.spec.ts`: `toHaveValue('done')` → `toHaveClass(/rm-item--done/)`, `selectOption('doing'|'skipped')` → '⋯' 메뉴에서 선택
+  - `e2e/calendar/mobile.spec.ts`: `toHaveValue(상태)` → `toHaveClass(/rm-item--상태/)`, `selectOption('todo'|'done')` → 체크박스 누르기
+
+## 2026-11-30 · feature/layout-sidebar — 상단 바 제거, 모든 페이지에 왼쪽 고정 사이드바 (홈 제외)
+- `src/app/layout.tsx`: `<AppNav />`(상단 흰색 바)를 빼고 `<AppShell>`로 감쌈. `AppNav.tsx` 파일은 아직 남겨 둠(어디서도 그리지 않음)
+- 새 공용 컴포넌트 `src/components/shared/`
+  - `AppShell.tsx`: 주소가 홈('/')이면 페이지만, 그 밖에는 사이드바 + 본문(넓은 화면 왼쪽 여백 92px / 좁은 화면 아래 여백 = 탭 바 높이) + 하단 탭 바.
+    route group으로 페이지 폴더를 옮기지 않으려고(팀원 폴더 경로 유지) 주소로 나눈다
+  - `Sidebar.tsx`: 768px 이상, 화면 왼쪽 고정(폭 92px). 맨 위 로고(깃털 + Feather Close → 대시보드), 메뉴 7개, 맨 아래 설정('준비 중' 안내).
+    지금 화면 메뉴(하위 주소 포함)는 짙은 초록 원 + `aria-current="page"`. 메뉴 이름은 예전 상단 바와 같은 '주요 메뉴'(e2e 테스트가 이 이름을 쓴다)
+  - `MobileTabBar.tsx`: 768px 미만 하단 고정 탭 바. 대시보드·로드맵·지원제도·캘린더 + 더보기(재무·세금, 물품 정리, 커뮤니티, 설정).
+    층(z-index 9)을 캘린더 저장 안내(`#feedback`, z-index 10)보다 아래로 둠
+  - `appMenu.ts`(메뉴 목록, 주소는 ROUTES), `Toast.tsx`·`hooks/useToast.ts`(대시보드에서 옮김), `hooks/useAppToast.ts`(앱 전체에서 안내 하나)
+- `src/app/page.tsx`(홈): 머리 띠 왼쪽 위에 흰 로고(→ 대시보드). 넓은 화면은 위 32px·본문 정렬선에 띄우고, 좁은 화면은 맨 위 줄에 둔다.
+  글자 등장·배경 반원·휴대폰 애니메이션은 그대로
+- 대시보드: 자체 왼쪽 메뉴(`DashboardNav`)를 지우고 공용 사이드바를 씀
+- 팀원 페이지 파일은 고치지 않음. 모든 화면의 머리 띠(PageHero)가 사이드바 오른쪽부터 시작하는 것을 1440px·375px에서 확인, 브라우저 테스트 12개 통과
+
+## 2026-11-30 · feature/dashboard — 대시보드 페이지(/dashboard)와 주소 추가
+- `src/lib/shared/routes.ts`: `dashboard: '/dashboard'`, `diagnosisEdit: '/roadmap?edit=diagnosis'`(상황 진단 수정 양식),
+  `financeInput: '/finance?tab=input'`, `financeScenario: '/finance?tab=scenario'`(재무 탭은 FinancePage가 이미 `?tab=`을 지원) 추가. 기존 주소는 그대로
+- 새 페이지 `src/app/dashboard/page.tsx` + `src/components/dashboard/`(화면) + `src/lib/dashboard/`(계산·형식, 테스트 `__tests__/`).
+  Stitch 디자인 `dashboard/feather_close_1·2`를 앱 토큰(brand-700·brand-50·surface)과 lucide 아이콘으로 옮김. 카드 값은 각 기능의 저장 데이터를 읽기만 한다
+  (로드맵 진행·진단, 재무 정산 요약, 지원제도 판정, 캘린더 개인 일정, 물품 정리 작업, 커뮤니티 글). 다른 기능의 데이터는 쓰지 않는다
+- `src/app/page.tsx`: 홈 머리 띠 '내 폐업 계획 시작하기' 버튼 → `ROUTES.dashboard` (전에는 `ROUTES.roadmap`).
+  홈 아래쪽 '상황 진단 시작하기' 버튼은 그대로 `ROUTES.roadmap`
+- 공통 메뉴(`AppNav`·`navigation.ts`)는 바꾸지 않음: 대시보드는 아직 공통 메뉴에 없고 홈 버튼·대시보드 왼쪽 메뉴·주소로 들어간다
+- 재무 모듈(`src/lib/finance`)은 고치지 않았다. 정산 잔액 그래프에 공개 API에 없는 `@/lib/finance/utils/cashFlow`의 함수를 읽기만 해서 쓴다
+  (재무 화면 useCashFlow와 같은 계산). 재무 공개 API에 내보내 주면 그쪽 import로 바꾼다
+- 로드맵·지원제도(기범 담당) 공개 API 추가: `@/components/roadmap`에 `useRoadmapProgress`·`useRoadmapView`, `@/lib/roadmap`에 마감 통계,
+  `@/components/support`에 `useSupportOverview`. 로드맵 `/roadmap?edit=diagnosis`로 진단 수정 양식 바로 열기
+
 ## 2026-11-27 · feature/rebrand-feather-close — 브랜드명 '폐업 내비게이터' → 'Feather Close' (문구·로고만, 기능·레이아웃 변경 없음)
 - `src/components/shared/AppNav.tsx`: 왼쪽 브랜드를 lucide `Feather` 아이콘(18px, 장식) + 'Feather Close'로. 헤더 높이·색·메뉴 배치는 그대로
 - `src/app/layout.tsx`: 기본 탭 제목 'Feather Close | 소상공인을 위한 폐업 정리 서비스'

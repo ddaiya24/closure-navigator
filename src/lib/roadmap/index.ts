@@ -32,6 +32,17 @@ export { ROADMAP_ITEM_IDS, type RoadmapItemId } from './data/itemIds'
 export { STAGES } from './data/stages'
 export { buildRoadmap, type RoadmapStageGroup } from './logic/buildRoadmap'
 export { attachRelatedLinks, isInternalUrl, type RelatedLinks } from './logic/relatedLinks'
+/** 진행률·마감 통계 (대시보드의 '마감 지남 / 권장 시점 지남' 숫자, 2026-11-30) */
+export {
+  countOverdueByLevel,
+  overdueLevel,
+  THIS_WEEK_DAYS,
+  type DeadlineEntry,
+  type OverdueLevel,
+  type ProgressRate,
+  type StageProgress,
+} from './logic/stats'
+export type { ItemStatus, RoadmapProgress } from './logic/progress'
 
 /**
  * 기본 항목 + 추가 항목으로 로드맵을 만든다 (화면 없이 계산만 필요할 때).

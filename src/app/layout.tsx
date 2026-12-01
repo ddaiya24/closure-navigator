@@ -2,10 +2,11 @@ import type { Metadata } from 'next'
 import { Source_Code_Pro } from 'next/font/google'
 import localFont from 'next/font/local'
 import type { ReactNode } from 'react'
-import { AppNav } from '@/components/shared/AppNav'
+import { AppShell } from '@/components/shared/AppShell'
 import './globals.css'
 
-// 팀 공통 루트 레이아웃 (2026-11-24 main 통합). 모든 페이지 위에 공통 메뉴(AppNav)를 그린다.
+// 팀 공통 루트 레이아웃 (2026-11-24 main 통합).
+// 2026-11-30: 상단 바(AppNav)를 빼고 AppShell로 감싼다 — 홈('/')을 뺀 모든 페이지에 왼쪽 고정 사이드바(좁은 화면은 하단 탭 바)
 // 글꼴 (2026-11-26 통일): 앱 전체 규칙은 globals.css의 '글자 규칙' 참고
 // - Pretendard(본문·그 밖의 모든 글자) → --font-body / Wanted Sans(제목·핵심 숫자·버튼) → --font-wanted
 //   두 파일 모두 공식 GitHub 배포본의 가변 woff2를 src/app/fonts/에 두고 직접 제공한다 (외부 CDN 없음, 라이선스 OFL 파일 동봉)
@@ -44,8 +45,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="ko" className={`${pretendard.variable} ${wantedSans.variable} ${sourceCodePro.variable}`}>
       <body>
-        <AppNav />
-        {children}
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   )

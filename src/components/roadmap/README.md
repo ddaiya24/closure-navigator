@@ -21,7 +21,18 @@ src/components/roadmap/         화면 ('use client' 경계)
 ├── index.ts                    화면 공개 API — RoadmapPage + '@/lib/roadmap' 전체를 다시 내보낸다
 ├── RoadmapPage.tsx             로드맵 화면 (조립만 한다)
 ├── DiagnosisForm.tsx           상황 진단 입력 폼 (로드맵 로직에 의존하지 않음)
-├── …                           요약, 단계, 항목, 상세 패널, 모달 등 화면 조각
+├── RoadmapHeader.tsx           머리글: 제목·폐업 예정일([변경], ClosureDateEditor)·완료 수 | 원형 진행률·진단 정보 수정·데이터 초기화
+├── RoadmapTimeline.tsx         주요 일정 타임라인: 오늘·해고 예고·철거·폐업일·세금 신고 (점을 누르면 상세)
+├── StageNav.tsx                왼쪽 단계 목록 (탭 목록, ↑↓·Home·End). 좁은 화면은 가로로 밀어 보는 한 줄
+├── NextActionCard.tsx          '다음 할 일' (마감이 가장 이른 끝나지 않은 할 일). [시작하기] = 진행 중 + 상세
+├── StageCard.tsx               고른 단계의 할 일 (탭 패널): 제목·n/m·진행률, [전체] [미완료] [이번 주]
+├── RoadmapItemRow.tsx          할 일 한 줄: 원형 체크박스(StatusCheckbox) · 제목(누르면 상세) · 마감일 · '⋯' 메뉴(StatusMenu)
+├── StatusCheckbox.tsx          누르면 완료/미완료. 진행 중 = 반쯤 찬 원, 해당 없음 = 회색 대시 (진짜 체크박스라 Tab·Space 가능)
+├── StatusMenu.tsx              '⋯' → 진행 중·해당 없음 (지금 상태를 다시 고르면 해제 → 미완료). ↑↓·Esc 지원
+├── StatusSelect.tsx            네 가지 상태 선택 (상세 패널에서만 씀)
+├── ScrollTopButton.tsx         '맨 위로' (페이지가 화면 두 배보다 길고 한 화면 이상 내려왔을 때만)
+├── hooks/useStageView.ts       고른 단계·단계 카드 필터·#rm-item-○○로 이동(그 단계를 고르고 스크롤)
+├── …                           상세 패널, 모달 등 화면 조각
 ├── hooks/                      React 훅 (저장소·로직을 화면에 연결, useHydrated)
 └── styles/                     roadmap.css (rm- 접두사), diagnosisForm.css (rm-df- 접두사)
 
@@ -32,6 +43,9 @@ src/lib/roadmap/                React에 의존하지 않는 로직 (서버에�
 │   ├── buildRoadmap.ts         진단 기반 항목 필터링 + extraItems 합치기 + 의존 관계 정리
 │   ├── dependencies.ts         완료 전 선행 항목 검사 (checkDependencies)
 │   ├── progress.ts             진행 상태 타입과 상태 변경
+│   ├── stageView.ts            현재 단계·완료 단계·보여 줄 단계·다음 할 일·단계 카드 필터·마감 임박(대시보드)
+│   ├── timeline.ts             주요 일정 타임라인 점 (TIMELINE_MILESTONES)
+│   ├── quickStatus.ts          체크박스·'⋯' 메뉴로 바꿀 다음 상태, 체크박스 모양 (상태 값·저장 형식은 그대로)
 │   ├── stats.ts                진행률, 이번 주 할 일, 마감 지남(필수/권장 구분), 일정 변경으로 새로 지난 항목
 │   ├── linkedFeature.ts        다른 기능 이동 주소·버튼 문구 (routes.ts 사용)
 │   ├── format.ts               날짜·D-day 표시 문구
@@ -63,6 +77,10 @@ import { buildDefaultRoadmap } from '@/lib/roadmap'
 | `buildRoadmap(diagnosis, items, extraItems?)`, `RoadmapStageGroup` | 항목 목록을 직접 넘겨 계산 |
 | `attachRelatedLinks(groups, relatedLinks)`, `RelatedLinks` | 항목 상세에 다른 기능의 링크 덧붙이기 (계산만 할 때) |
 | `isInternalUrl(url)` | 앱 안의 주소인지 ('/'로 시작) |
+| `useRoadmapProgress()`, `useRoadmapView(diagnosis, progress, extraItems?, relatedLinks?)`, `ItemDeadline` | 화면 없이 로드맵 현황 읽기: 진행률(`overall`·`stageProgress`), 이번 주 할 일(`thisWeek`), 마감 지남(`overdue`), 항목별 마감일(`deadlines`). 대시보드·캘린더가 쓴다 (`@/components/roadmap`에만 있음, 2026-11-30) |
+| `countOverdueByLevel(entries)`, `overdueLevel(item)`, `OverdueLevel`, `THIS_WEEK_DAYS`, `ProgressRate`, `StageProgress`, `DeadlineEntry`, `ItemStatus`, `RoadmapProgress` | 마감 지남을 '마감 지남(필수)'·'권장 시점 지남'으로 나눠 세기와 진행 관련 타입 (2026-11-30) |
+
+- 주소에 `?edit=diagnosis`를 붙여 `/roadmap`을 열면(`ROUTES.diagnosisEdit`) 진단 정보 수정 양식이 바로 열린다. 진단 정보가 없으면 원래대로 진단 양식이 먼저 나온다.
 
 ### 다른 기능으로 이동 연결 (`onNavigate`)
 

@@ -10,14 +10,15 @@
 
 ```
 src/components/support/        화면 ('use client')
-├── index.ts                   화면 공개 API (SupportPage, RoadmapWithSupport, useSupportExtraInfo + '@/lib/support' 전체)
+├── index.ts                   화면 공개 API (SupportPage, RoadmapWithSupport, useSupportExtraInfo, useSupportOverview + '@/lib/support' 전체)
 ├── SupportPage.tsx            매칭 결과 화면 (요약·예상 수령액·추가 질문·결과 세 그룹)
 ├── ExtraQuestions.tsx         추가 질문
 ├── ProgramCard.tsx            제도 카드 (AI 판정 이유 → '자세히'로 조건별 판정, 누르면 상세, AI 정리 표시·최신 공고 링크)
 ├── LatestAnnouncements.tsx    기업마당 최신 공고 (정리한 공고는 판정 결과와 함께)
 ├── RoadmapWithSupport.tsx     매칭 결과를 할 일로 더한 로드맵
 ├── hooks/                     useSupportExtraInfo, useSupportChecklist, useHydrated, useSupportPrograms(판정할 제도 합치기),
-│                              useExplanation(판정 이유 문장 — 보이는 카드부터 한 장씩 요청)
+│                              useExplanation(판정 이유 문장 — 보이는 카드부터 한 장씩 요청),
+│                              useSupportOverview(판정 결과·예상 금액·로드맵 연결값을 한 번에 — 로드맵·캘린더·대시보드 공용)
 └── styles/support.css         sp- 접두사
 
 src/lib/support/               순수 로직 (서버·브라우저 공용)

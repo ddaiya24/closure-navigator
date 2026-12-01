@@ -8,4 +8,11 @@
  * 계산만 필요하면(서버 컴포넌트 포함) '@/lib/roadmap'을 쓴다.
  */
 export { RoadmapPage, type RoadmapPageProps } from './RoadmapPage'
+/**
+ * 화면 없이 로드맵 현황만 필요할 때 (대시보드·캘린더, 2026-11-30 공개)
+ *   const { progress } = useRoadmapProgress()
+ *   const view = useRoadmapView(diagnosis, progress, extraItems, relatedLinks)  // 진행률·이번 주 할 일·마감 지남·항목별 마감일
+ */
+export { useRoadmapProgress } from './hooks/useRoadmapProgress'
+export { useRoadmapView, type ItemDeadline } from './hooks/useRoadmapView'
 export * from '@/lib/roadmap'
