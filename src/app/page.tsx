@@ -1,6 +1,6 @@
 import { Feather } from 'lucide-react'
 import Link from 'next/link'
-import { FeatureCard, FeatureCarousel, HeroEntrance, HeroPhone, Reveal, type FeatureIconVariant } from '@/components/landing'
+import { FeatherFallCta, FeatureCard, FeatureCarousel, HeroEntrance, HeroPhone, Reveal, type FeatureIconVariant } from '@/components/landing'
 // 미리보기 내용은 서버에서만 만든다 (로드맵·지원제도 데이터를 브라우저 코드에 싣지 않게)
 import { PREVIEW_CONTENT } from '@/components/landing/preview/previewContent'
 import { ROUTES } from '@/lib/shared/routes'
@@ -86,18 +86,8 @@ export default function Home() {
         {/* 서비스 차별점 3D 원형 캐러셀 (2026-12-01, 전에는 '01 상황 진단 / 02 맞춤 로드맵 / 03 지원 신청' 이용 순서) */}
         <FeatureCarousel />
 
-        <section className="mx-auto max-w-[1120px] px-6 pb-20 md:pb-24">
-          <div className="rounded-[20px] bg-hero px-8 py-12 text-white md:px-12 md:py-16">
-            <div className="flex flex-col items-start gap-8">
-              <h2 className="text-section-title-lg">
-                정리가 끝나야 새로 시작할 수 있어요
-              </h2>
-              <Link href={ROUTES.roadmap} className="hero-button px-8 py-4 text-[15px]">
-                상황 진단 시작하기
-              </Link>
-            </div>
-          </div>
-        </section>
+        {/* 흰 선 깃털이 흩날리는 배경 + '상황 진단 시작하기' (2026-12-01, 전에는 '정리가 끝나야 새로 시작할 수 있어요' 문구) */}
+        <FeatherFallCta />
       </main>
 
       <footer className="border-t border-line">

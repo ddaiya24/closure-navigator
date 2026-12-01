@@ -1,0 +1,162 @@
+/*
+ * 홈 맨 아래 깃털 배경 + '상황 진단 시작하기' (FeatherFallCta.tsx, 2026-12-01).
+ * 움직임은 transform·opacity만. 깃털 하나 = 바깥(fall: 떨어지기) + 안쪽 SVG(sway: 흔들기) 두 겹이라 transform끼리 덮어쓰지 않는다.
+ * 고칠 곳: 깃털 색 → .layer의 color / 떨어지는 시간·흔들림 → FEATHERS(tsx)와 .sway의 animation 시간 /
+ *         떨어지는 거리 → --fall-from·--fall-to / 버튼 등장 시간 → .cta의 transition
+ */
+.section {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+@media (min-width: 768px) {
+  .section {
+    padding-bottom: 96px;
+  }
+}
+
+/* 짙은 초록 상자 (히어로와 같은 색), 가운데에 버튼만 */
+.box {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: 320px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--color-hero);
+  /* 깃털 크기·떨어지는 거리 (좁은 화면: 깃털 70%) */
+  --scale: 0.7;
+  --fall-from: -180px;
+  --fall-to: 360px;
+}
+
+@media (min-width: 768px) {
+  .box {
+    height: 420px;
+    --scale: 1;
+    --fall-from: -240px;
+    --fall-to: 460px;
+  }
+}
+
+/* 깃털 층: 버튼 뒤, 클릭을 막지 않음 */
+.layer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  perspective: 1800px;
+  pointer-events: none;
+  color: #ffffff;
+}
+
+/* 바깥: 위쪽 밖에서 아래쪽 밖까지 떨어지며 나타났다 사라짐 */
+.fall {
+  position: absolute;
+  top: 0;
+  width: calc(var(--size) * var(--scale));
+  transform-style: preserve-3d;
+  opacity: 0;
+  animation: feather-fall var(--duration) linear var(--delay) infinite;
+}
+
+/* 안쪽: 깃털보다 위쪽 한 점에 매달린 듯 호를 그리며 흔들림 */
+.sway {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: var(--blur, none);
+  transform-origin: 0 -300px 0;
+  animation: feather-sway 3.5s ease-in-out var(--sway-delay) infinite alternate;
+}
+
+@keyframes feather-fall {
+  0% {
+    transform: translateY(var(--fall-from));
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--feather-opacity);
+  }
+  85% {
+    opacity: var(--feather-opacity);
+  }
+  100% {
+    transform: translateY(var(--fall-to));
+    opacity: 0;
+  }
+}
+
+@keyframes feather-sway {
+  from {
+    transform: rotateZ(-25deg) rotateX(50deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateZ(25deg) rotateX(65deg) rotateY(20deg);
+  }
+}
+
+/* 좁은 화면은 깃털 4개만 */
+@media (max-width: 767px) {
+  .desktopOnly {
+    display: none;
+  }
+}
+
+.cta {
+  position: relative;
+  z-index: 1;
+}
+
+/*
+ * 버튼 등장: 섹션이 30% 보이면(data-revealed) 0.6초 뒤 1.2초 동안 아래에서 16px 떠오르며.
+ * 나타나기 전에는 visibility: hidden이라 누를 수도 초점이 갈 수도 없다.
+ * 움직임을 허용하고 스크립트가 켜져 있을 때만 숨긴다 (움직임 줄이기·스크립트 꺼짐이면 처음부터 보임)
+ */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .cta {
+    transition:
+      opacity 1200ms ease-out 600ms,
+      translate 1200ms ease-out 600ms,
+      visibility 0s linear 600ms;
+  }
+
+  .section[data-revealed='false'] .cta {
+    opacity: 0;
+    translate: 0 16px;
+    visibility: hidden;
+  }
+
+  /* 안전장치: 자바스크립트가 끝내 실행되지 않으면(data-js 없음) 2초 뒤 무조건 보이게 */
+  .section:not([data-js]) .cta {
+    animation: cta-fallback 1200ms ease-out 2s forwards;
+  }
+}
+
+@keyframes cta-fallback {
+  to {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+  }
+}
+
+/* 움직임 줄이기: 깃털 3개만 멈춘 채 은은하게 */
+@media (prefers-reduced-motion: reduce) {
+  .fall {
+    top: var(--rest-top);
+    animation: none;
+    opacity: calc(var(--feather-opacity) * 0.6);
+  }
+
+  .fall:not(.still) {
+    display: none;
+  }
+
+  .sway {
+    animation: none;
+    transform: rotateZ(var(--rest-rotate)) rotateX(55deg);
+  }
+}
