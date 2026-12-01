@@ -165,26 +165,6 @@
   color: var(--color-brand-100);
 }
 
-.more {
-  margin-top: auto;
-  align-self: flex-start;
-  padding: 4px 0;
-  border-radius: 4px;
-  font-size: 15px;
-  font-weight: 700;
-  color: inherit;
-  text-underline-offset: 4px;
-}
-
-.more:hover {
-  text-decoration: underline;
-}
-
-.more:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
-}
-
 @media (min-width: 768px) {
   .slogan {
     font-size: 24px;
@@ -298,5 +278,27 @@
   .ring {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 20px;
+  }
+}
+
+/*
+ * 화면에 들어올 때 한 번 등장 (2026-12-01): 위 섹션의 Reveal과 같은 0.7초·아래에서 24px·0.09초 간격.
+ * 카드는 3D 위치를 transform으로 잡고 있어서 떠오르기는 따로 동작하는 translate 속성으로 한다.
+ * 숨기는 규칙은 움직임을 허용하고 스크립트가 켜져 있을 때만 (움직임 줄이기·스크립트 꺼짐이면 처음부터 보임).
+ */
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .appear,
+  .card {
+    transition:
+      opacity 700ms var(--ease-app),
+      translate 700ms var(--ease-app),
+      color 300ms ease-out;
+    transition-delay: var(--reveal-delay, 0ms), var(--reveal-delay, 0ms), 0ms;
+  }
+
+  .section[data-revealed='false'] .appear,
+  .section[data-revealed='false'] .card {
+    opacity: 0;
+    translate: 0 24px;
   }
 }

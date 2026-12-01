@@ -6,7 +6,7 @@
 - `src/app/page.tsx`: '01 상황 진단 / 02 맞춤 로드맵 / 03 지원 신청' 섹션과 `STEPS` 데이터를 지우고 그 자리에 `<FeatureCarousel />`.
   머리 띠, 'Feather Close가 함께하는 일', 맨 아래 '상황 진단 시작하기'는 그대로
 - 새 컴포넌트 `src/components/landing/FeatureCarousel.tsx`(+ `.module.css`), 계산 `src/lib/landing/carousel.ts`(+ 테스트).
-  '사장님을 위한, 맞춤 도우미' 카드 4장(맞춤 로드맵·마감 캘린더·재무·세금 시뮬레이터·물품 정리, 링크는 ROUTES)을 3D 고리에 올려
+  '사장님을 위한, 맞춤 도우미' 카드 4장(맞춤 로드맵·마감 캘린더·재무·세금 시뮬레이터·물품 정리, 링크 없이 소개만)을 3D 고리에 올려
   끌기·스와이프·점·화살표·방향키로 돌린다. 동작 줄이기 설정이면 2×2 격자(좁은 화면은 세로 목록). 새 패키지 없음
 
 ## 2026-12-01 · feature/roadmap-ux — 로드맵 화면 디자인 개편 (roadmap design.html, 캘린더 e2e 제목 선택자 수정)

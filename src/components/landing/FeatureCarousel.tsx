@@ -1,10 +1,8 @@
 'use client'
 
 import { ArrowLeft, ArrowRight, CalendarDays, Package, Route, Wallet, type LucideIcon } from 'lucide-react'
-import Link from 'next/link'
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { cardAngle, cardOpacity, counterRotation, easeOut, frontIndex, snapTheta, thetaForIndex } from '@/lib/landing/carousel'
-import { ROUTES } from '@/lib/shared/routes'
 import s from './FeatureCarousel.module.css'
 
 interface Slide {
@@ -14,7 +12,6 @@ interface Slide {
   label: string
   slogan: string
   text: string
-  href: string
   icon: LucideIcon
 }
 
@@ -25,7 +22,6 @@ const SLIDES: readonly Slide[] = [
     label: '01 · 맞춤 로드맵',
     slogan: '흩어진 폐업 절차, 내 순서대로 한 줄에',
     text: '흩어진 폐업 절차를 한곳에 모았어요. 업종, 임대 여부, 직원 유무만 답하면 나에게 필요한 일만 순서대로 정리해 드려요.',
-    href: ROUTES.roadmap,
     icon: Route,
   },
   {
@@ -34,7 +30,6 @@ const SLIDES: readonly Slide[] = [
     label: '02 · 마감 캘린더',
     slogan: '규칙 말고, 날짜로 알려드려요',
     text: '규칙을 직접 계산할 필요 없어요. 폐업 예정일만 넣으면 모든 신고·신청 기한을 실제 날짜와 D-day로 캘린더에 모아 드려요.',
-    href: ROUTES.calendar,
     icon: CalendarDays,
   },
   {
@@ -43,7 +38,6 @@ const SLIDES: readonly Slide[] = [
     label: '03 · 재무·세금 시뮬레이터',
     slogan: '닫기 전에, 남는 돈과 낼 세금부터',
     text: '보증금, 대출, 폐업 비용을 넣으면 폐업 후 남는 돈과 자금이 부족해지는 날을 미리 보여 드려요. 내 사업자 유형에 맞는 세금 신고 항목과 준비 서류도 함께 정리해 드려요.',
-    href: ROUTES.simulator,
     icon: Wallet,
   },
   {
@@ -52,7 +46,6 @@ const SLIDES: readonly Slide[] = [
     label: '04 · 물품 정리',
     slogan: '사진 한 장에서, 남는 돈까지',
     text: '매장 사진으로 처분할 집기 목록과 추천가를 만들어 드려요. 정리 후 얼마가 남는지까지 한 번에 확인할 수 있어요.',
-    href: ROUTES.disposal,
     icon: Package,
   },
 ]
@@ -68,6 +61,8 @@ const DRAG_THRESHOLD = 6
 const SNAP_MS = 500
 /** 손을 떼기 직전 속도를 잴 구간 */
 const VELOCITY_WINDOW_MS = 100
+/** 화면에 들어올 때 등장 간격: 위 섹션('Feather Close가 함께하는 일', Reveal)과 같은 0.09초 */
+const REVEAL_STEP_MS = 90
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
@@ -101,8 +96,9 @@ interface DragState {
  * - 고리 회전각(theta) 하나로 모든 카드의 위치·흐림을 계산한다 (src/lib/landing/carousel.ts)
  * - 끌기(마우스·터치, pointer 이벤트)로만 돈다. 손을 떼면 가장 가까운 카드 자리로 0.5초 감속하며 맞추고, 빠르게 넘기면 한 칸 더
  * - 점·좌우 화살표·좌우 방향키로도 돈다. 세로 스크롤은 막지 않는다 (touch-action: pan-y)
- * - 정면 카드만 짙은 초록 + '자세히 보기 →'. 끌던 중에는 링크가 눌리지 않는다
- * - 동작 줄이기 설정이면 3D 대신 2×2 격자(좁은 화면은 세로 목록), 모든 카드에 링크
+ * - 정면 카드만 짙은 초록. 차별점을 알리는 섹션이라 카드에 링크는 두지 않는다 (2026-12-01)
+ * - 화면에 처음 들어오면 제목 → 정면 카드 → 양옆 카드 → 뒤 카드 → 점·화살표 순서로 떠오른다 (위 섹션과 같은 0.7초·0.09초 간격, 한 번만)
+ * - 동작 줄이기 설정이면 3D 대신 2×2 격자(좁은 화면은 세로 목록), 등장 효과 없음
  */
 export function FeatureCarousel() {
   const [theta, setTheta] = useState(0)
@@ -116,12 +112,30 @@ export function FeatureCarousel() {
   const targetRef = useRef(0)
   const frameRef = useRef(0)
   const dragRef = useRef<DragState | null>(null)
-  /** 끌기가 끝난 직후의 클릭(링크 눌림)을 막는다 */
-  const suppressClickRef = useRef(false)
+  const sectionRef = useRef<HTMLElement>(null)
+  /** 화면에 들어와 등장 효과를 시작했는지 (서버 렌더링과 첫 화면은 false → 숨김은 CSS가 움직임 허용·스크립트 켜짐일 때만) */
+  const [revealed, setRevealed] = useState(false)
 
   const front = frontIndex(theta, COUNT, STEP)
 
   useEffect(() => () => cancelAnimationFrame(frameRef.current), [])
+
+  // 섹션이 화면에 들어오면 한 번 등장 (Reveal.tsx와 같은 기준: 15% 보이고 화면 아래 10%는 빼고 계산)
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect()
+          setRevealed(true)
+        }
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -10% 0px' },
+    )
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
 
   const show = (next: number) => {
     thetaRef.current = next
@@ -156,7 +170,6 @@ export function FeatureCarousel() {
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    suppressClickRef.current = false
     cancelAnimationFrame(frameRef.current)
     const cardWidth = event.currentTarget.querySelector('article')?.offsetWidth || 300
     dragRef.current = {
@@ -195,7 +208,6 @@ export function FeatureCarousel() {
       return
     }
     setDragging(false)
-    suppressClickRef.current = true
     const first = drag.samples[0]
     const last = drag.samples[drag.samples.length - 1]
     const velocity = last.time > first.time ? (last.theta - first.theta) / (last.time - first.time) : 0
@@ -213,8 +225,14 @@ export function FeatureCarousel() {
   }
 
   return (
-    <section className={s.section} aria-roledescription="캐러셀" aria-labelledby="home-carousel-title">
-      <h2 id="home-carousel-title" className="text-section-title-lg text-center">
+    <section
+      ref={sectionRef}
+      className={s.section}
+      data-revealed={revealed ? 'true' : 'false'}
+      aria-roledescription="캐러셀"
+      aria-labelledby="home-carousel-title"
+    >
+      <h2 id="home-carousel-title" className={`text-section-title-lg text-center ${s.appear}`}>
         사장님을 위한, 맞춤 도우미
       </h2>
 
@@ -232,12 +250,6 @@ export function FeatureCarousel() {
         onPointerMove={reduced ? undefined : onPointerMove}
         onPointerUp={reduced ? undefined : endDrag}
         onPointerCancel={reduced ? undefined : endDrag}
-        onClickCapture={(event) => {
-          if (!suppressClickRef.current) return
-          suppressClickRef.current = false
-          event.preventDefault()
-          event.stopPropagation()
-        }}
       >
         <div className={s.ring}>
           {SLIDES.map((slide, i) => {
@@ -250,7 +262,7 @@ export function FeatureCarousel() {
                 role="group"
                 aria-roledescription="슬라이드"
                 aria-label={`${i + 1} / ${COUNT}, ${slide.name}`}
-                // 3D에서는 정면 카드만 읽고 누를 수 있게 (나머지는 뒤·옆으로 돌아가 있음)
+                // 3D에서는 정면 카드만 화면 읽기 프로그램이 읽게 (나머지는 뒤·옆으로 돌아가 있음)
                 aria-hidden={!reduced && i !== front ? true : undefined}
                 className={`${s.card} ${isFront ? s.front : ''}`}
                 style={
@@ -258,6 +270,8 @@ export function FeatureCarousel() {
                     '--angle': `${angle}deg`,
                     '--counter': `${counterRotation(angle)}deg`,
                     '--card-opacity': cardOpacity(angle),
+                    // 등장 순서: 정면(1) → 양옆(2) → 뒤(3), 제목이 0
+                    '--reveal-delay': `${(Math.round(Math.abs(angle) / STEP) + 1) * REVEAL_STEP_MS}ms`,
                   } as CSSProperties
                 }
               >
@@ -269,18 +283,13 @@ export function FeatureCarousel() {
                 <h3 className={s.slogan}>{slide.slogan}</h3>
                 <p className={s.text}>{slide.text}</p>
                 <span className={s.veil} aria-hidden="true" />
-                {(reduced || i === front) && (
-                  <Link href={slide.href} className={s.more} draggable={false}>
-                    자세히 보기 →
-                  </Link>
-                )}
               </article>
             )
           })}
         </div>
       </div>
 
-      <div className={s.controls}>
+      <div className={`${s.controls} ${s.appear}`} style={{ '--reveal-delay': `${4 * REVEAL_STEP_MS}ms` } as CSSProperties}>
         <button type="button" className={s.arrow} aria-label="이전 카드" onClick={() => step(-1)}>
           <ArrowLeft size={20} strokeWidth={2} aria-hidden="true" />
         </button>
