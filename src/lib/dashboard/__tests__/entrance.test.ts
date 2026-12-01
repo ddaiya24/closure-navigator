@@ -19,7 +19,7 @@ describe('대시보드 등장 순서와 시간', () => {
     expect(scheduleRowDelay(0, 'quick')).toBeNull()
   })
 
-  it('세션에서 처음이면 full, 아니면 quick', () => {
+  it('페이지를 새로 불러왔으면(첫 방문·새로고침) full, 앱 안에서 다시 들어왔으면 quick', () => {
     expect(entranceMode(false)).toBe('full')
     expect(entranceMode(true)).toBe('quick')
   })

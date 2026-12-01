@@ -4,25 +4,12 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import { entranceDelay, entranceMode, scheduleRowDelay, type EntranceKey, type EntranceMode } from '@/lib/dashboard'
 import s from '../entrance.module.css'
 
-/** 이 탭(세션)에서 대시보드 등장 효과를 이미 봤는지 */
-const ENTERED_KEY = 'closure-navigator:dashboard-entered:v1'
-
-function readEntered(): boolean {
-  try {
-    return window.sessionStorage.getItem(ENTERED_KEY) === '1'
-  } catch {
-    // 저장소를 쓸 수 없으면 처음 들어온 것으로 본다
-    return false
-  }
-}
-
-function markEntered() {
-  try {
-    window.sessionStorage.setItem(ENTERED_KEY, '1')
-  } catch {
-    // 기록하지 못해도 동작에는 문제없다 (다음에 다시 전체 효과)
-  }
-}
+/**
+ * 이번 페이지 불러오기에서 대시보드 등장 효과를 이미 보여 줬는지 (모듈 변수, 2026-12-01).
+ * 새로고침·새 탭은 자바스크립트를 처음부터 다시 불러오므로 false로 돌아가 전체 효과가 다시 나온다.
+ * 앱 안에서 다른 페이지에 갔다가 돌아오면(클라이언트 이동) true로 남아 짧은 페이드인만 한다.
+ */
+let enteredThisPageLoad = false
 
 /** 카드·인사 문구에 붙일 클래스와 시작 지연 */
 export interface EntranceStyle {
@@ -42,15 +29,14 @@ export interface Entrance {
 
 /**
  * 대시보드 등장 효과 (2026-12-01). 실제 카드가 처음 그려질 때(= isReady가 true가 된 뒤, 브라우저에서만) 부른다.
- * 세션에서 처음이면 순서대로 떠오르고, 같은 세션에서 다시 들어오면 0.2초 페이드인만 한다 (sessionStorage).
+ * 페이지를 새로 불러왔을 때(첫 방문·새로고침)는 순서대로 떠오르고, 앱 안에서 다른 페이지에 갔다 돌아오면 0.2초 페이드인만 한다.
  * 모드는 처음 그릴 때 정해 두고 바꾸지 않는다 (다시 그려져도 효과가 바뀌지 않게).
  */
 export function useEntrance(): Entrance {
-  // 이 훅을 쓰는 화면은 데이터 준비 뒤에만(브라우저에서만) 그려지므로 처음 상태에서 저장소를 읽어도 된다
-  const [mode] = useState<EntranceMode>(() => entranceMode(readEntered()))
+  const [mode] = useState<EntranceMode>(() => entranceMode(enteredThisPageLoad))
 
   useEffect(() => {
-    markEntered()
+    enteredThisPageLoad = true
   }, [])
 
   return {

@@ -20,14 +20,14 @@ export const ENTRANCE_TIMING = {
 } as const
 
 /**
- * - full: 세션에서 처음 들어옴 → 순서대로 떠오르기 + 일정 표 행 차례로
- * - quick: 같은 세션에서 다시 들어옴 → 간격 없이 한꺼번에 짧게 페이드인
+ * - full: 페이지를 새로 불러옴(첫 방문·새로고침) → 순서대로 떠오르기 + 일정 표 행 차례로
+ * - quick: 앱 안에서 다른 페이지에 갔다 다시 들어옴 → 간격 없이 한꺼번에 짧게 페이드인
  * 움직임 줄이기 설정이면 CSS에서 모두 끈다 (여기서는 다루지 않는다)
  */
 export type EntranceMode = 'full' | 'quick'
 
-export function entranceMode(enteredBeforeInSession: boolean): EntranceMode {
-  return enteredBeforeInSession ? 'quick' : 'full'
+export function entranceMode(enteredBeforeInThisPageLoad: boolean): EntranceMode {
+  return enteredBeforeInThisPageLoad ? 'quick' : 'full'
 }
 
 /** 요소의 시작 지연(ms). quick이면 모두 0 */
