@@ -17,6 +17,7 @@ describe('community posts and ownership',()=>{
 })
 describe('photo draft contract',()=>{
  it('validates draft without publishing anything',async()=>{const {service}=fixture();expect(validateDraft({version:1,title:'초안',body:'확인 전',images:input.images}).title).toBe('초안');expect(await service.list()).toEqual([])})
+ it('keeps the disposal draft id and rejects a malformed one',()=>{expect(validateDraft({version:1,title:'초안',body:'b',images:[],draftId:'item-1'}).draftId).toBe('item-1');expect(validateDraft({version:1,title:'초안',body:'b',images:[]})).not.toHaveProperty('draftId');for(const draftId of [1,'','x'.repeat(201)])expect(()=>validateDraft({version:1,title:'초안',body:'b',images:[],draftId})).toThrow()})
  it('rejects malformed/version mismatch/unsafe photos',()=>{for(const value of [null,{version:2}, {version:1,title:'x',body:'y',images:['data:image/png;base64,a']}])expect(()=>validateDraft(value)).toThrow()})
 })
 describe('server request authorization',()=>{

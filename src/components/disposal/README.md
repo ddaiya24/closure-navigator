@@ -108,8 +108,11 @@ export function FinanceClient() {
 
 ```ts
 // localStorage 'closure-navigator:community-sale-draft:v1'
-{ version: 1, title: string /* ≤ 100자 */, body: string /* ≤ 10,000자 */, images: [] }
+{ version: 1, title: string /* ≤ 100자 */, body: string /* ≤ 10,000자 */, images: [], draftId: string /* 품목 ID */ }
 ```
+
+- `draftId`(2026-12-03 추가): 품목 ID. 커뮤니티가 DB 모드이면 등록한 글에 `source 'disposal'`, `disposal_draft_id`로 저장된다.
+  DB 모드의 본문 제한은 5,000자라 그보다 긴 판매글은 커뮤니티 등록 때 줄여 달라는 안내가 나온다.
 
 - 사진 저장소가 없어 `images`는 빈 배열이다(HTTPS URL만 받으므로 base64 사진은 보내지 않는다). 사진은 '사진 저장'으로 휴대폰에 저장해 게시판에서 첨부한다.
 - 이 브랜치에는 커뮤니티 모듈이 없어 같은 키·형식으로 저장하는 `saveSaleDraft`를 `src/lib/disposal/integrations/communityDraft.ts`에 두었다.

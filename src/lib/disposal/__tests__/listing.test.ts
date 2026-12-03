@@ -44,6 +44,11 @@ describe('buildSaleDraft', () => {
     expect(draft.images).toHaveLength(6)
     expect(draft.images.every((u) => u.startsWith('https://'))).toBe(true)
   })
+
+  it('품목 ID를 draftId로 넘기고, 없으면 draftId 키를 넣지 않는다', () => {
+    expect(buildSaleDraft('제목', '본문', [], 'item-1')).toEqual({ version: 1, title: '제목', body: '본문', images: [], draftId: 'item-1' })
+    expect(buildSaleDraft('제목', '본문')).not.toHaveProperty('draftId')
+  })
 })
 
 describe('saveSaleDraft', () => {

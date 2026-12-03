@@ -6,13 +6,14 @@ import type { SaleDraft } from '../types'
 
 type StorageLike = Pick<Storage, 'setItem'>
 
-/** 제목 100자·본문 10,000자로 자르고, images는 HTTPS URL만 최대 6개 */
-export function buildSaleDraft(title: string, body: string, images: string[] = []): SaleDraft {
+/** 제목 100자·본문 10,000자로 자르고, images는 HTTPS URL만 최대 6개. draftId(품목 ID)가 있으면 함께 넘긴다 */
+export function buildSaleDraft(title: string, body: string, images: string[] = [], draftId?: string): SaleDraft {
   return {
     version: 1,
     title: Array.from(title.trim()).slice(0, LISTING_TITLE_MAX).join(''),
     body: Array.from(body.trim()).slice(0, LISTING_BODY_MAX).join(''),
     images: images.filter((url) => /^https:\/\//.test(url)).slice(0, 6),
+    ...(draftId ? { draftId: draftId.slice(0, 200) } : {}),
   }
 }
 

@@ -152,7 +152,8 @@ export function ListingPanel({
 
   function handleCommunity(itemId: string, title: string, body: string) {
     // 사진 저장소가 없어 images는 빈 배열로 보낸다(CLAUDE.md 다른 기능과의 연동)
-    const ok = saveSaleDraft(buildSaleDraft(title, body, []))
+    // 품목 ID를 초안 ID로 넘긴다 → 커뮤니티 DB 모드에서 source 'disposal', disposal_draft_id로 저장 (2026-12-03)
+    const ok = saveSaleDraft(buildSaleDraft(title, body, [], itemId))
     if (!ok) {
       say(itemId, '초안을 저장하지 못했어요. 브라우저 저장 공간을 확인하거나 복사하기로 옮겨 주세요.', true)
       return
