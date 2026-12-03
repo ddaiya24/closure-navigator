@@ -65,7 +65,7 @@ export function CashFlowCard({
       </div>
 
       {sim.maxShortage > 0 && sim.firstShortageDate && (
-        <p role="alert" className="mb-4 flex gap-2 rounded-xl bg-loss-50 p-3.5 text-[13px] leading-relaxed text-loss-700">
+        <p role="alert" className="motion-shake mb-4 flex gap-2 rounded-xl bg-loss-50 p-3.5 text-[13px] leading-relaxed text-loss-700">
           <AlertTriangle size={16} className="mt-0.5 shrink-0" />
           <span>
             <strong>{formatDateKo(sim.firstShortageDate)}</strong>에 약 <strong>{formatMoney(shortageOn(sim, sim.firstShortageDate), unit)}</strong>의

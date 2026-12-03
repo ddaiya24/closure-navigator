@@ -3,15 +3,16 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { CATEGORIES } from '@/lib/calendar/types'
 import type { PersonalSchedule, ScheduleInput } from '@/lib/calendar/types'
+import {useDialogExit} from '@/components/shared/motion'
 
-interface Props { date:string; schedule?:PersonalSchedule; onSave:(input:ScheduleInput)=>Promise<void>; onClose:()=>void }
-export function ScheduleEditor({date,schedule,onSave,onClose}:Props){
-  const dialog=useRef<HTMLDialogElement>(null)
+interface Props { date:string; schedule?:PersonalSchedule; onSave:(input:ScheduleInput)=>Promise<void>; onClose:()=>void; exiting?:boolean }
+export function ScheduleEditor({date,schedule,onSave,onClose,exiting=false}:Props){
+  const dialog=useRef<HTMLDialogElement>(null);useDialogExit(dialog,exiting)
   const [input,setInput]=useState<ScheduleInput>({title:schedule?.title??'',date:schedule?.date??date,description:schedule?.description??'',category:schedule?.category??'admin',completed:schedule?.completed??false,is_important:schedule?.is_important??false})
   const [error,setError]=useState('');const [saving,setSaving]=useState(false)
   useEffect(()=>{const node=dialog.current;node?.showModal();return ()=>node?.close()},[])
   async function submit(event:FormEvent){event.preventDefault();setSaving(true);setError('');try{await onSave(input);onClose()}catch(cause){setError(cause instanceof Error?cause.message:'일정을 저장하지 못했습니다.')}finally{setSaving(false)}}
-  return <dialog ref={dialog} className="editor" aria-labelledby="calendar-editor-title" onCancel={event=>{event.preventDefault();if(!saving)onClose()}}>
+  return <dialog ref={dialog} className="editor motion-dialog" data-exiting={exiting?'true':undefined} aria-labelledby="calendar-editor-title" onCancel={event=>{event.preventDefault();if(!saving)onClose()}}>
     <form onSubmit={submit}>
       <div className="dialog-heading"><h2 id="calendar-editor-title">{schedule?'일정 수정':'새 일정 등록'}</h2><button type="button" className="icon" aria-label="닫기" disabled={saving} onClick={onClose}>×</button></div>
       <label>일정 제목<input name="title" required maxLength={100} value={input.title} onChange={event=>setInput({...input,title:event.target.value})} placeholder="어떤 일정을 준비하시나요?" /></label>

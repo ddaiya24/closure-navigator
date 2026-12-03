@@ -9,7 +9,7 @@
  * 홈 화면이 만든 PREVIEW_CONTENT를 <HeroPhone content={…} />로 넘긴다.
  */
 import { STAGES, buildDefaultRoadmap, type RoadmapItemId } from '@/lib/roadmap'
-import { mockDiagnosis } from '@/lib/shared/diagnosis'
+import { DEMO_DIAGNOSIS } from '@/lib/shared/demo/scenario'
 import { SUPPORT_PROGRAMS } from '@/lib/support'
 
 export interface PreviewTask {
@@ -69,7 +69,7 @@ const SUPPORT_ID = 'hope-return-demolition'
 
 function roadmapTitles(): Map<string, string> {
   try {
-    const groups = buildDefaultRoadmap(mockDiagnosis)
+    const groups = buildDefaultRoadmap(DEMO_DIAGNOSIS)
     return new Map(groups.flatMap((g) => g.items.map((item) => [item.id, item.title] as const)))
   } catch {
     return new Map()

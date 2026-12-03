@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyInputs, createEmptyProfile } from '../data/defaults'
-import { createDemoState, SAMPLE_DISPOSAL_ITEMS, SAMPLE_SUBSIDIES } from '../data/demoData'
+import { createDemoState, SAMPLE_DISPOSAL_ITEMS, SAMPLE_SUBSIDIES } from './fixtures'
 import { isFieldApplicable } from '../data/financeFields'
 import type { BusinessProfile, FinanceInputs } from '../types/finance'
 import { calculateFinance, hasAnyInput, netCashLabel } from '../utils/financeCalculator'

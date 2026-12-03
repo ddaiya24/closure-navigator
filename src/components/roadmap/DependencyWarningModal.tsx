@@ -11,12 +11,14 @@ interface DependencyWarningModalProps {
   onConfirm: () => void
   /** 닫기 (Esc, 바깥 클릭 포함) — 상태를 바꾸지 않는다 */
   onClose: () => void
+  /** 닫히는 중 (0.2초 닫힘 효과) */
+  exiting?: boolean
 }
 
-export function DependencyWarningModal({ item, message, blockers, onShowBlocker, onConfirm, onClose }: DependencyWarningModalProps) {
+export function DependencyWarningModal({ item, message, blockers, onShowBlocker, onConfirm, onClose, exiting }: DependencyWarningModalProps) {
   const titleId = `rm-warning-title-${item.id}`
   return (
-    <Modal labelledBy={titleId} variant="dialog" onClose={onClose}>
+    <Modal labelledBy={titleId} variant="dialog" onClose={onClose} exiting={exiting}>
       <div className="rm-warning">
         <h2 id={titleId} className="rm-warning__title">
           먼저 할 일이 남아 있어요

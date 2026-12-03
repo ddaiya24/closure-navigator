@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
-import { clearDiagnosis, createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
+import { clearDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
 import { clearRoadmapProgress } from '@/lib/roadmap/store/progressStore'
 import { DependencyWarningModal } from './DependencyWarningModal'
 import { DiagnosisForm } from './DiagnosisForm'
@@ -27,10 +27,8 @@ import type { RelatedLinks } from '@/lib/roadmap/logic/relatedLinks'
 import { getCheckedItems, getItemStatus } from '@/lib/roadmap/logic/progress'
 import { findNextItem, isStageComplete } from '@/lib/roadmap/logic/stageView'
 import { buildTimeline } from '@/lib/roadmap/logic/timeline'
+import { RevealGroup, useExitPresence } from '@/components/shared/motion'
 import './styles/roadmap.css'
-
-/** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
-const loadMock = process.env.NODE_ENV === 'development' ? () => saveDiagnosis(createMockDiagnosis()) : undefined
 
 export interface RoadmapPageProps {
   /**
@@ -98,15 +96,6 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
         {!hydrated && (
           <p className="rm-muted" role="status">
             저장된 정보를 불러오는 중이에요…
-          </p>
-        )}
-
-        {hydrated && !diagnosis && loadMock && (
-          <p className="rm-dev">
-            <button type="button" className="rm-small-button" onClick={loadMock}>
-              mockDiagnosis 불러오기
-            </button>
-            <span className="rm-tag">개발용</span>
           </p>
         )}
 
@@ -179,6 +168,11 @@ function Roadmap({ diagnosis, onChangeClosureDate, onEditDiagnosis, onReset, onN
   const selected = stageView.selected
 
   const openItem = ui.openItemId ? view.items.find((item) => item.id === ui.openItemId) : undefined
+  // 모달·상세 패널이 닫힐 때 0.2초 닫힘 효과를 보이도록 잠깐 마지막 내용을 남긴다 (2026-12-03)
+  const itemPresence = useExitPresence(openItem, { key: (item) => item.id })
+  const shownItem = itemPresence.value
+  const overduePresence = useExitPresence(ui.overdueListOpen && notice.ids.length > 0)
+  const pendingPresence = useExitPresence(ui.pendingDone?.check.message ? ui.pendingDone : null)
 
   // [시작하기]: 미완료면 진행 중으로 바꾸고(완료가 아니라 순서 경고 없음) 상세 패널을 연다
   const startNext = () => {
@@ -209,6 +203,7 @@ function Roadmap({ diagnosis, onChangeClosureDate, onEditDiagnosis, onReset, onN
         <ScheduleChangeNotice count={notice.ids.length} onShow={ui.showOverdueList} onDismiss={notice.dismiss} />
       )}
 
+      <RevealGroup className="contents">
       <RoadmapTimeline points={timeline} today={view.today} onOpenItem={ui.openItem} />
 
       <div className="rm-layout">
@@ -228,6 +223,7 @@ function Roadmap({ diagnosis, onChangeClosureDate, onEditDiagnosis, onReset, onN
           />
           {selected && (
             <StageCard
+              key={selected.stage.id}
               id={STAGE_PANEL_ID}
               stage={selected.stage}
               rate={view.stageProgress.get(selected.stage.id)}
@@ -247,31 +243,34 @@ function Roadmap({ diagnosis, onChangeClosureDate, onEditDiagnosis, onReset, onN
           )}
         </div>
       </div>
+      </RevealGroup>
 
-      {openItem && (
+      {shownItem && (
         <ItemDetailPanel
-          key={openItem.id}
-          item={openItem}
-          stage={view.groups.find((group) => group.stage.id === openItem.stageId)?.stage}
-          deadline={view.deadlines.get(openItem.id)}
-          status={getItemStatus(progress, openItem.id)}
-          overdue={view.overdueIds.has(openItem.id)}
+          key={shownItem.id}
+          exiting={itemPresence.exiting}
+          item={shownItem}
+          stage={view.groups.find((group) => group.stage.id === shownItem.stageId)?.stage}
+          deadline={view.deadlines.get(shownItem.id)}
+          status={getItemStatus(progress, shownItem.id)}
+          overdue={view.overdueIds.has(shownItem.id)}
           today={view.today}
-          checked={getCheckedItems(progress, openItem.id)}
-          prerequisites={(openItem.dependsOn ?? []).flatMap((id) => {
+          checked={getCheckedItems(progress, shownItem.id)}
+          prerequisites={(shownItem.dependsOn ?? []).flatMap((id) => {
             const prereq = view.items.find((item) => item.id === id)
             return prereq ? [{ item: prereq, status: getItemStatus(progress, id) }] : []
           })}
-          onChangeStatus={(status) => ui.requestStatus(openItem, status)}
-          onToggleCheck={(text) => toggleCheck(openItem.id, text)}
+          onChangeStatus={(status) => ui.requestStatus(shownItem, status)}
+          onToggleCheck={(text) => toggleCheck(shownItem.id, text)}
           onOpenItem={ui.openItem}
           onNavigate={onNavigate}
           onClose={ui.closeItem}
         />
       )}
 
-      {ui.overdueListOpen && notice.ids.length > 0 && (
+      {overduePresence.value && (
         <OverdueListModal
+          exiting={overduePresence.exiting}
           entries={view.overdue.filter((entry) => notice.ids.includes(entry.item.id))}
           stages={stages}
           today={view.today}
@@ -280,11 +279,12 @@ function Roadmap({ diagnosis, onChangeClosureDate, onEditDiagnosis, onReset, onN
         />
       )}
 
-      {ui.pendingDone?.check.message && (
+      {pendingPresence.value?.check.message && (
         <DependencyWarningModal
-          item={ui.pendingDone.item}
-          message={ui.pendingDone.check.message}
-          blockers={ui.pendingDone.check.blockers}
+          exiting={pendingPresence.exiting}
+          item={pendingPresence.value.item}
+          message={pendingPresence.value.check.message}
+          blockers={pendingPresence.value.check.blockers}
           onShowBlocker={ui.showBlocker}
           onConfirm={ui.confirmDone}
           onClose={ui.cancelDone}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createEmptyInputs } from '../data/defaults'
-import { createDemoState } from '../data/demoData'
+import { createDemoState } from './fixtures'
 import { createLocalStorageRepository, sanitizeState } from '../services/financeStorage'
 import type { CashFlowEvent } from '../types/cashflow'
 import type { DepositSettlement } from '../types/deposit'

@@ -18,6 +18,7 @@ import { ExpenseBreakdownChart } from './FinancialCharts'
 import { Badge } from './ui/Badge'
 import { Card } from './ui/Card'
 import { Money } from './ui/Money'
+import { RevealGroup } from '@/components/shared/motion'
 
 export type FinanceTab = 'dashboard' | 'input' | 'scenario' | 'tax'
 
@@ -96,7 +97,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
   const conservative = scenarios.find((s) => s.key === 'conservative')!
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6">
       {/* 1. 대표 카드 (Stitch: 흰 카드 + 초록 테두리, 큰 숫자. 부족하면 빨강) */}
       <section
         className={`grid gap-6 rounded-[var(--radius-card)] border-2 bg-card p-6 sm:p-8 md:grid-cols-[1fr_auto] ${
@@ -112,7 +113,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
           </div>
           <p className={`text-figure-lg mt-3 ${negative ? 'text-danger' : 'text-brand-600'}`}>
             {negative && <span className="mr-2 align-middle font-sans text-lg font-semibold">부족액</span>}
-            {formatMoney(Math.abs(summary.netCash), unit)}
+            <Money value={Math.abs(summary.netCash)} unit={unit} countKey="finance.netCash" />
           </p>
           <p className="tabular mt-3 text-sm text-ink-muted">
             회수·보유 {formatMoney(summary.totalAssets, unit)} − 지출·상환 {formatMoney(summary.totalExpenses, unit)}
@@ -127,7 +128,9 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
         {summary.remainingLoan !== null && summary.remainingLoan > 0 && (
           <div className="border-line md:min-w-56 md:border-l md:pl-6">
             <p className="text-sm font-medium text-ink-soft">폐업 후에도 남는 대출</p>
-            <p className="text-figure mt-2 text-ink">{formatMoney(summary.remainingLoan, unit)}</p>
+            <p className="text-figure mt-2 text-ink">
+              <Money value={summary.remainingLoan} unit={unit} countKey="finance.remainingLoan" />
+            </p>
             <p className="mt-1 text-sm text-ink-muted">
               위 금액에 포함되지 않아요{summary.loanSettlement ? ` · 대출 ${summary.loanSettlement.loans.length}건 상세 계산` : ''}
             </p>
@@ -143,14 +146,14 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
         <Card
           icon={<TrendingUp size={18} className="text-gain-600" />}
           title="예상 회수·보유 자금"
-          action={<Money value={summary.totalAssets} unit={unit} className="text-figure-sm text-gain-600" />}
+          action={<Money value={summary.totalAssets} unit={unit} countKey="finance.totalAssets" className="text-figure-sm text-gain-600" />}
         >
           <LineList items={summary.assetItems} unit={unit} />
         </Card>
         <Card
           icon={<TrendingDown size={18} className="text-loss-600" />}
           title="예상 지출·상환 예정액"
-          action={<Money value={summary.totalExpenses} unit={unit} className="text-figure-sm text-loss-600" />}
+          action={<Money value={summary.totalExpenses} unit={unit} countKey="finance.totalExpenses" className="text-figure-sm text-loss-600" />}
         >
           <LineList items={summary.expenseItems} unit={unit} />
         </Card>
@@ -241,7 +244,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       <button
         type="button"
         onClick={() => onNavigate('scenario')}
-        className="group flex w-full flex-col gap-4 rounded-[var(--radius-card)] border border-brand-100 bg-brand-50 p-5 text-left transition-colors hover:border-brand-200 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="motion-lift group flex w-full flex-col gap-4 rounded-[var(--radius-card)] border border-brand-100 bg-brand-50 p-5 text-left hover:border-brand-200 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <div className="flex items-start gap-3">
           <span className="rounded-xl bg-card p-2.5 text-brand-600">
@@ -262,6 +265,6 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-xs text-ink-muted">
         <CircleDollarSign size={12} /> 입력값을 기반으로 한 단순 시뮬레이션이며 세무·법률 자문이 아니에요.
       </p>
-    </div>
+    </RevealGroup>
   )
 }

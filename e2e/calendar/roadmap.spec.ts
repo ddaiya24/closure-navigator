@@ -11,7 +11,7 @@ test('actual roadmap dates, original-ID progress, diagnosis filtering, no duplic
   const roadmap=await context.newPage();await roadmap.goto('/roadmap#rm-item-report.business-closure')
   await expect(roadmap.locator('#rm-item-report\\.business-closure')).toBeVisible()
   // Bring every imported event into view without choosing an artificial calendar date.
-  await page.locator('#add').click();await page.locator('dialog input[name=date]').fill('2026-12-28');await page.getByRole('button',{name:'취소',exact:true}).click()
+  await page.locator('#add').click();await page.locator('dialog:not([data-exiting]) input[name=date]').fill('2026-12-28');await page.getByRole('button',{name:'취소',exact:true}).click()
   // The roadmap's holiday-adjusted business-closure deadline is Dec 28 (Christmas + weekend).
   const originalRow=roadmap.locator('[id="rm-item-report.business-closure"]')
   await expect(originalRow.locator('.rm-item__date')).toContainText('12월 28일')

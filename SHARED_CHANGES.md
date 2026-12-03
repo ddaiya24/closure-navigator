@@ -2,6 +2,41 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-03 · feature/motion — 공통 페이지 전환과 상호작용 효과
+- 새 파일 `src/app/template.tsx`: 페이지가 바뀔 때 본문만 0.35초 동안 12px 떠오르며 나타남 (사이드바 고정, 홈·대시보드 제외, 주소가 key)
+- `src/app/motion.css` 추가 규칙: `.motion-page`, 머리 띠(`.page-hero__*`·로드맵 `.rm-header`) 순차 등장, 모든 `button`·`.hero-button` 누름(scale 0.97)과
+  0.15초 색 변화(base 층이라 화면별 transition이 우선), `.motion-lift`(hover 2px), `.motion-indicator`(탭 선택 표시 이동),
+  `.motion-dialog`(모달 열기 0.3초·닫기 0.2초·배경 페이드), `.motion-pop`, `.motion-shake`
+- 새 훅 `useExitPresence`(닫힘 효과 동안 마지막 내용 유지, key로 같은 항목 판단), `useDialogExit`(닫히는 순간 모달을 풀어 뒤 화면을 바로 쓸 수 있게),
+  `useSlidingIndicator`(선택 표시 위치 계산), `useRevealGroup`
+- 브라우저 테스트 `e2e/calendar/*.spec.ts`: 대화상자 선택을 `dialog:not([data-exiting])`로 (닫히는 중인 창은 0.2초 동안 DOM에 남음)
+- `<RevealGroup>`은 자식을 감싸지 않고 부모가 직접 자식의 등장을 관리하도록 바꿈 (grid·flex 배치 유지)
+- `src/components/shared/Sidebar.tsx`: 선택된 메뉴의 초록 원을 하나만 그려 다른 메뉴로 0.3초 동안 이동
+- 페이지 파일: 로드맵·지원제도·재무(4개 탭)·물품 정리·캘린더·커뮤니티 본문 섹션을 `RevealGroup`으로,
+  로드맵 모달 3개·캘린더 대화상자 3개에 닫힘 효과, 재무·커뮤니티·로드맵 단계 탭에 선택 표시 이동, 재무 시나리오 카드 hover
+
+## 2026-12-03 · feature/motion — 공용 애니메이션 기반
+- 새 파일 `src/lib/shared/motion.ts`: 공통 움직임 값 `MOTION`(등장 0.45초·16px·cubic-bezier(0.22,1,0.36,1), 빠른 반응 0.15초,
+  순차 간격 0.06초·최대 6개, 페이지 전환 0.35초·12px, 탭 0.25초, 모달 0.3/0.2초, 카운트업 0.8초, 안전장치 2초),
+  `staggerDelay`, 카운트업 계산(`countUpValue`·`easeOutCubic`·`shouldCountUp`, 대시보드에서 옮김), `prefersReducedMotion`
+- 새 파일 `src/app/motion.css` (globals.css가 불러옴): 같은 값의 CSS 변수 `--motion-*`, `.motion-reveal`(2초 안전장치 포함),
+  `.motion-skeleton`, `.motion-fade-in`. 동작 줄이기면 이동·확대 없이 짧은 페이드만
+- 새 공용 컴포넌트 `src/components/shared/motion/`: `<Reveal>`·`useReveal`(15% 보이면 한 번), `<RevealGroup>`(0.06초 간격, 6개까지),
+  `useCountUp`·`<CountUp>`(대시보드 `CountUp.tsx`·`hooks/useCountUp.ts`를 옮김, 서버·첫 그림은 최종 값이라 hydration 안전)
+- 대시보드를 공통 값에 맞춤: 등장 20→16px, 간격 70→60ms, 일정 표 행은 카드 등장 0.2초 뒤부터, hover 3→2px.
+  `src/lib/dashboard/logic/countUp.ts`는 공통 함수를 다시 내보낸다 (기존 import 유지)
+
+## 2026-12-03 · feature/demo-scenario — 발표용 가상 사례 '볕들카페'로 데모 데이터 교체
+- 새 공용 모듈 `src/lib/shared/demo/`: `scenario.ts`(진단·로드맵 진행·지원제도 추가 질문·재무·캘린더 일정·커뮤니티 글, 순수 데이터),
+  `loadDemoScenario.ts`(브라우저 저장소에 한 번에 넣기), `communityPosts.json`(커뮤니티 글 — 화면과 DB 스크립트가 함께 읽음)
+- 랜딩(`src/app/page.tsx`) 바닥글에 네모 버튼 '가상 사례 불러오기'(`src/components/landing/DemoScenarioButton.tsx`) → 대시보드로 이동.
+  저장된 정보가 있으면 덮어쓰기 전에 확인 창
+- 기존 데모 제거·교체: 재무 '데모 데이터로 둘러보기'와 연동 샘플은 가상 사례 값으로(`src/lib/finance/data/demoData.ts`),
+  예전 재무 데모 값은 계산 테스트 고정값 `src/lib/finance/__tests__/fixtures.ts`로 옮김(테스트 기대값 유지).
+  로드맵 개발용 'mockDiagnosis 불러오기' 버튼 삭제, 랜딩 휴대폰 미리보기도 가상 사례 진단 사용.
+  `createMockDiagnosis`·`mockDiagnosis`는 테스트 고정값으로만 남김
+- DB 커뮤니티 글: `node --env-file=.env.local scripts/community/seed-demo-posts.mjs` (지우기 `--remove`)
+
 ## 2026-12-03 · feature/neon-db — 커뮤니티를 Neon DB에 연결 (DATABASE_URL 없으면 로컬 체험 모드 그대로)
 - 루트 설정 `playwright.config.ts`: 테스트 서버(webServer)에 `env: { DATABASE_URL: '' }`.
   .env.local에 DB 주소가 있어도 브라우저 테스트가 실제 Neon DB에 글을 쓰지 않고 커뮤니티를 로컬 체험 모드로 확인한다

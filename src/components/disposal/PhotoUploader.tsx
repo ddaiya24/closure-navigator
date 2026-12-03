@@ -70,7 +70,7 @@ export function PhotoUploader({ photos, processing, error, onAddFiles, onRemove 
       {(photos.length > 0 || processing > 0) && (
         <ul className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
           {photos.map((photo, index) => (
-            <li key={photo.id} className="overflow-hidden rounded-xl border border-line">
+            <li key={photo.id} className="motion-scale-in overflow-hidden rounded-xl border border-line">
               <div className="relative bg-surface">
                 <img
                   src={photo.dataUrl}
@@ -103,7 +103,7 @@ export function PhotoUploader({ photos, processing, error, onAddFiles, onRemove 
           {Array.from({ length: processing }, (_, i) => (
             <li
               key={`processing-${i}`}
-              className="flex aspect-[4/3] items-center justify-center rounded-xl border border-line bg-surface text-sm text-ink-muted"
+              className="motion-skeleton flex aspect-[4/3] items-center justify-center rounded-xl border border-line text-sm text-ink-muted"
             >
               사진 줄이는 중…
             </li>

@@ -22,16 +22,16 @@
   transition: translate 200ms ease-out;
 }
 
-/* 떠오르기 + 그림자 조금 진하게 */
+/* 2px 떠오르기 + 그림자 조금 진하게 (앱 공통 .motion-lift와 같은 값, 2026-12-03) */
 @media (hover: hover) {
   .card:hover {
-    translate: 0 -3px;
+    translate: 0 -2px;
     box-shadow: 0 10px 28px rgb(22 85 64 / 0.12);
   }
 }
 
 .card:has(.arrow:focus-visible) {
-  translate: 0 -3px;
+  translate: 0 -2px;
   box-shadow: 0 10px 28px rgb(22 85 64 / 0.12);
 }
 

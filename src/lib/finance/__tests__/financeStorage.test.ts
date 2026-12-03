@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createDemoState } from '../data/demoData'
+import { createDemoState } from './fixtures'
 import { createLocalStorageRepository, sanitizeState } from '../services/financeStorage'
 import { formatMoney, formatSignedMoney, parseMoneyInput } from '../utils/format'
 

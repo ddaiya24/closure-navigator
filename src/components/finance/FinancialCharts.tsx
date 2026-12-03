@@ -17,6 +17,7 @@ import { colors } from './styles/tokens'
 import type { DisplayUnit, ExpenseShare } from '@/lib/finance/types/finance'
 import type { ScenarioResult } from '@/lib/finance/types/scenario'
 import { formatCompact, formatMoney, formatSignedMoney } from '@/lib/finance/utils/format'
+import { MOTION, prefersReducedMotion } from '@/lib/shared/motion'
 
 const SHORT_LABELS: Record<string, string> = {
   loanRepayment: '대출 상환',
@@ -100,7 +101,7 @@ export function ScenarioNetCashChart({ results, unit }: { results: ScenarioResul
           <YAxis {...axisProps} width={56} tickFormatter={formatCompact} />
           <ReferenceLine y={0} stroke={colors.muted} />
           <Tooltip cursor={{ fill: 'rgba(44,74,128,0.06)' }} content={<ScenarioTooltip unit={unit} />} />
-          <Bar dataKey="netCash" name="예상 잔여 현금" radius={[4, 4, 4, 4]} maxBarSize={72} animationDuration={500}>
+          <Bar dataKey="netCash" name="예상 잔여 현금" radius={[4, 4, 4, 4]} maxBarSize={72} animationDuration={MOTION.countUpMs} isAnimationActive={!prefersReducedMotion()}>
             {data.map((d) => (
               <Cell key={d.key} fill={d.netCash < 0 ? colors.loss : d.key === 'base' ? colors.brand : colors.brandSoft} />
             ))}
@@ -133,8 +134,8 @@ export function ScenarioFlowChart({ results, unit }: { results: ScenarioResult[]
             contentStyle={{ borderRadius: 12, border: `1px solid ${colors.line}`, fontSize: 12 }}
           />
           <Legend itemSorter="dataKey" iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: '#4a5468' }} />
-          <Bar dataKey="totalAssets" name="회수·보유 자금" fill={colors.brand} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={500} />
-          <Bar dataKey="totalExpenses" name="지출·상환 예정액" fill={colors.muted} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={500} />
+          <Bar dataKey="totalAssets" name="회수·보유 자금" fill={colors.brand} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={MOTION.countUpMs} isAnimationActive={!prefersReducedMotion()} />
+          <Bar dataKey="totalExpenses" name="지출·상환 예정액" fill={colors.muted} radius={[4, 4, 0, 0]} maxBarSize={40} animationDuration={MOTION.countUpMs} isAnimationActive={!prefersReducedMotion()} />
         </BarChart>
       </ResponsiveContainer>
     </div>

@@ -104,7 +104,7 @@ export function PhotoBoxViewer({
           }),
         )}
         {status?.status === 'loading' && (
-          <div className="absolute inset-0 flex items-center justify-center bg-ink/40 text-sm font-semibold text-white">
+          <div className="motion-sweep absolute inset-0 flex items-center justify-center bg-ink/40 text-sm font-semibold text-white">
             분석하는 중… (최대 1분)
           </div>
         )}

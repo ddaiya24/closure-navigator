@@ -1,5 +1,5 @@
 import { Check, Minus } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ItemStatus } from '@/lib/roadmap/logic/progress'
 import { checkboxMark, nextCheckboxStatus } from '@/lib/roadmap/logic/quickStatus'
 
@@ -20,6 +20,9 @@ interface StatusCheckboxProps {
 export function StatusCheckbox({ title, status, onChange }: StatusCheckboxProps) {
   const ref = useRef<HTMLInputElement>(null)
   const mark = checkboxMark(status)
+  // 사용자가 직접 눌러 완료가 되면 체크 표시가 살짝 튀어 오른다 (처음 그릴 때·다른 곳에서 바꿀 때는 그대로)
+  const [touched, setTouched] = useState(false)
+  const pop = touched && status === 'done'
 
   useEffect(() => {
     // indeterminate는 HTML 속성이 없어 DOM 값으로만 정할 수 있다
@@ -33,10 +36,13 @@ export function StatusCheckbox({ title, status, onChange }: StatusCheckboxProps)
         type="checkbox"
         className="rm-check__input"
         checked={status === 'done'}
-        onChange={() => onChange(nextCheckboxStatus(status))}
+        onChange={() => {
+          setTouched(true)
+          onChange(nextCheckboxStatus(status))
+        }}
         aria-label={`${title} 완료 표시`}
       />
-      <span className="rm-check__box" aria-hidden="true">
+      <span className={`rm-check__box ${pop ? 'motion-pop' : ''}`} aria-hidden="true">
         {mark === 'checked' && <Check size={18} strokeWidth={2.5} />}
         {mark === 'dash' && <Minus size={18} strokeWidth={2.5} />}
       </span>

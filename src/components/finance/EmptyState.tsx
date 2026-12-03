@@ -32,9 +32,9 @@ export function EmptyState({ onStart }: { onStart: (mode: 'blank' | 'demo') => v
           </span>
           <div className="flex-1">
             <h3 className="text-card-title text-ink">데모 데이터로 체험</h3>
-            <p className="mt-1 text-[15px] text-ink-soft">가상의 카페 폐업 사례로 먼저 둘러봐요</p>
+            <p className="mt-1 text-[15px] text-ink-soft">가상 사례 &lsquo;볕들카페&rsquo;의 폐업 자금 흐름으로 먼저 둘러봐요</p>
             <p className="mt-4 rounded-[var(--radius-box)] bg-raised px-4 py-3 text-sm text-ink-soft">
-              카페 · 일반과세 개인사업자 · 2026년 12월 31일 폐업 · 직원 있음 · 임대
+              카페 · 일반과세 개인사업자 · 2027년 2월 26일 폐업 · 직원 2명 · 임대 (보증금 3,000만 원)
             </p>
           </div>
           <button

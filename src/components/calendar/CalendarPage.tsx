@@ -10,6 +10,7 @@ import type { CalendarSchedule, PersonalSchedule, RoadmapSchedule, RoadmapStatus
 import { useKoreaToday, useSchedules } from './hooks/useSchedules'
 import { MonthCalendar } from './MonthCalendar'
 import { EmptyState, ScheduleCard } from './ScheduleCard'
+import { RevealGroup, useExitPresence } from '@/components/shared/motion'
 import type { CardActions } from './ScheduleCard'
 import {CalendarDialog} from './CalendarDialog'
 import { ScheduleEditor } from './ScheduleEditor'
@@ -33,6 +34,11 @@ export function CalendarPage({roadmapSchedules=EMPTY,onRoadmapStatusChange,roadm
   useEffect(()=>{if(message){const timer=setTimeout(()=>setMessage(''),3500);return ()=>clearTimeout(timer)}},[message])
   const rows:CalendarSchedule[]=[...personal.rows.map(row=>({...row,source:'personal' as const})),...roadmapSchedules.map(row=>({...row,is_important:personal.preferences[row.id]??false}))].sort((a,b)=>a.date.localeCompare(b.date)||a.title.localeCompare(b.title,'ko'))
   const detailRow=detailKey?rows.find(row=>row.id===detailKey.id&&row.source===detailKey.source):undefined
+  // 대화상자가 닫힐 때 0.2초 닫힘 효과를 보이도록 잠깐 마지막 내용을 남긴다 (2026-12-03)
+  // 날짜 목록 창과 일정 상세 창은 하나로 다룬다: 서로 바뀔 때는 바로 교체, 닫힐 때만 효과
+  const dialogState:({kind:'detail';row:CalendarSchedule}|{kind:'list';date:string}|null)=detailRow?{kind:'detail',row:detailRow}:dateList?{kind:'list',date:dateList}:null
+  const dialogShown=useExitPresence(dialogState,{key:state=>state.kind==='detail'?`detail:${state.row.source}:${state.row.id}`:`list:${state.date}`});const editorShown=useExitPresence(editor)
+  const listShown={value:dialogShown.value?.kind==='list'?dialogShown.value.date:null,exiting:dialogShown.exiting};const detailShown={value:dialogShown.value?.kind==='detail'?dialogShown.value.row:null,exiting:dialogShown.exiting}
   useEffect(()=>{if(detailKey&&!detailRow)setDetailKey(null)},[detailKey,detailRow])
   function openDetail(row:CalendarSchedule){setDetailKey({id:row.id,source:row.source})}
   function closeDialogs(){setDetailKey(null);setDateList(null)}
@@ -52,22 +58,23 @@ export function CalendarPage({roadmapSchedules=EMPTY,onRoadmapStatusChange,roadm
     <main>
     {notice&&<div className="notice">{notice}</div>}
     {(personal.error||failure)&&<p role="alert" className="form-error">{failure||personal.error}</p>}
-    {!personal.ready||!month||!today?<p role="status">저장된 일정을 불러오는 중이에요…</p>:mode==='integration-test'?<><div className="notice">이 페이지와 캘린더가 같은 데이터를 사용합니다. <Link href="/calendar" target="_blank">캘린더를 새 탭에서 열기</Link></div><section className="panel all-panel"><div className="list-heading"><h2>전체 일정</h2><span className="muted">총 {rows.length}개</span></div><div id="all-list">{rows.length?rows.map(row=>card(row,true)):<EmptyState/>}</div></section></>:<>
+    {!personal.ready||!month||!today?<p role="status">저장된 일정을 불러오는 중이에요…</p>:mode==='integration-test'?<><div className="notice">이 페이지와 캘린더가 같은 데이터를 사용합니다. <Link href="/calendar" target="_blank">캘린더를 새 탭에서 열기</Link></div><section className="panel all-panel"><div className="list-heading"><h2>전체 일정</h2><span className="muted">총 {rows.length}개</span></div><div id="all-list">{rows.length?rows.map(row=>card(row,true)):<EmptyState/>}</div></section></>:<RevealGroup className="contents">
       <div className="stats">{[['이번 달 일정',monthly.length],['완료한 일정',monthly.filter(row=>row.completed).length],['남은 일정',monthly.filter(row=>!row.completed&&!(row.source==='roadmap'&&row.status==='skipped')).length]].map(([label,value])=><div className="stat" key={label}><span>{label}</span><strong>{value}</strong><small>건</small></div>)}</div>
       <div className="workspace"><MonthCalendar month={month} selected={selected} today={today} rows={rows} onMonth={delta=>setMonth(shiftMonth(month,delta))} onToday={()=>{setSelected(today);setMonth(today.slice(0,7))}} onOpen={openDetail} onDate={date=>{setSelected(date);setMonth(date.slice(0,7));setDetailKey(null);setDateList(date)}}/>
-        <aside className="panel day-panel"><h2>{displayDate(selected)}</h2><p className="muted">일정 {day.length}개 · 완료 {day.filter(row=>row.completed).length}개</p><div id="day-list">{day.length?day.map(row=>card(row)):<EmptyState/>}</div><button className="secondary full" onClick={()=>addSchedule(selected)}><Plus size={14} strokeWidth={2} aria-hidden="true" style={{display:'inline-block',verticalAlign:'-2px',marginRight:4}}/>이 날짜에 일정 추가</button><div className="tip">끝낸 일정은 체크하면 완료로 바뀌어요</div></aside>
+        <aside className="panel day-panel"><h2 key={`title:${selected}`} className="motion-fade-in">{displayDate(selected)}</h2><p className="muted">일정 {day.length}개 · 완료 {day.filter(row=>row.completed).length}개</p><div id="day-list" key={`list:${selected}`} className="motion-fade-in">{day.length?day.map(row=>card(row)):<EmptyState/>}</div><button className="secondary full" onClick={()=>addSchedule(selected)}><Plus size={14} strokeWidth={2} aria-hidden="true" style={{display:'inline-block',verticalAlign:'-2px',marginRight:4}}/>이 날짜에 일정 추가</button><div className="tip">끝낸 일정은 체크하면 완료로 바뀌어요</div></aside>
       </div>
       <section className="panel deadlines-panel" aria-labelledby="deadlines-title"><div className="list-heading"><div><h2 id="deadlines-title">중요 일정 D-day</h2></div><span className="muted">총 {important.length}개</span></div><p className="muted">한국 시간 기준 · 오늘과 가까운 순서 · 완료·해당 없음 제외</p><div id="deadlines-list" aria-live="polite">{important.length?important.map(({row,days})=><ScheduleCard key={`${row.source}:${row.id}`} row={row} actions={actions} showDate days={days}/>):<p className="deadline-empty">중요 일정이 없어요. 일정을 등록하거나 수정할 때 '중요 일정'을 체크해 주세요.</p>}</div></section>
-    </>}
+    </RevealGroup>}
     <p className="storage-note">직접 등록한 일정은 이 브라우저에 저장됩니다 · 로드맵 일정은 원본에서 바로 표시합니다</p></main>
     {message&&<div id="feedback" className="visible" role="status">{message}</div>}
-    {detailRow?<CalendarDialog key={`detail:${detailRow.source}:${detailRow.id}`} title="일정 상세" onClose={()=>setDetailKey(null)}>
-      <ScheduleCard row={detailRow} actions={actions} showDate detail/>
-    </CalendarDialog>:dateList&&<CalendarDialog key={`list:${dateList}`} title={`${displayDate(dateList)} 일정`} onClose={closeDialogs}>
-      <div className="date-dialog-list">{rows.filter(row=>row.date===dateList).length?rows.filter(row=>row.date===dateList).map(row=>card(row,true)):<EmptyState/>}</div>
-      <button type="button" className="secondary full" onClick={()=>addSchedule(dateList)}><Plus size={14} strokeWidth={2} aria-hidden="true" style={{display:'inline-block',verticalAlign:'-2px',marginRight:4}}/>이 날짜에 일정 추가</button>
+    {listShown.value&&<CalendarDialog key={`list:${listShown.value}`} exiting={listShown.exiting} title={`${displayDate(listShown.value)} 일정`} onClose={closeDialogs}>
+      <div className="date-dialog-list">{rows.filter(row=>row.date===listShown.value).length?rows.filter(row=>row.date===listShown.value).map(row=>card(row,true)):<EmptyState/>}</div>
+      <button type="button" className="secondary full" onClick={()=>addSchedule(listShown.value as string)}><Plus size={14} strokeWidth={2} aria-hidden="true" style={{display:'inline-block',verticalAlign:'-2px',marginRight:4}}/>이 날짜에 일정 추가</button>
     </CalendarDialog>}
-    {editor&&<ScheduleEditor date={editor.date} schedule={editor.schedule} onSave={save} onClose={()=>setEditor(null)}/>}
+    {detailShown.value&&<CalendarDialog key={`detail:${detailShown.value.source}:${detailShown.value.id}`} exiting={detailShown.exiting} title="일정 상세" onClose={()=>setDetailKey(null)}>
+      <ScheduleCard row={detailShown.value} actions={actions} showDate detail/>
+    </CalendarDialog>}
+    {editorShown.value&&<ScheduleEditor date={editorShown.value.date} schedule={editorShown.value.schedule} exiting={editorShown.exiting} onSave={save} onClose={()=>setEditor(null)}/>}
   </div>
   </>
 }
