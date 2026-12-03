@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createLocalRepository as createScheduleRepository } from '@/lib/calendar'
 import { decodeDatabase } from '@/lib/community/local'
 import { calculateFinance } from '@/lib/finance'
 import { sanitizeState } from '@/lib/finance/services/financeStorage'
@@ -69,14 +70,28 @@ describe('가상 사례 — 재무', () => {
 })
 
 describe('가상 사례 — 캘린더·커뮤니티', () => {
-  it('직접 등록한 일정 5개', () => {
+  it('직접 등록한 일정 8개 (개인적인 일정 포함), 캘린더 저장 형식 제한 안', () => {
     expect(DEMO_SCHEDULES.map((row) => [row.date, row.category, row.is_important])).toEqual([
       ['2026-12-10', 'finance', true],
       ['2026-12-18', 'support', false],
+      ['2026-12-24', 'other', false],
+      ['2027-01-03', 'other', false],
       ['2027-01-08', 'admin', true],
       ['2027-02-15', 'other', false],
+      ['2027-02-22', 'other', true],
       ['2027-02-27', 'other', false],
     ])
+    expect(DEMO_SCHEDULES.map((row) => row.title)).toContain('알바생 무현이 퇴사 선물 준비')
+    for (const row of DEMO_SCHEDULES) {
+      expect(row.title.length).toBeLessThanOrEqual(100)
+      expect(row.description.length).toBeLessThanOrEqual(2000)
+    }
+  })
+
+  it('캘린더 저장소가 그대로 읽는다', async () => {
+    const raw = JSON.stringify(DEMO_SCHEDULES)
+    const repository = createScheduleRepository({ getItem: () => raw, setItem: () => {} })
+    expect(await repository.read()).toEqual(DEMO_SCHEDULES)
   })
 
   it('로컬 커뮤니티 저장 형식 검사를 통과하고 건너뛰는 항목이 없다', () => {

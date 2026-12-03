@@ -202,17 +202,20 @@ export const DEMO_SUBSIDIES: FinanceState['integrations']['subsidies'] = [
 
 // ── 5. 캘린더 (직접 등록한 일정) ──
 
+/** 사장님이 직접 적어 둔 일정 — 업무 일정과 가게를 정리하며 챙기는 개인적인 일이 섞여 있다 */
 export const DEMO_SCHEDULES: PersonalSchedule[] = [
-  { title: '세무사 상담 (폐업 부가세·종소세)', date: '2026-12-10', category: 'finance', is_important: true },
-  { title: '사업정리 컨설팅 방문 상담', date: '2026-12-18', category: 'support', is_important: false },
-  { title: '건물주 면담 (원상복구 범위)', date: '2027-01-08', category: 'admin', is_important: true },
-  { title: '중고 매입업체 방문 (커피머신·그라인더)', date: '2027-02-15', category: 'other', is_important: false },
-  { title: '단골손님 감사 인사 & 직원들과 마지막 식사', date: '2027-02-27', category: 'other', is_important: false },
+  { title: '세무사님 만나기 — 폐업 부가세·종소세 물어볼 것 정리해 가기', date: '2026-12-10', category: 'finance', is_important: true, description: '통장 내역이랑 카드 매출 뽑아 가기' },
+  { title: '사업정리 컨설팅 방문 상담', date: '2026-12-18', category: 'support', is_important: false, description: '궁금한 거 메모장에 미리 적어 두기' },
+  { title: '마지막 크리스마스 영업 — 단골 쿠폰 마감 안내문 붙이기', date: '2026-12-24', category: 'other', is_important: false, description: '' },
+  { title: '부모님께 가게 정리한다고 말씀드리기', date: '2027-01-03', category: 'other', is_important: false, description: '설 전에 직접 찾아뵙고' },
+  { title: '건물주 사장님 면담 (원상복구 범위)', date: '2027-01-08', category: 'admin', is_important: true, description: '입점 때 찍어 둔 사진 챙기기' },
+  { title: '아끼던 커피머신 보내는 날 — 중고 매입업체 방문', date: '2027-02-15', category: 'other', is_important: false, description: '그라인더 2대도 같이' },
+  { title: '알바생 무현이 퇴사 선물 준비', date: '2027-02-22', category: 'other', is_important: true, description: '3년 동안 고마웠다고 손편지도 같이' },
+  { title: '단골손님 감사 인사 & 직원들과 마지막 식사', date: '2027-02-27', category: 'other', is_important: false, description: '' },
 ].map((row, index) => ({
   ...row,
   category: row.category as PersonalSchedule['category'],
   id: `demo-schedule-${index + 1}`,
-  description: '',
   completed: false,
   createdAt: DEMO_UPDATED_AT,
   updatedAt: DEMO_UPDATED_AT,
