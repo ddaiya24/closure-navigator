@@ -2,6 +2,14 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-03 · feature/neon-db — Neon(PostgreSQL) 연결 설정
+- 의존성 추가: `@neondatabase/serverless` ^1.2.1 (lock 1.2.1, 하위 의존성 없음). 받은 뒤 `npm install` 한 번
+- 새 파일 `src/lib/shared/db/client.ts` (서버 전용, 맨 위 `import 'server-only'` → 클라이언트 컴포넌트에서 불러오면 빌드 실패)
+  - `getDb()`: 쿼리 함수(neon HTTP), DATABASE_URL이 없으면 null / `requireDb()`: 없으면 `DbNotConfiguredError`
+  - `isDbConfigured()`: DATABASE_URL이 있으면 true. 없어도 앱은 죽지 않고 로컬 체험 모드로 돌아갈 때 쓴다
+  - 쿼리는 값을 문자열에 붙이지 않고 매개변수로 (sql`... ${값}` 또는 sql.query('... $1', [값]))
+- `.env.example`에 `DATABASE_URL=` 이름만 추가 (값은 각자 `.env.local`, `NEXT_PUBLIC_` 금지). Vercel 환경변수에도 넣어야 배포본이 DB를 쓴다
+
 ## 2026-12-03 · main — 사이드바 로고 → 홈(랜딩), 대시보드 로그아웃 버튼 삭제
 - `src/components/shared/Sidebar.tsx`: 맨 위 로고(깃털 + Feather Close) 주소를 `ROUTES.dashboard` → `ROUTES.home`('/')으로.
   링크 이름 'Feather Close 홈으로 이동', 말풍선 '홈으로 이동'. 대시보드는 메뉴의 '대시보드'로 간다
