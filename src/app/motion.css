@@ -316,6 +316,11 @@
     animation: motion-pop 300ms var(--motion-ease);
   }
 
+  /* 새로 추가된 항목(댓글 등): 아래에서 살짝 떠오르며 */
+  .motion-rise-in {
+    animation: motion-rise var(--motion-enter) var(--motion-ease) backwards;
+  }
+
   /* 새로 추가된 사진 썸네일 등: 살짝 커지며 나타남 */
   .motion-scale-in {
     animation: motion-scale-in 300ms var(--motion-ease) backwards;
@@ -383,6 +388,7 @@
     animation: none;
   }
   .motion-scale-in,
+  .motion-rise-in,
   .motion-slide-next,
   .motion-slide-prev {
     animation-name: motion-fade;
