@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { useDiagnosis } from '@/components/shared/hooks/useDiagnosis'
-import { clearDiagnosis, createMockDiagnosis, saveDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
+import { clearDiagnosis, type Diagnosis } from '@/lib/shared/diagnosis'
 import { clearRoadmapProgress } from '@/lib/roadmap/store/progressStore'
 import { DependencyWarningModal } from './DependencyWarningModal'
 import { DiagnosisForm } from './DiagnosisForm'
@@ -28,9 +28,6 @@ import { getCheckedItems, getItemStatus } from '@/lib/roadmap/logic/progress'
 import { findNextItem, isStageComplete } from '@/lib/roadmap/logic/stageView'
 import { buildTimeline } from '@/lib/roadmap/logic/timeline'
 import './styles/roadmap.css'
-
-/** 개발 서버에서만 예시 진단 불러오기 버튼을 보여준다 */
-const loadMock = process.env.NODE_ENV === 'development' ? () => saveDiagnosis(createMockDiagnosis()) : undefined
 
 export interface RoadmapPageProps {
   /**
@@ -98,15 +95,6 @@ export function RoadmapPage({ onNavigate, extraItems, relatedLinks }: RoadmapPag
         {!hydrated && (
           <p className="rm-muted" role="status">
             저장된 정보를 불러오는 중이에요…
-          </p>
-        )}
-
-        {hydrated && !diagnosis && loadMock && (
-          <p className="rm-dev">
-            <button type="button" className="rm-small-button" onClick={loadMock}>
-              mockDiagnosis 불러오기
-            </button>
-            <span className="rm-tag">개발용</span>
           </p>
         )}
 

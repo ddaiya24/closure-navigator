@@ -219,7 +219,7 @@ node scripts/fetch-holidays.mjs 2027 2028  # 연도 지정
 ## 실행과 확인
 
 ```sh
-npm run dev     # 개발 서버 (http://localhost:3000/roadmap) — 진단 정보가 없으면 'mockDiagnosis 불러오기'(개발용) 버튼이 보인다
+npm run dev     # 개발 서버 (http://localhost:3000/roadmap) — 예시 데이터는 랜딩 맨 아래 '가상 사례 불러오기'(볕들카페)로 넣는다
 npm test        # 테스트
 npm run typecheck  # 타입 검사만 (tsc --noEmit)
 npm run build   # 타입 검사 + 프로덕션 빌드

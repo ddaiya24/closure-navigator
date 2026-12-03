@@ -1,0 +1,85 @@
+{
+  "_comment": "발표용 가상 사례(볕들카페) 커뮤니티 글. 모든 인물·가게는 가상입니다. 화면 로컬 모드(loadDemoScenario)와 DB 초기 데이터 스크립트(scripts/community/seed-demo-posts.mjs)가 함께 읽는다. category·tradeStatus는 DB 값(qna, open/done)",
+  "users": [
+    { "key": "cafe", "nickname": "볕들카페사장" },
+    { "key": "flower", "nickname": "망원꽃집" },
+    { "key": "banchan", "nickname": "성산반찬" },
+    { "key": "bakery", "nickname": "합정베이커리" },
+    { "key": "bunsik", "nickname": "연남분식" }
+  ],
+  "posts": [
+    {
+      "key": "cafe-equipment",
+      "author": "cafe",
+      "category": "sale",
+      "tradeStatus": "open",
+      "title": "[마포 망원동] 카페 정리합니다 – 에스프레소 머신 2그룹 외 집기 일괄",
+      "body": "5년 운영한 카페를 2월 말에 정리합니다. 에스프레소 머신 2그룹(2022년식), 그라인더 2대, 제빙기, 쇼케이스 냉장고, 4인 테이블 5개와 의자 판매해요.\n정기 점검 받아서 상태 좋습니다. 2월 15일 이후 직접 가져가실 분 우선, 일괄 구매 시 가격 조정 가능합니다.",
+      "createdAt": "2026-12-02T10:20:00+09:00",
+      "comments": [
+        { "author": "bakery", "body": "쇼케이스 냉장고 사이즈 알 수 있을까요? 다음 주에 보러 가도 될까요?", "createdAt": "2026-12-02T13:05:00+09:00" },
+        { "author": "cafe", "body": "가로 120cm예요! 평일 오후 3시 이후에 오시면 보여 드릴게요.", "createdAt": "2026-12-02T15:40:00+09:00" }
+      ]
+    },
+    {
+      "key": "bunsik-microwave",
+      "author": "bunsik",
+      "category": "sale",
+      "tradeStatus": "done",
+      "title": "업소용 전자레인지 2대 팝니다",
+      "body": "가게 정리하면서 내놓습니다. 1년 사용했고 상태 좋아요. 직거래만 가능합니다.",
+      "createdAt": "2026-11-28T11:00:00+09:00",
+      "comments": [
+        { "author": "flower", "body": "벌써 팔렸네요. 좋은 분께 가셨길 바라요!", "createdAt": "2026-11-29T09:30:00+09:00" }
+      ]
+    },
+    {
+      "key": "bakery-oven",
+      "author": "bakery",
+      "category": "buy",
+      "tradeStatus": "open",
+      "title": "업소용 오븐 구합니다",
+      "body": "베이커리 확장하면서 컨벡션 오븐 구해요. 마포·서대문 직거래 원합니다.",
+      "createdAt": "2026-11-30T16:10:00+09:00",
+      "comments": []
+    },
+    {
+      "key": "cafe-demolition-question",
+      "author": "cafe",
+      "category": "qna",
+      "tradeStatus": null,
+      "title": "철거비 지원 신청은 철거 업체 정하기 전에 해야 하나요?",
+      "body": "견적은 세 군데 받아 놨는데, 지원 신청을 먼저 해야 한다는 얘기를 들어서요.\n언제 신청하셨는지 궁금합니다.",
+      "createdAt": "2026-12-01T20:15:00+09:00",
+      "comments": [
+        { "author": "banchan", "body": "네, 꼭 철거 전에 신청하세요. 저는 철거 후에 알아서 못 받았어요ㅠ", "createdAt": "2026-12-01T21:02:00+09:00" },
+        { "author": "flower", "body": "저는 신청하고 승인받은 뒤에 업체랑 계약했어요. 2주 정도 걸렸어요.", "createdAt": "2026-12-02T08:47:00+09:00" }
+      ]
+    },
+    {
+      "key": "flower-vat-question",
+      "author": "flower",
+      "category": "qna",
+      "tradeStatus": null,
+      "title": "폐업하면 부가세 신고는 언제까지 해야 하나요?",
+      "body": "1월 말에 문 닫을 예정인데 부가세 신고를 언제 하는지 헷갈려요.",
+      "createdAt": "2026-11-27T14:25:00+09:00",
+      "comments": [
+        { "author": "cafe", "body": "폐업한 달의 다음 달 25일까지예요. 저는 앱 캘린더에 날짜가 자동으로 떠서 편했어요.", "createdAt": "2026-11-27T18:10:00+09:00" }
+      ]
+    },
+    {
+      "key": "banchan-farewell",
+      "author": "banchan",
+      "category": "free",
+      "tradeStatus": null,
+      "title": "9년 운영한 반찬가게를 정리하며",
+      "body": "막막했는데 하나씩 체크하다 보니 어느새 마지막 단계네요.\n정리가 끝나야 새로 시작할 수 있다는 말이 와닿습니다. 다들 힘내세요.",
+      "createdAt": "2026-11-25T22:00:00+09:00",
+      "comments": [
+        { "author": "cafe", "body": "고생 많으셨어요. 저도 2월에 정리하는데 힘이 됩니다.", "createdAt": "2026-11-26T07:50:00+09:00" },
+        { "author": "bunsik", "body": "새로운 시작 응원합니다!", "createdAt": "2026-11-26T10:15:00+09:00" }
+      ]
+    }
+  ]
+}

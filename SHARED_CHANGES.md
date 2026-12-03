@@ -2,6 +2,17 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-03 · feature/demo-scenario — 발표용 가상 사례 '볕들카페'로 데모 데이터 교체
+- 새 공용 모듈 `src/lib/shared/demo/`: `scenario.ts`(진단·로드맵 진행·지원제도 추가 질문·재무·캘린더 일정·커뮤니티 글, 순수 데이터),
+  `loadDemoScenario.ts`(브라우저 저장소에 한 번에 넣기), `communityPosts.json`(커뮤니티 글 — 화면과 DB 스크립트가 함께 읽음)
+- 랜딩(`src/app/page.tsx`) 바닥글에 네모 버튼 '가상 사례 불러오기'(`src/components/landing/DemoScenarioButton.tsx`) → 대시보드로 이동.
+  저장된 정보가 있으면 덮어쓰기 전에 확인 창
+- 기존 데모 제거·교체: 재무 '데모 데이터로 둘러보기'와 연동 샘플은 가상 사례 값으로(`src/lib/finance/data/demoData.ts`),
+  예전 재무 데모 값은 계산 테스트 고정값 `src/lib/finance/__tests__/fixtures.ts`로 옮김(테스트 기대값 유지).
+  로드맵 개발용 'mockDiagnosis 불러오기' 버튼 삭제, 랜딩 휴대폰 미리보기도 가상 사례 진단 사용.
+  `createMockDiagnosis`·`mockDiagnosis`는 테스트 고정값으로만 남김
+- DB 커뮤니티 글: `node --env-file=.env.local scripts/community/seed-demo-posts.mjs` (지우기 `--remove`)
+
 ## 2026-12-03 · feature/neon-db — 커뮤니티를 Neon DB에 연결 (DATABASE_URL 없으면 로컬 체험 모드 그대로)
 - 루트 설정 `playwright.config.ts`: 테스트 서버(webServer)에 `env: { DATABASE_URL: '' }`.
   .env.local에 DB 주소가 있어도 브라우저 테스트가 실제 Neon DB에 글을 쓰지 않고 커뮤니티를 로컬 체험 모드로 확인한다

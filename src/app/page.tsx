@@ -1,6 +1,6 @@
 import { Feather } from 'lucide-react'
 import Link from 'next/link'
-import { FeatherFallCta, FeatureCard, FeatureCarousel, HeroEntrance, HeroPhone, Reveal, type FeatureIconVariant } from '@/components/landing'
+import { DemoScenarioButton, FeatherFallCta, FeatureCard, FeatureCarousel, HeroEntrance, HeroPhone, Reveal, type FeatureIconVariant } from '@/components/landing'
 // 미리보기 내용은 서버에서만 만든다 (로드맵·지원제도 데이터를 브라우저 코드에 싣지 않게)
 import { PREVIEW_CONTENT } from '@/components/landing/preview/previewContent'
 import { ROUTES } from '@/lib/shared/routes'
@@ -91,6 +91,10 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-line">
+        {/* 발표·체험용 가상 사례 불러오기 (2026-12-03) */}
+        <div className="mx-auto max-w-[1120px] px-6 pt-8">
+          <DemoScenarioButton />
+        </div>
         <div className="mx-auto flex max-w-[1120px] flex-col gap-2 px-6 py-8 text-sm text-ink-muted md:flex-row md:justify-between">
           <span>Feather Close · 소상공인 폐업·재기 지원 안내</span>
           <span>안내는 참고용이며, 최종 기한과 조건은 관할 기관에서 확인해 주세요</span>
