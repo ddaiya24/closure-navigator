@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { useCountUp } from '@/components/shared/motion'
 
 /**
  * 로드맵 머리글 (2026-11-30 디자인 개편: 초록 머리 띠 → 흰 바탕 머리글).
@@ -48,6 +49,8 @@ export function RoadmapHeader({
 /** 작은 원형 진행률 + '전체 진행률' 글자 */
 function ProgressRing({ percent }: { percent: number }) {
   const CIRCUMFERENCE = 2 * Math.PI * 14
+  // 0에서 실제 값까지 원이 채워지고 숫자가 올라간다 (2026-12-03, 공용 카운트업)
+  const shown = useCountUp(percent, { key: 'roadmap.overall' })
   return (
     <div
       className="rm-ring"
@@ -66,10 +69,10 @@ function ProgressRing({ percent }: { percent: number }) {
             r="14"
             className="rm-ring__value"
             strokeDasharray={CIRCUMFERENCE}
-            strokeDashoffset={CIRCUMFERENCE * (1 - percent / 100)}
+            strokeDashoffset={CIRCUMFERENCE * (1 - shown / 100)}
           />
         </svg>
-        <span className="rm-ring__percent">{percent}%</span>
+        <span className="rm-ring__percent tabular">{Math.round(shown)}%</span>
       </span>
       <span className="rm-ring__label">전체 진행률</span>
     </div>

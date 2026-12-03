@@ -5,6 +5,7 @@ import { STAGE_FILTERS, type StageFilter } from '@/lib/roadmap/logic/stageView'
 import type { ProgressRate } from '@/lib/roadmap/logic/stats'
 import type { ItemDeadline } from './hooks/useRoadmapView'
 import { RoadmapItemRow } from './RoadmapItemRow'
+import { AnimatedFill } from './ProgressBar'
 
 /**
  * 왼쪽 단계 목록에서 고른 단계의 할 일 카드 (탭 패널, 2026-11-30).
@@ -49,7 +50,7 @@ export function StageCard({
       id={id}
       role="tabpanel"
       aria-labelledby={`rm-stage-tab-${stage.id}`}
-      className="rm-card rm-stage-card"
+      className="rm-card rm-stage-card motion-fade-in"
     >
       <header className="rm-stage-card__head">
         <div className="rm-stage-card__title-row">
@@ -76,7 +77,7 @@ export function StageCard({
               aria-valuemax={100}
               aria-valuenow={rate.percent}
             >
-              <span className="rm-bar__fill" style={{ width: `${rate.percent}%` }} />
+              <AnimatedFill percent={rate.percent} countKey={`roadmap.stage.${stage.id}`} />
             </span>
           )}
         </div>

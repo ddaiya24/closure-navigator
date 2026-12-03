@@ -227,7 +227,7 @@
   stroke: var(--rm-strong);
   stroke-width: 4;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.3s ease;
+  /* 값 변화는 공용 카운트업(JS)이 프레임마다 그린다 (2026-12-03) */
 }
 
 .rm-ring__percent {
@@ -320,13 +320,7 @@
   height: 100%;
   border-radius: inherit;
   background: var(--rm-accent);
-  transition: width 0.3s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rm-bar__fill {
-    transition: none;
-  }
+  /* 채워지는 효과는 AnimatedFill(공용 카운트업, 동작 줄이기면 바로 최종 값)이 그린다 (2026-12-03) */
 }
 
 /* ───────── D-day ───────── */

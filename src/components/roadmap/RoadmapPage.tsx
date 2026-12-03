@@ -223,6 +223,7 @@ function Roadmap({ diagnosis, onChangeClosureDate, onEditDiagnosis, onReset, onN
           />
           {selected && (
             <StageCard
+              key={selected.stage.id}
               id={STAGE_PANEL_ID}
               stage={selected.stage}
               rate={view.stageProgress.get(selected.stage.id)}
