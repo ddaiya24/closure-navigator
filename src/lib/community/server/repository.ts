@@ -2,7 +2,7 @@ import 'server-only'
 import { requireDb, type Sql } from '@/lib/shared/db/client'
 import { CommunityError } from '../types'
 import { decodeCursor, encodeCursor, rowToDbComment, rowToDbPost } from '../db/mappers'
-import { TRADE_CATEGORIES, type DbComment, type DbPost, type ListPostsOptions, type PostPage, type TradeStatus } from '../db/schema'
+import { LIMITS, TRADE_CATEGORIES, type DbComment, type DbPost, type ListPostsOptions, type PostPage, type TradeStatus } from '../db/schema'
 import {
   isUuid,
   normalizeListOptions,
@@ -118,8 +118,23 @@ export async function getPost(id: string): Promise<DbPost | null> {
   return row ? rowToDbPost(row) : null
 }
 
-/** 새 글. 판매·구매 글은 trade_status 'open', Q&A·자유 글은 null */
-export async function createPost(input: unknown): Promise<DbPost> {
+/** 글을 너무 자주 올릴 때 (429). retryAfterSeconds 뒤에 다시 올릴 수 있다 */
+export class PostRateLimitError extends CommunityError {
+  retryAfterSeconds: number
+  constructor(retryAfterSeconds: number) {
+    super(`글은 ${LIMITS.postIntervalSeconds}초에 1개까지 올릴 수 있어요. ${retryAfterSeconds}초 뒤에 다시 등록해주세요.`, 429)
+    this.name = 'PostRateLimitError'
+    this.retryAfterSeconds = retryAfterSeconds
+  }
+}
+
+/**
+ * 새 글. 판매·구매 글은 trade_status 'open', Q&A·자유 글은 null.
+ * 같은 작성자가 최근 intervalSeconds(기본 10초) 안에 글을 올렸으면(삭제한 글 포함) 넣지 않고 PostRateLimitError.
+ * 확인과 저장을 한 문장으로 해서 서버 인스턴스가 여러 개여도 같은 기준(DB 시각)으로 막는다.
+ * 같은 순간에 들어온 두 요청이 둘 다 통과할 수는 있다 (간단한 도배 방지용)
+ */
+export async function createPost(input: unknown, { intervalSeconds = LIMITS.postIntervalSeconds }: { intervalSeconds?: number } = {}): Promise<DbPost> {
   const data = validateCreatePost(input)
   const sql = requireDb()
   const tradeStatus = (TRADE_CATEGORIES as readonly string[]).includes(data.category) ? 'open' : null
@@ -127,14 +142,23 @@ export async function createPost(input: unknown): Promise<DbPost> {
     sql,
     `with p as (
        insert into posts (author_id, category, title, body, image_url, trade_status, source, disposal_draft_id)
-       values ($1, $2, $3, $4, $5, $6, $7, $8)
+       select $1::uuid, $2, $3, $4, $5, $6, $7, $8
+       where not exists (
+         select 1 from posts where author_id = $1::uuid and created_at > now() - make_interval(secs => $9::double precision)
+       )
        returning *
      )
      select ${POST_COLUMNS}, 0 as comment_count from p join users u on u.id = p.author_id`,
-    [data.authorId, data.category, data.title, data.body, data.imageUrl, tradeStatus, data.source, data.disposalDraftId],
+    [data.authorId, data.category, data.title, data.body, data.imageUrl, tradeStatus, data.source, data.disposalDraftId, intervalSeconds],
   ), '작성자 정보를 찾을 수 없습니다.')
-  if (!row) throw new CommunityError('작성자 정보를 찾을 수 없습니다.', 400)
-  return rowToDbPost(row)
+  if (row) return rowToDbPost(row)
+  const [wait] = await query(
+    sql,
+    `select ceil(extract(epoch from (max(created_at) + make_interval(secs => $2::double precision) - now())))::int as seconds
+     from posts where author_id = $1::uuid`,
+    [data.authorId, intervalSeconds],
+  )
+  throw new PostRateLimitError(Math.max(1, Number(wait?.seconds) || 1))
 }
 
 /** 제목·본문·사진 주소 수정. 작성자 본인 글만 */

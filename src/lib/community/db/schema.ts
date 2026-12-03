@@ -24,6 +24,8 @@ export const LIMITS = {
   pageSize: 20,
   pageSizeMax: 50,
   searchMax: 100,
+  /** 같은 작성자는 이 시간(초) 안에 글 1개 */
+  postIntervalSeconds: 10,
 } as const
 
 /** 글 (작성자 닉네임 포함, 목록에서는 댓글 개수도) */
