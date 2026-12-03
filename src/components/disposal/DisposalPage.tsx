@@ -394,9 +394,18 @@ function StepBar({ current }: { current: number }) {
         const now = n === current
         return (
           <li key={label} aria-current={now ? 'step' : undefined} className="flex items-center gap-2">
-            {i > 0 && <span aria-hidden="true" className={`hidden h-px w-6 sm:block md:w-10 ${done || now ? 'bg-brand-600' : 'bg-line-strong'}`} />}
+            {/* 연결선: 다음 단계로 넘어가면 왼쪽부터 0.5초 동안 초록으로 채워진다 (2026-12-03) */}
+            {i > 0 && (
+              <span aria-hidden="true" className="relative hidden h-px w-6 overflow-hidden bg-line-strong sm:block md:w-10">
+                <span
+                  className={`absolute inset-0 origin-left bg-brand-600 transition-transform duration-500 ease-out motion-reduce:transition-none ${
+                    done || now ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                />
+              </span>
+            )}
             <span
-              className={`flex size-7 shrink-0 items-center justify-center rounded-full text-figure-xs ${
+              className={`flex size-7 shrink-0 items-center justify-center rounded-full text-figure-xs transition-colors duration-300 ${
                 done ? 'bg-brand-600 text-white' : now ? 'border-2 border-brand-600 text-brand-600' : 'bg-raised text-ink-muted'
               }`}
             >

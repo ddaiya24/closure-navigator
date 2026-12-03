@@ -131,6 +131,22 @@
   }
 }
 
+@keyframes motion-scale-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+
+@keyframes motion-sweep {
+  from {
+    translate: -100% 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+
 @keyframes motion-pop {
   50% {
     scale: 1.15;
@@ -277,6 +293,27 @@
     animation: motion-pop 300ms var(--motion-ease);
   }
 
+  /* 새로 추가된 사진 썸네일 등: 살짝 커지며 나타남 */
+  .motion-scale-in {
+    animation: motion-scale-in 300ms var(--motion-ease) backwards;
+  }
+
+  /* 어두운 '처리 중' 덮개 위로 옅은 빛이 지나가는 로딩 표시 (로딩 중에만 반복) */
+  .motion-sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-sweep::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.18), transparent);
+      animation: motion-sweep 1.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+  }
+
   /* 경고가 처음 나타날 때 한 번만 좌우 3px */
   .motion-shake {
     animation: motion-shake 300ms ease-in-out;
@@ -308,5 +345,9 @@
   .motion-pop,
   .motion-shake {
     animation: none;
+  }
+  .motion-scale-in {
+    animation-name: motion-fade;
+    animation-duration: 120ms;
   }
 }

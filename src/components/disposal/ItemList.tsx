@@ -11,6 +11,7 @@ import {
   type ItemPatch,
 } from '@/lib/disposal'
 import { boxColor } from './utils/geometry'
+import { RevealGroup } from '@/components/shared/motion'
 
 interface ItemListProps {
   items: DetectedItem[]
@@ -146,7 +147,7 @@ export function ItemList({
         </div>
       )}
 
-      <ul className="mt-3 grid gap-3 md:grid-cols-2">
+      <RevealGroup as="ul" key={items.length > 0 ? 'items' : 'empty'} className="mt-3 grid gap-3 md:grid-cols-2">
         {items.map((item, index) => {
           const selected = item.id === selectedId
           const picked = picks.includes(item.id)
@@ -262,7 +263,7 @@ export function ItemList({
             </li>
           )
         })}
-      </ul>
+      </RevealGroup>
 
       {!locked && !mergeMode && (
         <button
