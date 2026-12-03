@@ -24,7 +24,7 @@ function HeadBones({ dark = false, children }: { dark?: boolean; children?: Reac
 /**
  * 대시보드 로딩 스켈레톤 (2026-12-01). 브라우저 저장소를 읽기 전(서버 렌더링 포함)에 실제 카드 자리에 그린다.
  * 카드 모양·최소 높이(CARD_MIN_HEIGHT)·배치는 실제 카드와 같고, 제목·숫자·막대·표 줄 자리에 둥근 블록을 둔다.
- * 머리글의 버튼(알림·진단 정보 수정·로그아웃)은 데이터와 상관없어 실제 버튼을 그대로 받는다.
+ * 머리글의 버튼(알림·진단 정보 수정)은 데이터와 상관없어 실제 버튼을 그대로 받는다.
  */
 export function DashboardSkeleton({ actions, twoLineGreeting }: { actions: ReactNode; twoLineGreeting: boolean }) {
   return (

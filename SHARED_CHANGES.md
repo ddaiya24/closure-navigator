@@ -2,6 +2,11 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-03 · main — 사이드바 로고 → 홈(랜딩), 대시보드 로그아웃 버튼 삭제
+- `src/components/shared/Sidebar.tsx`: 맨 위 로고(깃털 + Feather Close) 주소를 `ROUTES.dashboard` → `ROUTES.home`('/')으로.
+  링크 이름 'Feather Close 홈으로 이동', 말풍선 '홈으로 이동'. 대시보드는 메뉴의 '대시보드'로 간다
+- (대시보드 모듈) 머리글의 '로그아웃' 버튼(홈으로 가는 링크)을 없앰 — 같은 역할을 사이드바 로고가 맡는다
+
 ## 2026-12-01 · feature/landing-carousel — 홈 맨 아래 섹션 → 깃털 배경 + '상황 진단 시작하기'
 - `src/app/page.tsx`: 맨 아래 '정리가 끝나야 새로 시작할 수 있어요' 문구 섹션을 `<FeatherFallCta />`로 교체.
   짙은 초록 상자(히어로 색, 높이 420px / 좁은 화면 320px)에 흰 깃털이 흔들리며 떨어지고, 가운데 버튼(`hero-button`, 주소 `ROUTES.roadmap` 그대로)만 둔다
