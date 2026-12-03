@@ -2,6 +2,7 @@ import { Check } from 'lucide-react'
 import { useRef, type KeyboardEvent } from 'react'
 import type { Stage, StageId } from '@/lib/roadmap/data/types'
 import type { ProgressRate } from '@/lib/roadmap/logic/stats'
+import { useSlidingIndicator } from '@/components/shared/motion'
 
 export interface StageNavEntry {
   stage: Stage
@@ -29,6 +30,7 @@ export function StageNav({
   onSelect: (stageId: StageId) => void
 }) {
   const refs = useRef<(HTMLButtonElement | null)[]>([])
+  const navRef = useSlidingIndicator<HTMLElement>([selectedId, entries.length])
 
   const onKeyDown = (event: KeyboardEvent<HTMLOListElement>) => {
     const index = entries.findIndex((entry) => entry.stage.id === selectedId)
@@ -45,7 +47,9 @@ export function StageNav({
   }
 
   return (
-    <nav className="rm-card rm-stage-nav" aria-labelledby="rm-stage-nav-title">
+    <nav ref={navRef} className="rm-card rm-stage-nav" aria-labelledby="rm-stage-nav-title">
+      {/* 선택 표시: 넓은 화면의 세로 목록에서 단계를 바꾸면 0.25초 동안 미끄러진다 (2026-12-03) */}
+      <span className="motion-indicator rm-stage-nav__indicator" aria-hidden="true" />
       <h2 id="rm-stage-nav-title" className="rm-stage-nav__title">
         {entries.length}단계
       </h2>
@@ -65,6 +69,7 @@ export function StageNav({
                 aria-selected={selected}
                 aria-controls={panelId}
                 tabIndex={selected ? 0 : -1}
+                data-indicator-active={selected ? 'true' : undefined}
                 className={`rm-stage-nav__button ${selected ? 'is-selected' : ''} ${current ? 'is-current' : ''}`}
                 onClick={() => onSelect(stage.id)}
               >

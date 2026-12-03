@@ -642,6 +642,7 @@ button.rm-timeline__hit:hover .rm-timeline__name {
 
 /* 왼쪽 단계 목록 */
 .rm-stage-nav {
+  position: relative;
   display: grid;
   gap: 12px;
   padding: 20px;
@@ -707,6 +708,24 @@ button.rm-timeline__hit:hover .rm-timeline__name {
   background: var(--rm-accent-soft);
   color: var(--rm-strong);
   font-weight: 700;
+}
+
+/* 선택 표시 (2026-12-03): 넓은 화면에서는 하나만 그려 단계를 바꿀 때 미끄러진다. 좁은 화면(가로 스크롤)은 원래 배경 */
+.rm-stage-nav__indicator {
+  border-radius: 10px;
+  background: var(--rm-accent-soft);
+}
+
+@media (min-width: 1024px) {
+  .rm-stage-nav[data-indicator='ready'] .rm-stage-nav__button.is-selected {
+    background: transparent;
+  }
+}
+
+@media (max-width: 1023px) {
+  .rm-stage-nav__indicator {
+    display: none;
+  }
 }
 
 .rm-stage-nav__mark {
@@ -1467,29 +1486,19 @@ html:has(.rm-modal[open]) {
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .rm-modal--panel[open] {
-    animation: rm-slide-in 0.2s ease-out;
-  }
-
-  @media (max-width: 719px) {
-    .rm-modal--panel[open] {
-      animation-name: rm-slide-up;
-    }
-  }
+/*
+ * 열고 닫는 효과는 앱 공통 .motion-dialog (src/app/motion.css, 2026-12-03): 열 때 0.3초 투명도 + 8px, 닫을 때 0.2초.
+ * 상세 패널은 오른쪽에서(모바일 시트는 아래에서) 8px, 가운데 창은 아래에서 8px
+ */
+.rm-modal--panel {
+  --motion-dialog-x: 8px;
+  --motion-dialog-y: 0px;
 }
 
-@keyframes rm-slide-in {
-  from {
-    transform: translateX(24px);
-    opacity: 0;
-  }
-}
-
-@keyframes rm-slide-up {
-  from {
-    transform: translateY(40px);
-    opacity: 0;
+@media (max-width: 719px) {
+  .rm-modal--panel {
+    --motion-dialog-x: 0px;
+    --motion-dialog-y: 8px;
   }
 }
 

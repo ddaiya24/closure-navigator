@@ -2,6 +2,7 @@ import { CalendarPlus, ChevronDown, ClipboardCheck, Scale } from 'lucide-react'
 import type { FinanceController } from './hooks/useFinance'
 import { TaxChecklist } from './TaxChecklist'
 import { Card } from './ui/Card'
+import { RevealGroup } from '@/components/shared/motion'
 
 const TAX_TYPE_LABEL = { general: '일반과세자', simplified: '간이과세자', exempt: '면세사업자', unknown: '과세유형 모름' } as const
 
@@ -12,7 +13,7 @@ export function TaxGuide({ finance }: { finance: FinanceController }) {
   const progress = taxFilings.length ? doneCount / taxFilings.length : 0
 
   return (
-    <div className="space-y-5">
+    <RevealGroup className="space-y-5">
       <div className="grid gap-5 md:grid-cols-3">
         <Card className="md:col-span-2" icon={<ClipboardCheck size={18} />} title="내 폐업 세금 체크리스트">
           <p className="text-[13px] text-ink-soft">
@@ -51,6 +52,6 @@ export function TaxGuide({ finance }: { finance: FinanceController }) {
           {JSON.stringify(calendarEvents, null, 2)}
         </pre>
       </details>
-    </div>
+    </RevealGroup>
   )
 }

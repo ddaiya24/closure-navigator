@@ -2,6 +2,19 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-03 · feature/motion — 공통 페이지 전환과 상호작용 효과
+- 새 파일 `src/app/template.tsx`: 페이지가 바뀔 때 본문만 0.35초 동안 12px 떠오르며 나타남 (사이드바 고정, 홈·대시보드 제외, 주소가 key)
+- `src/app/motion.css` 추가 규칙: `.motion-page`, 머리 띠(`.page-hero__*`·로드맵 `.rm-header`) 순차 등장, 모든 `button`·`.hero-button` 누름(scale 0.97)과
+  0.15초 색 변화(base 층이라 화면별 transition이 우선), `.motion-lift`(hover 2px), `.motion-indicator`(탭 선택 표시 이동),
+  `.motion-dialog`(모달 열기 0.3초·닫기 0.2초·배경 페이드), `.motion-pop`, `.motion-shake`
+- 새 훅 `useExitPresence`(닫힘 효과 동안 마지막 내용 유지, key로 같은 항목 판단), `useDialogExit`(닫히는 순간 모달을 풀어 뒤 화면을 바로 쓸 수 있게),
+  `useSlidingIndicator`(선택 표시 위치 계산), `useRevealGroup`
+- 브라우저 테스트 `e2e/calendar/*.spec.ts`: 대화상자 선택을 `dialog:not([data-exiting])`로 (닫히는 중인 창은 0.2초 동안 DOM에 남음)
+- `<RevealGroup>`은 자식을 감싸지 않고 부모가 직접 자식의 등장을 관리하도록 바꿈 (grid·flex 배치 유지)
+- `src/components/shared/Sidebar.tsx`: 선택된 메뉴의 초록 원을 하나만 그려 다른 메뉴로 0.3초 동안 이동
+- 페이지 파일: 로드맵·지원제도·재무(4개 탭)·물품 정리·캘린더·커뮤니티 본문 섹션을 `RevealGroup`으로,
+  로드맵 모달 3개·캘린더 대화상자 3개에 닫힘 효과, 재무·커뮤니티·로드맵 단계 탭에 선택 표시 이동, 재무 시나리오 카드 hover
+
 ## 2026-12-03 · feature/motion — 공용 애니메이션 기반
 - 새 파일 `src/lib/shared/motion.ts`: 공통 움직임 값 `MOTION`(등장 0.45초·16px·cubic-bezier(0.22,1,0.36,1), 빠른 반응 0.15초,
   순차 간격 0.06초·최대 6개, 페이지 전환 0.35초·12px, 탭 0.25초, 모달 0.3/0.2초, 카운트업 0.8초, 안전장치 2초),

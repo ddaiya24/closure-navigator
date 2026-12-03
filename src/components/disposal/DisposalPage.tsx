@@ -27,6 +27,7 @@ import { useListings } from './hooks/useListings'
 import { usePhotos } from './hooks/usePhotos'
 import { usePricing } from './hooks/usePricing'
 import { fromStoredPhoto, hasSomethingToSave, toStoredPhoto, toStoredStatuses } from './utils/session'
+import { RevealGroup } from '@/components/shared/motion'
 
 type Step = 'list' | 'price'
 
@@ -226,7 +227,7 @@ function DisposalWorkspace() {
   return (
     <main>
       <DisposalHero remaining={remaining} />
-      <div className="mx-auto max-w-[1120px] px-6 pt-8 pb-16">
+      <RevealGroup className="mx-auto max-w-[1120px] px-6 pt-8 pb-16">
       <StepBar current={currentStep} />
       <p className="mt-3 text-sm text-ink-muted">작업 내용은 이 브라우저에 자동 저장돼요</p>
 
@@ -357,7 +358,7 @@ function DisposalWorkspace() {
           </button>
         )}
       </div>
-      </div>
+      </RevealGroup>
     </main>
   )
 }

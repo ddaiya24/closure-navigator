@@ -3,6 +3,7 @@
 import { Calculator, ClipboardList, GitCompareArrows, LayoutDashboard, Loader2, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { PageHero } from '@/components/shared/PageHero'
+import { useSlidingIndicator } from '@/components/shared/motion'
 import { EmptyState } from './EmptyState'
 import { FinanceDashboard, type FinanceTab } from './FinanceDashboard'
 import { FinanceInputForm } from './FinanceInputForm'
@@ -31,6 +32,7 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
   const finance = useFinance(options)
   const [tab, setTab] = useState<FinanceTab>('dashboard')
   const { status, state, actions } = finance
+  const tabsRef = useSlidingIndicator<HTMLDivElement>([tab, status])
 
   // 주소에 ?tab=tax처럼 탭이 있으면 그 탭을 연다 (로드맵의 '세금 신고 가이드로 이동' 버튼, 2026-11-25)
   useEffect(() => {
@@ -100,7 +102,9 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
       {status === 'ready' && (
         <>
           <nav className="sticky top-0 z-20 border-b border-line bg-card" aria-label="재무 모듈 탭">
-            <div className="mx-auto flex max-w-[1120px] gap-8 overflow-x-auto px-6 [scrollbar-width:none]">
+            <div ref={tabsRef} className="relative mx-auto flex max-w-[1120px] gap-8 overflow-x-auto px-6 [scrollbar-width:none]">
+              {/* 선택 밑줄: 탭을 바꾸면 0.25초 동안 미끄러진다 (2026-12-03) */}
+              <span className="motion-indicator motion-indicator--underline bg-brand-600" aria-hidden="true" />
               {TABS.map(({ id, label, icon: Icon }) => {
                 const active = id === tab
                 return (
@@ -109,8 +113,11 @@ export function FinancePage({ showHeader = true, ...options }: FinancePageProps)
                     type="button"
                     onClick={() => navigate(id)}
                     aria-current={active ? 'page' : undefined}
+                    data-indicator-active={active ? 'true' : undefined}
                     className={`app-focus flex h-12 shrink-0 items-center gap-1.5 border-b-2 text-sm font-medium transition-colors ${
-                      active ? 'border-brand-600 text-brand-600' : 'border-transparent text-ink-soft hover:text-brand-600'
+                      active
+                        ? 'border-brand-600 text-brand-600 [[data-indicator=ready]_&]:border-transparent'
+                        : 'border-transparent text-ink-soft hover:text-brand-600'
                     }`}
                   >
                     <Icon size={16} strokeWidth={1.75} aria-hidden="true" />

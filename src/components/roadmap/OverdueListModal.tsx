@@ -9,12 +9,14 @@ interface OverdueListModalProps {
   today: string
   onOpenItem: (itemId: string) => void
   onClose: () => void
+  /** 닫히는 중 (0.2초 닫힘 효과) */
+  exiting?: boolean
 }
 
 /** 일정 변경으로 마감이 지난 항목만 모아 보여준다 */
-export function OverdueListModal({ entries, stages, today, onOpenItem, onClose }: OverdueListModalProps) {
+export function OverdueListModal({ entries, stages, today, onOpenItem, onClose, exiting }: OverdueListModalProps) {
   return (
-    <Modal labelledBy="rm-overdue-title" variant="dialog" onClose={onClose}>
+    <Modal labelledBy="rm-overdue-title" variant="dialog" onClose={onClose} exiting={exiting}>
       <div className="rm-overdue">
         <header className="rm-overdue__head">
           <h2 id="rm-overdue-title" className="rm-warning__title">

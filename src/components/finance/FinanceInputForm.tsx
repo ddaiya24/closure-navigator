@@ -14,6 +14,7 @@ import { Card } from './ui/Card'
 import { Money } from './ui/Money'
 import { MoneyInputField } from './ui/MoneyInputField'
 import { SegmentedControl } from './ui/SegmentedControl'
+import { RevealGroup } from '@/components/shared/motion'
 
 const BUSINESS_TYPES: { value: BusinessType; label: string }[] = [
   { value: 'individual', label: '개인사업자' },
@@ -73,7 +74,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
   if (profile.isLeased === false) hiddenNotes.push('임대보증금·임대료')
 
   return (
-    <div className="space-y-5">
+    <RevealGroup className="space-y-5">
       <Card icon={<Building2 size={18} />} title="사업장 기본정보" subtitle="선택한 정보에 따라 입력 항목과 세금 안내가 달라져요.">
         <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
           <Field label="사업자 유형">
@@ -170,7 +171,7 @@ export function FinanceInputForm({ finance }: { finance: FinanceController }) {
           사진 인식 물품 합계는 {formatMoney(summarizeDisposal(integrations.disposalItems).total, unit)}이에요. 집기 처분 수익 항목에서 '사진 인식 연동'을 선택하면 반영돼요.
         </p>
       )}
-    </div>
+    </RevealGroup>
   )
 }
 

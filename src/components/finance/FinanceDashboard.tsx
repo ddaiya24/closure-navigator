@@ -18,6 +18,7 @@ import { ExpenseBreakdownChart } from './FinancialCharts'
 import { Badge } from './ui/Badge'
 import { Card } from './ui/Card'
 import { Money } from './ui/Money'
+import { RevealGroup } from '@/components/shared/motion'
 
 export type FinanceTab = 'dashboard' | 'input' | 'scenario' | 'tax'
 
@@ -96,7 +97,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
   const conservative = scenarios.find((s) => s.key === 'conservative')!
 
   return (
-    <div className="space-y-6">
+    <RevealGroup className="space-y-6">
       {/* 1. 대표 카드 (Stitch: 흰 카드 + 초록 테두리, 큰 숫자. 부족하면 빨강) */}
       <section
         className={`grid gap-6 rounded-[var(--radius-card)] border-2 bg-card p-6 sm:p-8 md:grid-cols-[1fr_auto] ${
@@ -241,7 +242,7 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       <button
         type="button"
         onClick={() => onNavigate('scenario')}
-        className="group flex w-full flex-col gap-4 rounded-[var(--radius-card)] border border-brand-100 bg-brand-50 p-5 text-left transition-colors hover:border-brand-200 sm:flex-row sm:items-center sm:justify-between sm:p-6"
+        className="motion-lift group flex w-full flex-col gap-4 rounded-[var(--radius-card)] border border-brand-100 bg-brand-50 p-5 text-left hover:border-brand-200 sm:flex-row sm:items-center sm:justify-between sm:p-6"
       >
         <div className="flex items-start gap-3">
           <span className="rounded-xl bg-card p-2.5 text-brand-600">
@@ -262,6 +263,6 @@ export function FinanceDashboard({ finance, onNavigate }: { finance: FinanceCont
       <p className="flex items-center justify-center gap-1.5 pt-1 text-center text-xs text-ink-muted">
         <CircleDollarSign size={12} /> 입력값을 기반으로 한 단순 시뮬레이션이며 세무·법률 자문이 아니에요.
       </p>
-    </div>
+    </RevealGroup>
   )
 }

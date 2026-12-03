@@ -54,26 +54,26 @@
 
 @layer components {
   /*
-   * <Reveal> · <RevealGroup> (src/components/shared/motion)
-   * data-reveal: idle(서버 HTML·스크립트 실행 전) → wait(화면에 들어오길 기다림) → shown
-   * idle일 때만 2초 안전장치가 걸려 있어, 스크립트가 실패해도 2초 뒤엔 보인다
+   * <Reveal>·<RevealGroup> (src/components/shared/motion)
+   * data-reveal: idle(서버 HTML·스크립트 실행 전) → wait(화면에 들어오길 기다림) → shown(떠오르며 등장)
+   * idle일 때만 2초 안전장치가 걸려 있어, 스크립트가 실패해도 2초 뒤엔 보인다.
+   * 등장은 animation으로 해서 요소의 hover transition과 겹치지 않는다
    */
   @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-    .motion-reveal {
-      transition:
-        opacity var(--motion-enter) var(--motion-ease),
-        translate var(--motion-enter) var(--motion-ease);
-      transition-delay: var(--motion-delay, 0ms);
-    }
-
     .motion-reveal[data-reveal='idle'],
-    .motion-reveal[data-reveal='wait'] {
+    .motion-group[data-reveal-group='idle'] > * {
       opacity: 0;
-      translate: 0 var(--motion-distance);
+      animation: motion-failsafe 1ms linear var(--motion-failsafe) forwards;
     }
 
-    .motion-reveal[data-reveal='idle'] {
-      animation: motion-failsafe 1ms linear var(--motion-failsafe) forwards;
+    .motion-reveal[data-reveal='wait'],
+    .motion-group > [data-reveal='wait'] {
+      opacity: 0;
+    }
+
+    .motion-reveal[data-reveal='shown'],
+    .motion-group > [data-reveal='shown'] {
+      animation: motion-rise var(--motion-enter) var(--motion-ease) var(--motion-delay, 0ms) backwards;
     }
   }
 
@@ -97,9 +97,216 @@
   }
 }
 
+@keyframes motion-page {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-page-distance);
+  }
+}
+
+@keyframes motion-hero {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+@keyframes motion-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes motion-dialog-in {
+  from {
+    opacity: 0;
+    translate: var(--motion-dialog-x, 0) var(--motion-dialog-y, 8px);
+  }
+}
+
+@keyframes motion-dialog-out {
+  to {
+    opacity: 0;
+    translate: var(--motion-dialog-x, 0) var(--motion-dialog-y, 8px);
+  }
+}
+
+@keyframes motion-pop {
+  50% {
+    scale: 1.15;
+  }
+}
+
+@keyframes motion-shake {
+  25% {
+    translate: -3px 0;
+  }
+  50% {
+    translate: 3px 0;
+  }
+  75% {
+    translate: -2px 0;
+  }
+}
+
+@layer base {
+  /*
+   * 버튼: 누르면 0.97로 살짝 눌리고, 배경·글자색은 0.15초에 바뀐다 (scale은 독립 속성이라 원래 transform과 겹치지 않는다).
+   * 화면마다 transition을 따로 정한 버튼은 그쪽 값이 우선한다 (base 층)
+   */
+  button,
+  .hero-button {
+    transition:
+      scale var(--motion-quick) ease-out,
+      background-color var(--motion-quick) ease-out,
+      border-color var(--motion-quick) ease-out,
+      color var(--motion-quick) ease-out;
+  }
+}
+
+@layer components {
+  /* 페이지 전환 (src/app/template.tsx): 본문만 0.35초 동안 12px 떠오르며. 끝나면 이동 값을 남기지 않는다(backwards) */
+  .motion-page {
+    animation: motion-page var(--motion-page) var(--motion-ease) backwards;
+  }
+
+  /* 머리 띠(PageHero·로드맵 머리글): 라벨 → 제목 → 설명 → 버튼이 0.06초 간격으로 */
+  .page-hero__eyebrow,
+  .page-hero__title,
+  .page-hero__lead,
+  .page-hero__actions,
+  .rm-header__text > *,
+  .rm-header__actions {
+    animation: motion-hero var(--motion-enter) var(--motion-ease) backwards;
+  }
+  .page-hero__title,
+  .rm-header__text > :nth-child(2) {
+    animation-delay: var(--motion-stagger);
+  }
+  .page-hero__lead,
+  .rm-header__text > :nth-child(3) {
+    animation-delay: calc(var(--motion-stagger) * 2);
+  }
+  .page-hero__actions,
+  .rm-header__actions {
+    animation-delay: calc(var(--motion-stagger) * 3);
+  }
+
+  /* 누르는 순간 (hover 기기·터치 모두) */
+  @media (prefers-reduced-motion: no-preference) {
+    button:not(:disabled):active,
+    .hero-button:active,
+    .motion-press:active {
+      scale: 0.97;
+    }
+  }
+
+  /* 클릭할 수 있는 카드: 2px 떠오르고 그림자 조금 진하게 (대시보드 카드와 같은 값) */
+  .motion-lift {
+    transition:
+      transform 200ms ease-out,
+      box-shadow 200ms ease-out,
+      border-color 200ms ease-out;
+  }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .motion-lift:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 28px rgb(22 85 64 / 0.12);
+    }
+  }
+  .motion-lift:has(:focus-visible),
+  .motion-lift:focus-visible {
+    box-shadow: 0 10px 28px rgb(22 85 64 / 0.12);
+  }
+
+  /*
+   * 탭·메뉴의 선택 표시가 미끄러지듯 이동 (useSlidingIndicator).
+   * 부모에 --indicator-x/y/w/h를 넣고, 준비되면(data-indicator="ready") 원래 선택 배경 대신 이 표시가 보인다.
+   * 스크립트가 안 돌면 표시가 숨은 채(opacity 0) 원래 선택 배경이 그대로 보인다
+   */
+  .motion-indicator {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--indicator-w, 0);
+    height: var(--indicator-h, 0);
+    translate: var(--indicator-x, 0) var(--indicator-y, 0);
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* 밑줄형: 선택된 탭 아래 2px */
+  .motion-indicator--underline {
+    height: 2px;
+    translate: var(--indicator-x, 0) calc(var(--indicator-y, 0px) + var(--indicator-h, 0px) - 2px);
+  }
+  [data-indicator='ready'] > .motion-indicator,
+  [data-indicator='ready'] > * > .motion-indicator {
+    opacity: 1;
+  }
+  [data-indicator='ready'][data-indicator-moving='true'] > .motion-indicator,
+  [data-indicator='ready'][data-indicator-moving='true'] > * > .motion-indicator {
+    transition:
+      translate var(--motion-indicator) var(--motion-ease),
+      width var(--motion-indicator) var(--motion-ease),
+      height var(--motion-indicator) var(--motion-ease);
+  }
+
+  /* 모달·상세 패널 (<dialog>): 열 때 0.3초 투명도 + 8px, 닫을 때 0.2초 (data-exiting), 뒤 배경은 페이드 */
+  .motion-dialog[open] {
+    animation: motion-dialog-in var(--motion-dialog-in) var(--motion-ease);
+  }
+  .motion-dialog[open]::backdrop {
+    animation: motion-fade var(--motion-dialog-in) ease-out;
+  }
+  /* 닫히는 중: 모달이 풀린 채(useDialogExit) 화면 가운데 그대로 보이며 사라지고, 클릭은 뒤 화면으로 통과 */
+  .motion-dialog[data-exiting='true'] {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    z-index: 60;
+    animation: motion-dialog-out var(--motion-dialog-out) ease-in forwards;
+    pointer-events: none;
+  }
+  .motion-dialog[data-exiting='true']::backdrop {
+    animation: motion-fade-out var(--motion-dialog-out) ease-in forwards;
+  }
+
+  /* 체크 표시가 살짝 튀어 오름 (scale 1 → 1.15 → 1) */
+  .motion-pop {
+    animation: motion-pop 300ms var(--motion-ease);
+  }
+
+  /* 경고가 처음 나타날 때 한 번만 좌우 3px */
+  .motion-shake {
+    animation: motion-shake 300ms ease-in-out;
+  }
+}
+
 /* 동작 줄이기: 이동·확대 없이 아주 짧은 페이드만 */
 @media (prefers-reduced-motion: reduce) {
-  .motion-fade-in {
+  .motion-fade-in,
+  .motion-page,
+  .page-hero__eyebrow,
+  .page-hero__title,
+  .page-hero__lead,
+  .page-hero__actions,
+  .rm-header__text > *,
+  .rm-header__actions {
+    animation-name: motion-fade;
     animation-duration: 120ms;
+    animation-delay: 0ms;
+  }
+  .motion-dialog[open] {
+    animation-name: motion-fade;
+    animation-duration: 120ms;
+  }
+  .motion-dialog[data-exiting='true'] {
+    animation-name: motion-fade-out;
+    animation-duration: 120ms;
+  }
+  .motion-pop,
+  .motion-shake {
+    animation: none;
   }
 }

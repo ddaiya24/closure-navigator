@@ -19,6 +19,7 @@ import { ScenarioFlowChart, ScenarioNetCashChart } from './FinancialCharts'
 import { Badge } from './ui/Badge'
 import { Card } from './ui/Card'
 import { SegmentedControl } from './ui/SegmentedControl'
+import { RevealGroup } from '@/components/shared/motion'
 
 const pct = (r: number) => `${r >= 1 ? '+' : '−'}${Math.round(Math.abs(r - 1) * 100)}%`
 
@@ -104,7 +105,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
   })
 
   return (
-    <div className="space-y-5">
+    <RevealGroup className="space-y-5">
       <div className="flex gap-3 rounded-[var(--radius-card)] border border-caution-100 bg-caution-50 p-4 text-[13px] leading-relaxed text-caution-700">
         <Info size={16} className="mt-0.5 shrink-0" />
         <div>
@@ -303,7 +304,7 @@ export function ScenarioComparison({ finance }: { finance: FinanceController }) 
 
       {/* 선택한 시나리오 가정에 따른 날짜별 현금흐름 (대출 원금·이자·잔여 채무는 조정하지 않음) */}
       <CashFlowCard finance={finance} defaultScenario="conservative" />
-    </div>
+    </RevealGroup>
   )
 
   function setFixed(variable: ScenarioVariable, amount: number) {

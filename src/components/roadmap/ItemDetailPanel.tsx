@@ -27,6 +27,8 @@ interface ItemDetailPanelProps {
   /** 다른 기능으로 이동. 없으면 '아직 연결되지 않은 기능' 안내를 보여준다 */
   onNavigate?: (path: string) => void
   onClose: () => void
+  /** 닫히는 중 (0.2초 닫힘 효과) */
+  exiting?: boolean
 }
 
 export function ItemDetailPanel({
@@ -43,6 +45,7 @@ export function ItemDetailPanel({
   onOpenItem,
   onNavigate,
   onClose,
+  exiting,
 }: ItemDetailPanelProps) {
   const [notConnected, setNotConnected] = useState(false)
   const level = overdue ? overdueLevel(item) : null
@@ -52,7 +55,7 @@ export function ItemDetailPanel({
   const checkedCount = detail.checklist.filter((text) => checked.includes(text)).length
 
   return (
-    <Modal labelledBy={titleId} variant="panel" onClose={onClose}>
+    <Modal labelledBy={titleId} variant="panel" onClose={onClose} exiting={exiting}>
       <header className="rm-detail__head">
         <div>
           {stage && <p className="rm-detail__stage">{stage.order}단계 · {stage.title}</p>}

@@ -21,6 +21,7 @@ import { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
 import { useSupportPrograms } from './hooks/useSupportPrograms'
 import { useSyncSupportExports } from './hooks/useSyncSupportExports'
 import './styles/support.css'
+import { RevealGroup } from '@/components/shared/motion'
 
 /**
  * 지원제도 매칭 화면.
@@ -120,7 +121,7 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
     })
 
   return (
-    <>
+    <RevealGroup className="contents">
       <section className="sp-card sp-summary" aria-label="요약">
         <div className="sp-summary__counts">
           <p className="sp-count sp-count--eligible">
@@ -163,7 +164,7 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
         programsById={programsById}
         announcementPrograms={announcementPrograms}
       />
-    </>
+    </RevealGroup>
   )
 }
 
