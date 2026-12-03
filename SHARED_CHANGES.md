@@ -2,6 +2,15 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-03 · feature/neon-db — 커뮤니티를 Neon DB에 연결 (DATABASE_URL 없으면 로컬 체험 모드 그대로)
+- 루트 설정 `playwright.config.ts`: 테스트 서버(webServer)에 `env: { DATABASE_URL: '' }`.
+  .env.local에 DB 주소가 있어도 브라우저 테스트가 실제 Neon DB에 글을 쓰지 않고 커뮤니티를 로컬 체험 모드로 확인한다
+- 물품 정리(다른 기능) 판매글 초안에 품목 ID를 함께 넘김: `SaleDraft.draftId?`(`src/lib/disposal/types.ts`),
+  `buildSaleDraft(title, body, images, draftId?)`, `ListingPanel`의 '커뮤니티에 올리기'가 `item.id`를 넘긴다.
+  커뮤니티 초안 형식(`src/lib/community/types.ts`의 `SaleDraft`)도 `draftId?`를 받는다 — 없어도 예전처럼 동작
+- 새 스크립트 `scripts/community/seed-demo-users.mjs`: 체험 사용자 A·B를 users에 만든다 (같은 닉네임이 있으면 건너뜀)
+  실행: `node --env-file=.env.local scripts/community/seed-demo-users.mjs`
+
 ## 2026-12-03 · feature/neon-db — Neon(PostgreSQL) 연결 설정
 - 의존성 추가: `@neondatabase/serverless` ^1.2.1 (lock 1.2.1, 하위 의존성 없음). 받은 뒤 `npm install` 한 번
 - 새 파일 `src/lib/shared/db/client.ts` (서버 전용, 맨 위 `import 'server-only'` → 클라이언트 컴포넌트에서 불러오면 빌드 실패)

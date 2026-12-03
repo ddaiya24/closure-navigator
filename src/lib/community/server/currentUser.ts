@@ -1,5 +1,6 @@
 import 'server-only'
 import { requireDb } from '@/lib/shared/db/client'
+import { DEMO_USERS, DEMO_USER_HEADER, isDemoKey, type DemoKey } from '../demoUsers'
 
 /**
  * 지금 요청을 보낸 사용자 (서버 전용, 2026-12-03).
@@ -17,32 +18,37 @@ export interface CurrentUser {
   name: string
 }
 
-export const DEMO_USER_HEADER = 'x-demo-user'
+export { DEMO_USER_HEADER }
 
-/** 체험 사용자 → users 테이블의 고정 행 (처음 요청 때 없으면 만든다) */
-const DEMO_USERS = {
-  'demo-a': { id: 'de000000-0000-4000-8000-00000000000a', name: '체험 사용자 A' },
-  'demo-b': { id: 'de000000-0000-4000-8000-00000000000b', name: '체험 사용자 B' },
-} as const satisfies Record<string, CurrentUser>
+/** 체험 사용자 → users 행. 같은 닉네임이 있으면 그 행(가장 먼저 만든 것), 없으면 고정 id로 만든다 */
+const resolved = new Map<DemoKey, Promise<CurrentUser>>()
 
-let demoUsersReady: Promise<void> | null = null
-
-function ensureDemoUsers(): Promise<void> {
-  demoUsersReady ??= (async () => {
-    const sql = requireDb()
-    const [a, b] = [DEMO_USERS['demo-a'], DEMO_USERS['demo-b']]
-    await sql.query('insert into users (id, nickname) values ($1, $2), ($3, $4) on conflict (id) do nothing', [a.id, a.name, b.id, b.name])
-  })().catch((error: unknown) => {
-    demoUsersReady = null // 다음 요청에서 다시 시도
-    throw error
-  })
-  return demoUsersReady
+function resolveDemoUser(key: DemoKey): Promise<CurrentUser> {
+  let pending = resolved.get(key)
+  if (!pending) {
+    pending = (async () => {
+      const sql = requireDb()
+      const demo = DEMO_USERS[key]
+      const find = () => sql.query('select id, nickname from users where nickname = $1 order by created_at, id limit 1', [demo.name])
+      let [row] = await find()
+      if (!row) {
+        await sql.query('insert into users (id, nickname) values ($1, $2) on conflict (id) do nothing', [demo.id, demo.name])
+        ;[row] = await find()
+      }
+      if (!row) throw new Error(`체험 사용자(${demo.name})를 만들지 못했습니다.`)
+      return { id: String(row.id), name: String(row.nickname) }
+    })().catch((error: unknown) => {
+      resolved.delete(key) // 다음 요청에서 다시 시도
+      throw error
+    })
+    resolved.set(key, pending)
+  }
+  return pending
 }
 
 /** 로그인(체험 사용자 선택)하지 않았으면 null */
 export async function getCurrentUser(request: Request): Promise<CurrentUser | null> {
   const key = request.headers.get(DEMO_USER_HEADER)
-  if (key !== 'demo-a' && key !== 'demo-b') return null
-  await ensureDemoUsers()
-  return DEMO_USERS[key]
+  if (!isDemoKey(key)) return null
+  return resolveDemoUser(key)
 }

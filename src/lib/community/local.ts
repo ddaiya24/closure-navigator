@@ -68,7 +68,8 @@ export function validateDraft(value:unknown):SaleDraft {
   if(!value||typeof value!=='object')throw new CommunityError('사진 초안 형식이 올바르지 않습니다.')
   const v=value as SaleDraft
   if(v.version!==1||typeof v.title!=='string'||v.title.length>100||typeof v.body!=='string'||v.body.length>10000||!Array.isArray(v.images)||v.images.length>6||v.images.some(url=>!validImageUrl(url)))throw new CommunityError('사진 초안 형식이 올바르지 않습니다.')
-  return {version:1,title:v.title,body:v.body,images:[...v.images]}
+  if(v.draftId!==undefined&&(typeof v.draftId!=='string'||!v.draftId||v.draftId.length>200))throw new CommunityError('사진 초안 형식이 올바르지 않습니다.')
+  return {version:1,title:v.title,body:v.body,images:[...v.images],...(v.draftId?{draftId:v.draftId}:{})}
 }
 /** Call from a client component after receiving photo module data, then navigate to /community/new?draft=photo. No post is created. */
 export function saveSaleDraft(draft:SaleDraft){window.localStorage.setItem(DRAFT_KEY,JSON.stringify(validateDraft(draft)))}

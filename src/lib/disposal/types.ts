@@ -88,6 +88,7 @@ export interface SaleDraft {
   title: string // 100자 이하
   body: string // 10,000자 이하
   images: string[] // HTTPS 사진 URL 최대 6개, base64 불가. 사진 저장소가 없어 지금은 []
+  draftId?: string // 품목 ID — 커뮤니티 DB 모드에서 글의 disposal_draft_id로 저장 (2026-12-03)
 }
 
 // ── 판매 상태와 재무 연동 ──
