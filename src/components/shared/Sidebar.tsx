@@ -9,7 +9,7 @@ import { APP_MENU } from './appMenu'
 /**
  * 모든 페이지(홈 '/' 제외) 왼쪽에 고정되는 아이콘 메뉴 (2026-11-30, 대시보드 왼쪽 메뉴를 공용으로 옮김).
  * - 넓은 화면(768px 이상)에서만 보이고, 좁은 화면은 MobileTabBar가 대신한다
- * - 맨 위 로고(깃털 + Feather Close)는 대시보드로 간다
+ * - 맨 위 로고(깃털 + Feather Close)는 홈(랜딩, '/')으로 간다 (2026-12-03, 대시보드 로그아웃 버튼 대신)
  * - 지금 화면 메뉴(하위 주소 포함)는 짙은 초록 원 + aria-current="page"
  * - 메뉴 이름이 아이콘 아래 늘 보이고, 마우스를 올리면 같은 이름이 말풍선(title)으로도 뜬다
  */
@@ -20,9 +20,9 @@ export function Sidebar({ pathname, onUnavailable }: { pathname: string; onUnava
       className="fixed inset-y-0 left-0 z-30 hidden w-[92px] flex-col items-center border-r border-line bg-card px-2 py-5 md:flex"
     >
       <Link
-        href={ROUTES.dashboard}
-        aria-label="Feather Close 대시보드로 이동"
-        title="대시보드로 이동"
+        href={ROUTES.home}
+        aria-label="Feather Close 홈으로 이동"
+        title="홈으로 이동"
         className="app-focus flex flex-col items-center gap-1.5 rounded-[var(--radius-box)] px-1 py-1 text-brand-700"
       >
         <span className="flex size-11 items-center justify-center rounded-full bg-brand-50">
