@@ -21,7 +21,7 @@ import { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
 import { useSupportPrograms } from './hooks/useSupportPrograms'
 import { useSyncSupportExports } from './hooks/useSyncSupportExports'
 import './styles/support.css'
-import { RevealGroup } from '@/components/shared/motion'
+import { CountUp, RevealGroup } from '@/components/shared/motion'
 
 /**
  * 지원제도 매칭 화면.
@@ -126,11 +126,15 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
         <div className="sp-summary__counts">
           <p className="sp-count sp-count--eligible">
             <span className="sp-count__label">받을 수 있는 지원</span>
-            <span className="sp-count__value">{groups.eligible.length}개</span>
+            <span className="sp-count__value">
+              <CountUp value={groups.eligible.length} countKey="support.eligible" format={(n) => `${n}개`} />
+            </span>
           </p>
           <p className="sp-count sp-count--check">
             <span className="sp-count__label">확인 필요</span>
-            <span className="sp-count__value">{groups.check.length}개</span>
+            <span className="sp-count__value">
+              <CountUp value={groups.check.length} countKey="support.check" format={(n) => `${n}개`} />
+            </span>
           </p>
         </div>
         <EstimateSummary
@@ -154,7 +158,7 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
           <summary className="sp-group__title" data-tone="ineligible">
             해당 없음 <span className="sp-group__count">{groups.ineligible.length}개</span>
           </summary>
-          <div className="sp-group__cards">{renderCards(groups.ineligible)}</div>
+          <RevealGroup className="sp-group__cards">{renderCards(groups.ineligible)}</RevealGroup>
         </details>
       )}
 
@@ -175,7 +179,15 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
 function EstimateSummary({ estimate, includesCheck }: { estimate: SupportEstimate; includesCheck: boolean }) {
   if (estimate.items.length === 0 && estimate.excludedPrograms.length === 0 && estimate.unreviewedPrograms.length === 0)
     return null
-  const amount = formatWon(estimate.total)
+  // 금액은 0에서 올라가며 나타난다 (만 원으로 나누어떨어지면 만 원 단위로 세어 중간 숫자가 어색하지 않게, 2026-12-03)
+  const byManwon = estimate.total % 10_000 === 0
+  const amount = (
+    <CountUp
+      value={byManwon ? estimate.total / 10_000 : estimate.total}
+      countKey="support.total"
+      format={(n) => formatWon(byManwon ? n * 10_000 : n)}
+    />
+  )
   return (
     <div className="sp-estimate">
       {estimate.items.length > 0 && (
@@ -215,7 +227,7 @@ function ResultGroup({ id, title, empty, children }: { id: string; title: string
       <h2 id={`sp-group-${id}`} className="sp-group__title" data-tone={id}>
         {title} <span className="sp-group__count">{children.length}개</span>
       </h2>
-      {children.length > 0 ? <div className="sp-group__cards">{children}</div> : <p className="sp-muted">{empty}</p>}
+      {children.length > 0 ? <RevealGroup className="sp-group__cards">{children}</RevealGroup> : <p className="sp-muted">{empty}</p>}
     </section>
   )
 }

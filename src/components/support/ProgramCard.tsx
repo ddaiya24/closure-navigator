@@ -143,8 +143,11 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
 
       <div className="sp-reasons">
         <p className="sp-reasons__summary" aria-live="polite">
-          {explanation.text}
-          {explanation.source === 'ai' && <span className="sp-reasons__badge">AI가 쓴 설명</span>}
+          {/* AI 문장이 도착하면 템플릿 문장과 부드럽게 바뀐다 (2026-12-03) */}
+          <span key={explanation.source} className="motion-fade-in">
+            {explanation.text}
+            {explanation.source === 'ai' && <span className="sp-reasons__badge">AI가 쓴 설명</span>}
+          </span>
         </p>
         {match.ruleResults.length > 0 && (
           <>
