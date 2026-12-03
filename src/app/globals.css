@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 @import '../components/finance/styles/financeTokens.css';
+@import './motion.css';
 
 /*
  * 앱 공통 디자인 토큰 (2026-11-25 디자인 통일)

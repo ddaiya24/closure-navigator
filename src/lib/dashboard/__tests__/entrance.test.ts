@@ -7,15 +7,15 @@ describe('대시보드 등장 순서와 시간', () => {
   })
 
   it('처음 들어오면 0.07초 간격', () => {
-    expect(ENTRANCE_ORDER.map((key) => entranceDelay(key, 'full'))).toEqual([0, 70, 140, 210, 280, 350, 420])
+    expect(ENTRANCE_ORDER.map((key) => entranceDelay(key, 'full'))).toEqual([0, 60, 120, 180, 240, 300, 360])
   })
 
   it('다시 들어오면 간격 없음', () => {
     expect(ENTRANCE_ORDER.map((key) => entranceDelay(key, 'quick'))).toEqual([0, 0, 0, 0, 0, 0, 0])
   })
 
-  it('일정 표 행은 일정 카드가 다 나타난 뒤(0.28 + 0.45초)부터 0.04초 간격', () => {
-    expect([0, 1, 4].map((i) => scheduleRowDelay(i, 'full'))).toEqual([730, 770, 890])
+  it('일정 표 행은 일정 카드가 떠오르기 시작하고 0.2초 뒤(0.24 + 0.2초)부터 0.04초 간격', () => {
+    expect([0, 1, 4].map((i) => scheduleRowDelay(i, 'full'))).toEqual([440, 480, 600])
     expect(scheduleRowDelay(0, 'quick')).toBeNull()
   })
 

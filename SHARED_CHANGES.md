@@ -2,6 +2,17 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-03 · feature/motion — 공용 애니메이션 기반
+- 새 파일 `src/lib/shared/motion.ts`: 공통 움직임 값 `MOTION`(등장 0.45초·16px·cubic-bezier(0.22,1,0.36,1), 빠른 반응 0.15초,
+  순차 간격 0.06초·최대 6개, 페이지 전환 0.35초·12px, 탭 0.25초, 모달 0.3/0.2초, 카운트업 0.8초, 안전장치 2초),
+  `staggerDelay`, 카운트업 계산(`countUpValue`·`easeOutCubic`·`shouldCountUp`, 대시보드에서 옮김), `prefersReducedMotion`
+- 새 파일 `src/app/motion.css` (globals.css가 불러옴): 같은 값의 CSS 변수 `--motion-*`, `.motion-reveal`(2초 안전장치 포함),
+  `.motion-skeleton`, `.motion-fade-in`. 동작 줄이기면 이동·확대 없이 짧은 페이드만
+- 새 공용 컴포넌트 `src/components/shared/motion/`: `<Reveal>`·`useReveal`(15% 보이면 한 번), `<RevealGroup>`(0.06초 간격, 6개까지),
+  `useCountUp`·`<CountUp>`(대시보드 `CountUp.tsx`·`hooks/useCountUp.ts`를 옮김, 서버·첫 그림은 최종 값이라 hydration 안전)
+- 대시보드를 공통 값에 맞춤: 등장 20→16px, 간격 70→60ms, 일정 표 행은 카드 등장 0.2초 뒤부터, hover 3→2px.
+  `src/lib/dashboard/logic/countUp.ts`는 공통 함수를 다시 내보낸다 (기존 import 유지)
+
 ## 2026-12-03 · feature/demo-scenario — 발표용 가상 사례 '볕들카페'로 데모 데이터 교체
 - 새 공용 모듈 `src/lib/shared/demo/`: `scenario.ts`(진단·로드맵 진행·지원제도 추가 질문·재무·캘린더 일정·커뮤니티 글, 순수 데이터),
   `loadDemoScenario.ts`(브라우저 저장소에 한 번에 넣기), `communityPosts.json`(커뮤니티 글 — 화면과 DB 스크립트가 함께 읽음)

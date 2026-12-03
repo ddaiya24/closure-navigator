@@ -1,0 +1,105 @@
+/*
+ * 앱 공통 움직임 (2026-12-03). 숫자 값은 src/lib/shared/motion.ts의 MOTION과 같다 — 바꾸면 둘 다 바꾼다.
+ * 원칙
+ * - transform·opacity 위주 (레이아웃이 흔들리지 않게). 등장은 transform 대신 독립 속성 translate로 움직여
+ *   요소가 원래 가진 transform(hover 등)과 부딪치지 않는다
+ * - 무한 반복은 로딩 표시(스켈레톤)만
+ * - '동작 줄이기'(prefers-reduced-motion: reduce)면 이동·확대는 모두 끄고 짧은 페이드만 남긴다 (파일 맨 아래)
+ * - 스크립트가 실행되지 않거나 실패해도 내용이 숨은 채 남지 않는다 (숨기는 규칙은 scripting: enabled 안, 2초 안전장치)
+ */
+
+:root {
+  --motion-enter: 450ms;
+  --motion-distance: 16px;
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-quick: 150ms;
+  --motion-stagger: 60ms;
+  --motion-page: 350ms;
+  --motion-page-distance: 12px;
+  --motion-indicator: 250ms;
+  --motion-dialog-in: 300ms;
+  --motion-dialog-out: 200ms;
+  --motion-failsafe: 2000ms;
+}
+
+@keyframes motion-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--motion-distance);
+  }
+}
+
+@keyframes motion-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 스크립트가 끝내 안 돌았을 때 숨긴 요소를 보이게 한다 */
+@keyframes motion-failsafe {
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+@keyframes motion-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@layer components {
+  /*
+   * <Reveal> · <RevealGroup> (src/components/shared/motion)
+   * data-reveal: idle(서버 HTML·스크립트 실행 전) → wait(화면에 들어오길 기다림) → shown
+   * idle일 때만 2초 안전장치가 걸려 있어, 스크립트가 실패해도 2초 뒤엔 보인다
+   */
+  @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .motion-reveal {
+      transition:
+        opacity var(--motion-enter) var(--motion-ease),
+        translate var(--motion-enter) var(--motion-ease);
+      transition-delay: var(--motion-delay, 0ms);
+    }
+
+    .motion-reveal[data-reveal='idle'],
+    .motion-reveal[data-reveal='wait'] {
+      opacity: 0;
+      translate: 0 var(--motion-distance);
+    }
+
+    .motion-reveal[data-reveal='idle'] {
+      animation: motion-failsafe 1ms linear var(--motion-failsafe) forwards;
+    }
+  }
+
+  /* 옅게 반짝이는 회색 줄 (로딩 자리) */
+  .motion-skeleton {
+    display: block;
+    border-radius: var(--radius-tag);
+    background: linear-gradient(90deg, var(--color-raised) 25%, var(--color-line) 50%, var(--color-raised) 75%);
+    background-size: 300% 100%;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .motion-skeleton {
+      animation: motion-shimmer 1.5s ease-in-out infinite;
+    }
+  }
+
+  /* 내용이 바뀔 때 짧게 페이드인 (key를 바꿔 다시 그리면 다시 실행) */
+  .motion-fade-in {
+    animation: motion-fade var(--motion-enter) var(--motion-ease) both;
+  }
+}
+
+/* 동작 줄이기: 이동·확대 없이 아주 짧은 페이드만 */
+@media (prefers-reduced-motion: reduce) {
+  .motion-fade-in {
+    animation-duration: 120ms;
+  }
+}

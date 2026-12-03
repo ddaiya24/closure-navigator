@@ -15,7 +15,7 @@ src/components/dashboard/
   cardHeights.ts                  카드 최소 높이 (실제 카드·스켈레톤 공용)
   DashboardSkeleton.tsx, skeleton.module.css   로딩 스켈레톤
   hooks/useEntrance.ts, entrance.module.css    등장 효과
-  CountUp.tsx, hooks/useCountUp.ts             숫자 카운트업
+  (숫자 카운트업은 앱 공통 @/components/shared/motion의 CountUp·useCountUp, 2026-12-03 옮김)
   hooks/useDashboardSources.ts    재무·캘린더 개인 일정·물품·커뮤니티 저장값 읽기
 src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일정 고르기, 물품 단계, 그래프 경로) + __tests__/
 ```
@@ -54,8 +54,8 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 
 실제 카드가 처음 그려질 때(데이터 준비 뒤) `hooks/useEntrance.ts`가 정한다. 시간·순서는 `src/lib/dashboard/logic/entrance.ts`(테스트 있음),
 움직임은 `entrance.module.css`의 keyframes로 transform·opacity만 바꾼다 (레이아웃은 그대로).
-- 페이지를 새로 불러옴(첫 방문·새로고침): 인사 문구(+ 오른쪽 위 버튼) → 로드맵 → 정산 → 지원금 → 일정 → 물품 → 커뮤니티가 0.07초 간격으로
-  아래에서 20px 떠오르며 나타난다 (각 0.45초, 감속 곡선). 일정 카드가 다 나타난 뒤(0.73초) 표 행이 0.04초 간격으로 위로 8px
+- 페이지를 새로 불러옴(첫 방문·새로고침): 인사 문구(+ 오른쪽 위 버튼) → 로드맵 → 정산 → 지원금 → 일정 → 물품 → 커뮤니티가 0.06초 간격으로
+  아래에서 16px 떠오르며 나타난다 (각 0.45초, 감속 곡선, 앱 공통 값). 일정 카드가 떠오르기 시작하고 0.2초 뒤(0.44초)부터 표 행이 0.04초 간격으로 위로 8px
 - 앱 안에서 다른 페이지에 갔다 돌아옴: 간격 없이 0.2초 페이드인만. 이번 페이지 불러오기에서 이미 보여 줬는지는 모듈 변수로 기억하므로
   새로고침·새 탭이면 다시 전체 효과 (2026-12-01 변경, 전에는 sessionStorage로 새로고침도 짧게)
 - 움직임 줄이기 설정: 효과 없이 바로 보인다
@@ -64,7 +64,7 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 
 ## 숫자 카운트업과 진행률 막대 (2026-12-01)
 
-`<CountUp />`(`CountUp.tsx`)와 `useCountUp`(`hooks/useCountUp.ts`). 계산은 `src/lib/dashboard/logic/countUp.ts`(테스트 있음).
+`<CountUp />`와 `useCountUp` — 2026-12-03부터 앱 공통 `@/components/shared/motion`. 계산은 `src/lib/shared/motion.ts`(대시보드 `logic/countUp.ts`가 다시 내보냄, 테스트 있음).
 - 대상: 로드맵 진행률(%)·마감 임박·마감 지남·권장 시점 지남, 정산 잔액(입력돼 있을 때), 지원금 합계(금액이 있을 때)
 - 카드가 나타나기 시작할 때(등장 지연) 0.8초 동안 끝으로 갈수록 느려지는 곡선(ease-out cubic)으로 올라간다. 고정폭 숫자
 - 로드맵 진행률 막대는 같은 값으로 `transform: scaleX`를 바꿔 왼쪽부터 채운다 (너비를 바꾸지 않음)
@@ -77,7 +77,7 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 ## 카드 hover·초점과 카드 전체 클릭 (2026-12-01)
 
 `Card`에 `href`(↗ 버튼과 같은 곳)를 주면 켜진다. 스타일은 `cardHover.module.css`.
-- 마우스를 올리면(hover를 지원하는 기기에서만, 터치 기기는 제외) 카드가 3px 떠오르고 그림자가 진해진다(0.2초).
+- 마우스를 올리면(hover를 지원하는 기기에서만, 터치 기기는 제외) 카드가 2px 떠오르고 그림자가 진해진다(0.2초, 2026-12-03 앱 공통 값에 맞춤).
   ↗ 버튼은 짙은 초록 바탕·흰 화살표, 화살표는 오른쪽 위로 2px. 초록 카드는 반대로 흰 바탕·초록 화살표
 - 떠오르기는 `translate` 속성으로: 등장 효과의 keyframes(`transform`)가 끝 상태를 붙잡고 있어도 함께 적용된다
 - 키보드로 ↗ 버튼에 초점이 가면 같은 효과 + 3px 초점 테두리 (카드 자체는 초점을 받지 않고, 키보드 이동은 ↗ 버튼으로)
