@@ -147,6 +147,29 @@
   }
 }
 
+@keyframes motion-slide-next {
+  from {
+    opacity: 0;
+    translate: 20px 0;
+  }
+}
+
+@keyframes motion-slide-prev {
+  from {
+    opacity: 0;
+    translate: -20px 0;
+  }
+}
+
+@keyframes motion-highlight {
+  0% {
+    box-shadow: 0 0 0 0 rgb(29 107 82 / 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgb(29 107 82 / 0);
+  }
+}
+
 @keyframes motion-pop {
   50% {
     scale: 1.15;
@@ -314,6 +337,19 @@
     }
   }
 
+  /* 넘기는 방향으로 20px 미끄러지며 바뀜 (달력의 이전·다음 달) */
+  .motion-slide-next {
+    animation: motion-slide-next 300ms var(--motion-ease) backwards;
+  }
+  .motion-slide-prev {
+    animation: motion-slide-prev 300ms var(--motion-ease) backwards;
+  }
+
+  /* 처음 한 번만 은은하게 강조 (오늘 날짜 등): 옅은 초록 고리가 퍼지며 사라짐 */
+  .motion-highlight {
+    animation: motion-highlight 900ms ease-out 400ms backwards;
+  }
+
   /* 경고가 처음 나타날 때 한 번만 좌우 3px */
   .motion-shake {
     animation: motion-shake 300ms ease-in-out;
@@ -346,8 +382,13 @@
   .motion-shake {
     animation: none;
   }
-  .motion-scale-in {
+  .motion-scale-in,
+  .motion-slide-next,
+  .motion-slide-prev {
     animation-name: motion-fade;
     animation-duration: 120ms;
+  }
+  .motion-highlight {
+    animation: none;
   }
 }
