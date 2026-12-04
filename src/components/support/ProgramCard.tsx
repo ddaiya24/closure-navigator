@@ -89,7 +89,7 @@ export function ProgramCard({
           <h3 className="sp-program__title">
             <button
               type="button"
-              className="sp-program__toggle"
+              className={`sp-program__toggle${canConfirm ? ' sp-program__toggle--compact' : ''}`}
               aria-expanded={open}
               aria-controls={detailId}
               onClick={() => setOpen((v) => !v)}

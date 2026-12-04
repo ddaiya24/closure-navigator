@@ -304,6 +304,8 @@ body {
 .page-hero {
   position: relative;
   overflow: hidden;
+  /* 글자 영역이 오른쪽 상징 그림을 피하도록 머리 띠 폭(cqw)을 기준으로 계산한다 (2026-12-05) */
+  container-type: inline-size;
   background: var(--color-hero);
   color: #ffffff;
 }
@@ -345,6 +347,15 @@ body {
   max-width: 760px;
 }
 
+/*
+ * 상징 그림(머리 띠 오른쪽 끝에서 약 200px 안쪽까지)과 글자가 겹치지 않게 오른쪽 여백을 둔다 (2026-12-05).
+ * 넓은 화면에서는 본문 폭(1120px) 바깥 여백이 그림 자리를 대신하므로 0이 된다.
+ */
+.page-hero__text,
+.page-hero__actions {
+  padding-right: max(0px, calc(176px - max(0px, (100cqw - 1120px) / 2)));
+}
+
 /* 제목 위 작은 라벨: 알약 테두리 없이 조용한 연초록 글자 (2026-11-26 unslop, 홈 화면과 같게) */
 .page-hero__eyebrow {
   color: var(--color-on-hero-muted);
@@ -381,16 +392,30 @@ body {
   }
 }
 
+/*
+ * 좁은 화면: 원과 그림을 오른쪽 아래 구석에 작게 두고 (그림 72px),
+ * 설명·버튼만 그림 폭만큼 비켜 간다. 제목은 그림보다 위에 있으므로 전체 폭을 쓴다 (2026-12-05)
+ */
 @media (max-width: 640px) {
   .page-hero__arc {
-    width: 200px;
-    height: 200px;
-    right: -72px;
-    bottom: -80px;
+    width: 176px;
+    height: 176px;
+    right: -56px;
+    bottom: -56px;
   }
 
   .page-hero__arc > svg {
-    transform: translate(-40px, -24px) scale(0.7);
+    transform: translate(-16px, -16px) scale(0.5);
+  }
+
+  .page-hero__text,
+  .page-hero__actions {
+    padding-right: 0;
+  }
+
+  .page-hero__lead,
+  .page-hero__actions {
+    padding-right: 76px;
   }
 }
 

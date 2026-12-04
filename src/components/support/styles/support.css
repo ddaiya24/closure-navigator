@@ -427,6 +427,20 @@
   cursor: pointer;
 }
 
+/*
+ * 옆에 '지원제도 확정' 버튼이 있으면 화살표를 제목 마지막 글자 바로 뒤에 붙인다
+ * (제목이 두 줄이 되어도 버튼과 떨어져 떠 보이지 않게, 2026-12-05)
+ */
+.sp-program__toggle--compact {
+  display: block;
+}
+
+.sp-program__toggle--compact .sp-program__chevron {
+  display: inline-block;
+  margin-left: 4px;
+  vertical-align: -3px;
+}
+
 .sp-program__chevron {
   flex: none;
   color: var(--sp-muted);

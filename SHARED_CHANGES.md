@@ -2,6 +2,16 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-05 · feature/support-confirm — 머리 띠 겹침, 데모 초기화, 지원제도 → 재무·대시보드 연동
+- `src/app/globals.css` (`.page-hero`): 좁은 화면(≤640px)과 태블릿 폭에서 상징 그림이 설명·버튼과 겹치던 문제 수정
+  - `.page-hero`에 `container-type: inline-size`, `.page-hero__text`·`.page-hero__actions`에 머리 띠 폭(cqw) 기준 오른쪽 여백
+    (본문 폭 1120px 바깥 여백이 충분한 넓은 화면에서는 0)
+  - ≤640px: 원 176px·그림 72px(scale 0.5)로 오른쪽 아래 구석에, 설명·버튼만 오른쪽 76px 비움 (제목은 전체 폭)
+- `src/lib/shared/demo/loadDemoScenario.ts`: '가상 사례 불러오기' 때 지원제도 확정 기록(`closure-navigator:support-confirmed:v1`)도 지움
+- `src/app/finance/page.tsx`: `FinancePage` 대신 `FinanceWithSupport`(@/components/support)를 그림 → 확정된 지원제도 예상 금액이
+  재무의 `subsidies`(지급 확정)로 들어가 남는 돈에 더해짐 (재무 담당 동의, 사용자 결정). 재무 `IntegrationPanel.tsx`에 안내 문구 추가
+- 대시보드 `useFinanceSnapshot(subsidies)`·`DashboardPage.tsx`: 예상 정산 잔액도 같은 지원금으로 계산 (재무 화면과 같은 값)
+
 ## 2026-12-05 · feature/support-confirm — 화면 머리 띠 기능 심볼을 홈 카드 아이콘과 같게
 - `src/components/shared/FeatureSymbol.tsx`: 6개 기능 심볼을 홈 기능 카드 아이콘(`src/components/landing/FeatureIcon.tsx`)이
   멈춘 뒤 모양·색과 똑같이 다시 그림 (120×120 viewBox, 머리 띠에서는 144px). 움직임은 없음.

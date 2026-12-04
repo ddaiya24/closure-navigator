@@ -26,7 +26,7 @@ src/lib/dashboard/                React 없는 계산 (형식, 다가오는 일�
 |---|---|---|
 | 머리글 | 진단 정보(`useDiagnosis`) | 상호가 있으면 '○○ 사장님', 폐업 예정일까지 D-day |
 | 나의 폐업 로드맵 | `useRoadmapProgress`·`useRoadmapView` (`@/components/roadmap`) | 지원제도 할 일(`useSupportOverview().links`)을 로드맵 화면과 똑같이 더한다. 지금 단계 = 끝나지 않은 첫 단계 |
-| 예상 정산 잔액 | 재무 저장소 → `calculateFinance` (재무 화면과 같은 값) | 그래프는 날짜가 정해진 현금 이동이 있을 때만. 재무 공개 API에 현금 흐름이 없어 `@/lib/finance/utils/cashFlow`를 읽기만 한다 |
+| 예상 정산 잔액 | 재무 저장소 + 지원제도 확정 지원금(`toSubsidyRecords`) → `calculateFinance` (재무 화면과 같은 값) | 그래프는 날짜가 정해진 현금 이동이 있을 때만. 재무 공개 API에 현금 흐름이 없어 `@/lib/finance/utils/cashFlow`를 읽기만 한다 |
 | 받을 수 있는 지원금 | `useSupportOverview` (`@/components/support`) | 지원제도 화면과 같은 판정·예상 금액 |
 | 다가오는 일정 | 로드맵 할 일(`roadmapSchedules`, 캘린더와 같은 변환) + 캘린더 개인 일정 | 끝나지 않은 오늘 이후 일정 5개. 지난 할 일은 로드맵 카드의 '마감 지남'으로 |
 | 물품 정리 | 물품 정리 작업(`loadSession`) | 단계는 물품 정리 화면과 같은 규칙, 금액은 가격 확정 품목의 단가 × 수량 |

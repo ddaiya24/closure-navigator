@@ -60,6 +60,11 @@ src/lib/support/               순수 로직 (서버·브라우저 공용)
 
 ## 재무·세금 시뮬레이터에서 예상 수령액 쓰기
 
+**지금 연결 (2026-12-05)**: `/finance`는 `FinanceWithSupport`를 그린다. '확정된 지원제도'의 예상 금액을
+`toSubsidyRecords(estimate)`로 재무의 `SubsidyRecord[]`(상태 `approved` = 지급 확정)로 바꿔 `<FinancePage subsidies>`로 넘기므로
+재무 계산의 남는 돈에 더해진다. 대시보드의 예상 정산 잔액도 같은 목록으로 계산한다 (`useFinanceSnapshot(subsidies)`).
+금액을 모르는 제도·검토 전 자동 정리 공고는 넘기지 않는다. 진단 정보가 없으면 넘기지 않아 재무 화면의 샘플을 쓸 수 있다.
+
 ### 1. 함수로 가져오기 (권장)
 
 ```ts

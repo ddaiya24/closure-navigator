@@ -7,6 +7,7 @@
 export { SupportPage } from './SupportPage'
 export { RoadmapWithSupport } from './RoadmapWithSupport'
 export { CalendarWithSupport } from './CalendarWithSupport'
+export { FinanceWithSupport } from './FinanceWithSupport'
 export { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
 // 판정 결과·예상 금액·로드맵 연결값을 함께 (대시보드, 2026-11-30)
 export { useSupportOverview, type SupportOverview } from './hooks/useSupportOverview'
