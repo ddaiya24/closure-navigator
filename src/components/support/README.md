@@ -40,6 +40,7 @@ src/lib/support/               순수 로직 (서버·브라우저 공용)
 |---|---|
 | `closure-navigator:support-extra:v1` | 추가 질문 답 (`SupportExtraInfo`) |
 | `closure-navigator:support-checklist:v1` | 준비 서류 체크 (`{ [제도 id]: 체크한 서류 문구[] }`) |
+| `closure-navigator:support-confirmed:v1` | '확인 필요' 제도 중 사용자가 '지원제도 확정'을 누른 제도 id 배열 (아래 '사용자가 확정한 지원제도') |
 | `closure-navigator:support-estimate:v1` | 예상 수령액 사본 (아래 참고) |
 | `closure-navigator:calendar-events:support:v1` | 신청 마감일·모집 종료일 이벤트 사본 (아래 참고) |
 
@@ -47,21 +48,31 @@ src/lib/support/               순수 로직 (서버·브라우저 공용)
 예상 수령액·캘린더 이벤트 사본은 지원제도 화면(`/support`)과 로드맵 화면(`/roadmap`)이 열려 있을 때
 진단 정보·추가 질문 답이 바뀔 때마다 갱신한다 (`useSyncSupportExports`).
 
+## 사용자가 확정한 지원제도 (2026-12-05)
+
+'확인 필요' 카드 제목 옆 **'지원제도 확정'** 버튼을 누르면 그 제도를 '받을 수 있음'과 똑같이 다룬다.
+지원제도 화면에서는 '확정된 지원제도' 목록(= '받을 수 있음' + 사용자가 확정한 제도)에 보이고, '확정 취소'로 되돌릴 수 있다.
+
+- 판정 결과에 `applyConfirmed(groups, getConfirmed())`를 적용하면 확정한 제도가 `check` → `eligible`로 옮겨진다
+  (`verdict: 'eligible'`, `confirmedByUser: true`). 판정 이유 문장은 `originalMatch(match)`로 원래 판정('확인 필요')을 쓴다.
+- 로드맵·캘린더·대시보드(`useSupportOverview`), 재무 사본(`support-estimate`)·캘린더 사본(`calendar-events:support`)이
+  모두 확정 여부를 따른다. 확정한 제도는 합계에 들어가고, 로드맵 할 일·캘린더 제목 앞에 '(확인 필요)'가 붙지 않는다.
+
 ## 재무·세금 시뮬레이터에서 예상 수령액 쓰기
 
 ### 1. 함수로 가져오기 (권장)
 
 ```ts
 import { getExpectedSupport } from '@/lib/support'
-import { getExtraInfo } from '@/lib/support'          // 추가 질문 답 (브라우저 저장값, 서버에서는 빈 값)
+import { getExtraInfo, getConfirmed } from '@/lib/support' // 추가 질문 답·확정한 제도 (브라우저 저장값, 서버에서는 빈 값)
 
-const estimate = getExpectedSupport(diagnosis, getExtraInfo())
+const estimate = getExpectedSupport(diagnosis, getExtraInfo(), undefined, undefined, getConfirmed())
 estimate.total // 원
 ```
 
-`getExpectedSupport(diagnosis, extraInfo = {}, today = 오늘, programs = 주요 지원제도)`
+`getExpectedSupport(diagnosis, extraInfo = {}, today = 오늘, programs = 주요 지원제도, confirmedIds = [])`
 
-- 판정이 **'받을 수 있음'(eligible)인 제도만** 합산한다. '확인 필요'·'해당 없음'·모집이 끝난 제도는 넣지 않는다.
+- 판정이 **'받을 수 있음'(eligible)인 제도와 사용자가 확정한 제도만** 합산한다. 확정하지 않은 '확인 필요'·'해당 없음'·모집이 끝난 제도는 넣지 않는다.
 - 순수 함수라 서버 컴포넌트·라우트에서도 부를 수 있다. 진단 정보를 바꿀 때마다 다시 부르면 항상 최신 값이다.
 - 지금 데이터는 모든 제도에 직접 확인할 조건이 있어 '받을 수 있음'이 0개다 → `total`은 0이다.
   (지원제도 화면은 이 경우 '확인 필요까지 포함한 최대 금액'을 따로 안내한다. `estimateMatches`로 같은 계산을 할 수 있다)
@@ -138,16 +149,16 @@ interface SupportCalendarEvent {
 ```
 
 - 마감 규칙이 권장 시점이면 제목이 '신청 권장일', 법정·공고 기한이면 '신청 마감'이다.
-- 판정이 '확인 필요'면 제목 앞에 '(확인 필요) '가 붙는다.
+- 판정이 '확인 필요'면 제목 앞에 '(확인 필요) '가 붙는다 (사용자가 확정한 제도는 붙지 않는다).
 
 ### 1. 함수로 가져오기 (Next.js 앱 안에서)
 
 ```ts
-import { getSupportCalendarEvents, getExtraInfo } from '@/lib/support'
+import { getSupportCalendarEvents, getExtraInfo, getConfirmed } from '@/lib/support'
 import { getDiagnosis } from '@/lib/shared/diagnosis'
 
 const diagnosis = getDiagnosis()
-const events = diagnosis ? getSupportCalendarEvents(diagnosis, getExtraInfo()) : []
+const events = diagnosis ? getSupportCalendarEvents(diagnosis, getExtraInfo(), undefined, undefined, getConfirmed()) : []
 ```
 
 ### 2. 저장된 값 읽기 (지금처럼 캘린더가 별도 앱일 때)
@@ -205,7 +216,7 @@ for (const event of events) {
 로드맵 공개 API만 쓴다 (`@/lib/roadmap`, `@/components/roadmap`).
 - 로드맵 기본 항목과 겹치는 제도(철거비·컨설팅·노란우산·실업급여)는 기본 항목 상세에 지원제도 링크만 붙인다 (`relatedLinks`).
 - 나머지 '받을 수 있음'·'확인 필요' 제도는 `'단계ID.support-제도id'` 할 일로 추가한다 (`extraItems`).
-  '확인 필요'는 제목 앞에 '(확인 필요)', `mustBeforeItemIds`는 `requiredBefore`(반대 방향 의존)로 넘긴다.
+  '확인 필요'(사용자가 확정하지 않은 것)는 제목 앞에 '(확인 필요)', `mustBeforeItemIds`는 `requiredBefore`(반대 방향 의존)로 넘긴다.
 - 지원제도 상세 주소: `/support#sp-제도id` (카드가 펼쳐진 채로 보인다)
 
 ## AI 구조화 공고 합치기

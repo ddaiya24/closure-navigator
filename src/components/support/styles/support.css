@@ -373,7 +373,41 @@
 
 .sp-program__title {
   @apply text-card-title;
+  flex: 1;
+  min-width: 0;
   margin: 0;
+}
+
+/* 제목 옆 '지원제도 확정' 버튼 (확인 필요 제도에만, 2026-12-05) */
+.sp-program__title-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.sp-confirm-button {
+  flex: none;
+  min-height: 40px;
+  margin-top: 2px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #16a34a;
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sp-confirm-button:hover {
+  background: #15803d;
+}
+
+.sp-confirm-button:focus-visible {
+  outline: 3px solid #16a34a;
+  outline-offset: 2px;
 }
 
 .sp-program__toggle {

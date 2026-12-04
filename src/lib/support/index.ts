@@ -65,6 +65,17 @@ export {
   subscribeExtraInfo,
   updateExtraInfo,
 } from './store/extraInfoStore'
+// 사용자가 확정한 지원제도 (2026-12-05)
+export { applyConfirmed, originalMatch } from './logic/confirmed'
+export {
+  EMPTY_CONFIRMED,
+  SUPPORT_CONFIRMED_STORAGE_KEY,
+  getConfirmed,
+  setConfirmedIn,
+  setSupportConfirmed,
+  subscribeConfirmed,
+  type SupportConfirmed,
+} from './store/confirmedStore'
 export {
   estimateMatches,
   estimateProgram,

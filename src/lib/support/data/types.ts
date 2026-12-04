@@ -231,4 +231,9 @@ export interface ProgramMatch {
   ruleResults: RuleResult[]
   /** 값이 없어 판정하지 못한 필드 (추가 질문으로 채울 것) */
   missingFields: EligibilityField[]
+  /**
+   * 원래 'check'였지만 사용자가 '지원제도 확정'을 눌러 'eligible'로 바꾼 판정이면 true (applyConfirmed).
+   * 판정 이유 문장은 원래 판정('check')으로 쓴다
+   */
+  confirmedByUser?: true
 }

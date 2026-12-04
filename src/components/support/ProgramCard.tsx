@@ -1,8 +1,9 @@
 'use client'
 
 import { ChevronDown } from 'lucide-react'
-import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
+import { originalMatch } from '@/lib/support/logic/confirmed'
 import { explainRuleResult } from '@/lib/support/logic/explainTemplate'
 import { formatKoreanDate, formatWon } from '@/lib/support/logic/format'
 import { getRecruitStatus } from '@/lib/support/logic/match'
@@ -20,12 +21,22 @@ interface ProgramCardProps {
   /** 체크한 준비 서류 문구 */
   checked: readonly string[]
   onToggleDocument: (item: string) => void
+  /** 확정하거나(true) 확정을 취소한다(false) */
+  onConfirmChange: (value: boolean) => void
 }
 
 const VERDICT_TEXT = { eligible: '받을 수 있음', check: '확인 필요', ineligible: '해당 없음' } as const
 
 /** 지원제도 카드. 제목을 누르면 상세(신청처·순서·서류·출처)가 펼쳐진다 */
-export function ProgramCard({ program, match, today, latestLinks, checked, onToggleDocument }: ProgramCardProps) {
+export function ProgramCard({
+  program,
+  match,
+  today,
+  latestLinks,
+  checked,
+  onToggleDocument,
+  onConfirmChange,
+}: ProgramCardProps) {
   // 로드맵에서 '/support#sp-제도id'로 들어오면 이 카드를 펼친다 (브라우저에서만 그려지는 컴포넌트라 location을 바로 읽어도 된다)
   const anchor = supportDetailUrl(program.id).split('#')[1]
   const [open, setOpen] = useState(() => window.location.hash === `#${anchor}`)
@@ -34,7 +45,9 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
   const reasonsId = useId()
   const [showReasons, setShowReasons] = useState(false)
   // 판정 이유 문장: 처음엔 템플릿, 카드가 화면에 보이면 차례대로 AI 문장으로 바꾼다
-  const { explanation, ref: explanationRef } = useExplanation(match, program)
+  // 사용자가 확정한 제도도 이유 문장은 원래 판정('확인 필요')으로 쓴다 (확인할 조건이 남아 있으므로)
+  const judged = useMemo(() => originalMatch(match), [match])
+  const { explanation, ref: explanationRef } = useExplanation(judged, program)
   const setCardRef = useCallback(
     (node: HTMLElement | null) => {
       cardRef.current = node
@@ -65,30 +78,48 @@ export function ProgramCard({ program, match, today, latestLinks, checked, onTog
   const upcoming = getRecruitStatus(program, today) === 'upcoming'
   const { documents } = program.apply
   const checkedCount = documents.filter((d) => checked.includes(d)).length
+  // '확인 필요' 제도만 사용자가 확정할 수 있다 ('받을 수 있음'은 처음부터 확정된 지원제도에 들어간다)
+  const canConfirm = match.verdict === 'check'
+  const confirmed = match.confirmedByUser === true
 
   return (
     <article id={anchor} ref={setCardRef} className={`sp-program sp-program--${match.verdict}`}>
       <header className="sp-program__head">
-        <h3 className="sp-program__title">
-          <button
-            type="button"
-            className="sp-program__toggle"
-            aria-expanded={open}
-            aria-controls={detailId}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span>{program.name}</span>
-            <ChevronDown
-              className="sp-program__chevron"
-              data-open={open ? 'true' : 'false'}
-              size={18}
-              strokeWidth={1.5}
-              aria-hidden="true"
-            />
-          </button>
-        </h3>
+        <div className="sp-program__title-row">
+          <h3 className="sp-program__title">
+            <button
+              type="button"
+              className="sp-program__toggle"
+              aria-expanded={open}
+              aria-controls={detailId}
+              onClick={() => setOpen((v) => !v)}
+            >
+              <span>{program.name}</span>
+              <ChevronDown
+                className="sp-program__chevron"
+                data-open={open ? 'true' : 'false'}
+                size={18}
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+            </button>
+          </h3>
+          {canConfirm && (
+            <button type="button" className="sp-confirm-button" onClick={() => onConfirmChange(true)}>
+              지원제도 확정
+            </button>
+          )}
+        </div>
         <p className="sp-program__meta">
-          <span className={`sp-tag sp-tag--${match.verdict}`}>{VERDICT_TEXT[match.verdict]}</span>
+          <span className={`sp-tag sp-tag--${judged.verdict}`}>{VERDICT_TEXT[judged.verdict]}</span>
+          {confirmed && (
+            <>
+              <span className="sp-tag sp-tag--eligible">직접 확정함</span>
+              <button type="button" className="sp-text-button sp-small" onClick={() => onConfirmChange(false)}>
+                확정 취소
+              </button>
+            </>
+          )}
           {upcoming && <span className="sp-tag">모집 전</span>}
           {aiStructured ? (
             <span className="sp-tag sp-tag--review">자동 정리</span>

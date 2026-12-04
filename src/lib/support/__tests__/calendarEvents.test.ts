@@ -155,3 +155,13 @@ describe('캘린더 이벤트 저장소', () => {
     expect(getStoredSupportCalendarEvents()).toEqual([events[0]])
   })
 })
+
+describe('getSupportCalendarEvents: 사용자가 확정한 제도', () => {
+  it("확정한 '확인 필요' 제도는 제목 앞에 '(확인 필요)'를 붙이지 않는다", () => {
+    const p = program({ unmappedConditions: ['직접 확인할 조건'] })
+    const before = getSupportCalendarEvents(diagnosis(), {}, TODAY, [p])
+    const after = getSupportCalendarEvents(diagnosis(), {}, TODAY, [p], ['subsidy'])
+    expect(before.map((e) => e.title)).toEqual(['(확인 필요) 시험 지원 모집 마감', '(확인 필요) 시험 지원 신청 권장일'])
+    expect(after.map((e) => e.title)).toEqual(['시험 지원 모집 마감', '시험 지원 신청 권장일'])
+  })
+})

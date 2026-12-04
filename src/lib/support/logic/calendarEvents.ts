@@ -6,6 +6,7 @@ import { calculateDeadline, getHolidays, todayString } from '@/lib/shared/deadli
 import type { Diagnosis } from '@/lib/shared/diagnosis'
 import { SUPPORT_PROGRAMS } from '../data/programs'
 import type { ProgramMatch, SupportExtraInfo, SupportProgram } from '../data/types'
+import { applyConfirmed } from './confirmed'
 import { matchAll } from './match'
 import { supportDetailUrl } from './toRoadmapItems'
 
@@ -89,15 +90,18 @@ export function toCalendarEvents(
 /**
  * 지원제도 신청 마감일·모집 종료일 이벤트 (캘린더 기능이 쓰는 공개 함수).
  * '받을 수 있음'·'확인 필요' 제도만, 오늘 이후 날짜만, 날짜순.
+ * 사용자가 확정한 제도는 '받을 수 있음'처럼 제목 앞에 '(확인 필요)'를 붙이지 않는다.
  * @param today 오늘 (YYYY-MM-DD). 기본값은 기기의 오늘 날짜
+ * @param confirmedIds 사용자가 '지원제도 확정'을 누른 제도 id
  */
 export function getSupportCalendarEvents(
   diagnosis: Diagnosis,
   extraInfo: SupportExtraInfo = {},
   today: string = todayString(),
   programs: readonly SupportProgram[] = SUPPORT_PROGRAMS,
+  confirmedIds: readonly string[] = [],
 ): SupportCalendarEvent[] {
-  const groups = matchAll(programs, diagnosis, extraInfo, today)
+  const groups = applyConfirmed(matchAll(programs, diagnosis, extraInfo, today), confirmedIds)
   return toCalendarEvents([...groups.eligible, ...groups.check], programs, diagnosis, today)
 }
 
