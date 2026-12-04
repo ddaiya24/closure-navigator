@@ -22,7 +22,7 @@ export function PageHero({ feature, eyebrow, title, lead, actions, children }: P
   return (
     <section className="page-hero">
       <div className="page-hero__arc" aria-hidden="true">
-        <FeatureSymbol feature={feature} tone="hero" />
+        <FeatureSymbol feature={feature} />
       </div>
       <div className="page-hero__inner">
         <div className="page-hero__text">

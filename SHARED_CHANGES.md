@@ -2,6 +2,11 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-05 · feature/support-confirm — 화면 머리 띠 기능 심볼을 홈 카드 아이콘과 같게
+- `src/components/shared/FeatureSymbol.tsx`: 6개 기능 심볼을 홈 기능 카드 아이콘(`src/components/landing/FeatureIcon.tsx`)이
+  멈춘 뒤 모양·색과 똑같이 다시 그림 (120×120 viewBox, 머리 띠에서는 144px). 움직임은 없음.
+  `tone` 속성을 없애고 `size` 속성(기본 144)을 둠 → `PageHero.tsx`에서 `tone="hero"` 제거
+
 ## 2026-12-03 · feature/motion — 공통 페이지 전환과 상호작용 효과
 - 새 파일 `src/app/template.tsx`: 페이지가 바뀔 때 본문만 0.35초 동안 12px 떠오르며 나타남 (사이드바 고정, 홈·대시보드 제외, 주소가 key)
 - `src/app/motion.css` 추가 규칙: `.motion-page`, 머리 띠(`.page-hero__*`·로드맵 `.rm-header`) 순차 등장, 모든 `button`·`.hero-button` 누름(scale 0.97)과
