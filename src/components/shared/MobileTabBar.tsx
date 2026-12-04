@@ -1,6 +1,6 @@
 'use client'
 
-import { Ellipsis, Settings } from 'lucide-react'
+import { Ellipsis, LogOut, Settings } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { isActiveNav } from '@/lib/shared/navigation'
@@ -15,7 +15,18 @@ const MORE_ITEMS = APP_MENU.filter((item) => item.mobile === 'more')
  * - 지금 화면이 '더보기' 안의 메뉴면 '더보기'를 선택 상태로 보여 준다
  * - 층: 캘린더의 저장 안내(z-index 10)보다 아래(z 9)라 그 안내를 가리지 않는다. 대화상자(<dialog>)는 늘 맨 위
  */
-export function MobileTabBar({ pathname, onUnavailable }: { pathname: string; onUnavailable: () => void }) {
+export function MobileTabBar({
+  pathname,
+  onUnavailable,
+  userLabel = null,
+  onLogout,
+}: {
+  pathname: string
+  onUnavailable: () => void
+  /** 로그인한 아이디 (있으면 '더보기'에 로그아웃, 2026-12-05) */
+  userLabel?: string | null
+  onLogout?: () => void
+}) {
   const [open, setOpen] = useState(false)
   const sheetId = useId()
   const rootRef = useRef<HTMLDivElement>(null)
@@ -77,6 +88,22 @@ export function MobileTabBar({ pathname, onUnavailable }: { pathname: string; on
                 설정
               </button>
             </li>
+            {userLabel && onLogout && (
+              <li className="col-span-2 border-t border-line pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false)
+                    onLogout()
+                  }}
+                  className="app-focus flex w-full items-center gap-3 rounded-[var(--radius-box)] px-3 py-3 text-sm font-medium text-ink hover:bg-surface"
+                >
+                  <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
+                  로그아웃
+                  <span className="ml-auto truncate text-ink-soft">{userLabel}</span>
+                </button>
+              </li>
+            )}
           </ul>
         </div>
       )}

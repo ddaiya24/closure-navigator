@@ -1,9 +1,10 @@
+import { Feather } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { FeatureSymbol, type FeatureKey } from './FeatureSymbol'
 
 interface PageHeroProps {
-  /** 그 화면이 어느 기능인지 — 오른쪽 상징 그림을 고른다 */
-  feature: FeatureKey
+  /** 그 화면이 어느 기능인지 — 오른쪽 상징 그림을 고른다. 기능 화면이 아니면(로그인 등) 비우고, 그때는 깃털 로고를 그린다 */
+  feature?: FeatureKey
   /** 제목 위 작은 알약 라벨 (예: '폐업 로드맵') */
   eyebrow: string
   title: ReactNode
@@ -22,7 +23,11 @@ export function PageHero({ feature, eyebrow, title, lead, actions, children }: P
   return (
     <section className="page-hero">
       <div className="page-hero__arc" aria-hidden="true">
-        <FeatureSymbol feature={feature} />
+        {feature ? (
+          <FeatureSymbol feature={feature} />
+        ) : (
+          <Feather size={112} strokeWidth={1.25} className="text-brand-200" aria-hidden="true" />
+        )}
       </div>
       <div className="page-hero__inner">
         <div className="page-hero__text">
