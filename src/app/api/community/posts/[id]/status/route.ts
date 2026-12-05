@@ -6,7 +6,7 @@ import { updateTradeStatus } from '@/lib/community/server/repository'
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(request, async () => {
     const { id } = await params
-    const user = await requireUser(request)
+    const user = await requireUser()
     const post = await updateTradeStatus(id, user.id, parseStatusBody(await readJson(request)))
     return Response.json(toApiPost(post) satisfies ApiPost)
   })

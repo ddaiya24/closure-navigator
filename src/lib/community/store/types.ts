@@ -1,4 +1,3 @@
-import type { DemoKey } from '../demoUsers'
 import type { Comment, Post, PostInput, User } from '../types'
 
 /**
@@ -9,13 +8,7 @@ import type { Comment, Post, PostInput, User } from '../types'
 
 export type StoreMode = 'local' | 'db'
 
-/**
- * 글·댓글을 쓰는 사람. demoKey는 DB 모드에서 서버에 보낼 체험 사용자 값.
- * 로그인한 계정이면 demoKey가 없다 (서버가 쿠키 세션으로 사용자를 정한다, 2026-12-05)
- */
-export interface Actor extends User {
-  demoKey?: DemoKey
-}
+export type Actor = User
 
 /** 물품 정리 기능에서 넘어온 판매글 (DB 모드에서 source·disposal_draft_id로 저장) */
 export interface PostOrigin {

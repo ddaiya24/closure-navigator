@@ -4,7 +4,7 @@ import type { PostInput } from '../types'
 import { createApiStore, fetchCommunitySession, NETWORK_ERROR_MESSAGE } from '../store/apiStore'
 import type { Actor } from '../store/types'
 
-const actor: Actor = { id: 'de000000-0000-4000-8000-00000000000a', name: '체험 사용자 A', demoKey: 'demo-a' }
+const actor: Actor = { id: 'de000000-0000-4000-8000-00000000000a', name: '테스트 계정' }
 const input: PostInput = { category: 'qa', title: '질문', body: '본문', images: [] }
 
 interface Call { url: string; method: string; headers: Headers; body: unknown }
@@ -35,11 +35,11 @@ async function failure(run: Promise<unknown>) {
 }
 
 describe('apiStore — 요청', () => {
-  it('글쓰기: 체험 사용자를 헤더로, 화면 값 그대로 보낸다 (작성자 값은 보내지 않음)', async () => {
+  it('글쓰기: 작성자 정보 없이 화면 값만 보내고 서버 로그인 세션을 사용한다', async () => {
     const { fetcher, calls } = fakeFetch(json({ id: 'p1' }, 201))
     await createApiStore(fetcher).createPost(actor, input)
     expect(calls[0]).toMatchObject({ url: '/api/community/posts', method: 'POST', body: { category: 'qa', title: '질문', body: '본문', images: [] } })
-    expect(calls[0].headers.get('x-demo-user')).toBe('demo-a')
+    expect(calls[0].headers.get('x-demo-user')).toBeNull()
     expect(calls[0].body).not.toHaveProperty('authorId')
   })
 
@@ -118,11 +118,11 @@ describe('apiStore — 오류 안내', () => {
 })
 
 describe('fetchCommunitySession', () => {
-  it('체험 사용자를 헤더로 보내고 모드를 돌려받는다', async () => {
+  it('로그인 세션 또는 로컬 모드를 돌려받는다', async () => {
     const { fetcher, calls } = fakeFetch(json({ mode: 'db', user: { id: actor.id, name: actor.name } }), json({ mode: 'local' }))
-    expect(await fetchCommunitySession('demo-a', fetcher)).toEqual({ mode: 'db', user: { id: actor.id, name: actor.name } })
-    expect(calls[0].headers.get('x-demo-user')).toBe('demo-a')
-    expect(await fetchCommunitySession(null, fetcher)).toEqual({ mode: 'local' })
+    expect(await fetchCommunitySession(fetcher)).toEqual({ mode: 'db', user: { id: actor.id, name: actor.name } })
+    expect(calls[0].headers.get('x-demo-user')).toBeNull()
+    expect(await fetchCommunitySession(fetcher)).toEqual({ mode: 'local' })
     expect(calls[1].headers.get('x-demo-user')).toBeNull()
   })
 })

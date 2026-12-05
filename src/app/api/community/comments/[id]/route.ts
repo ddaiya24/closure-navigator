@@ -5,7 +5,7 @@ import { deleteComment } from '@/lib/community/server/repository'
 export async function DELETE(request: Request, { params }: { params: Promise<{ id: string }> }) {
   return handle(request, async () => {
     const { id } = await params
-    const user = await requireUser(request)
+    const user = await requireUser()
     await deleteComment(id, user.id)
     return new Response(null, { status: 204 })
   })

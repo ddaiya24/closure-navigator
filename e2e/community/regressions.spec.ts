@@ -1,4 +1,11 @@
 import {test,expect} from '@playwright/test'
+
+test.beforeEach(async ({ page }, testInfo) => {
+  if (testInfo.title.startsWith('corrupt rows')) return
+  await page.goto('/community')
+  await expect(page.getByText('이 브라우저에 저장된 예시 게시글을 볼 수 있어요.')).toBeVisible()
+  test.skip(await page.getByLabel('체험 상태').count() === 0, '이 테스트는 개발 전용 로컬 체험 사용자를 사용합니다.')
+})
 const key='closure-navigator:community-preview:v1'
 const draftKey='closure-navigator:community-sale-draft:v1'
 async function draft(page:import('@playwright/test').Page){

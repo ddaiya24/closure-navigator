@@ -20,7 +20,7 @@ export async function GET(request: Request, { params }: Context) {
 export async function POST(request: Request, { params }: Context) {
   return handle(request, async () => {
     const { id } = await params
-    const user = await requireUser(request)
+    const user = await requireUser()
     const comment = await createComment({ postId: id, authorId: user.id, body: parseCommentBody(await readJson(request)) })
     return Response.json(toApiComment(comment) satisfies ApiComment, { status: 201 })
   })
