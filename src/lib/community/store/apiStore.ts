@@ -23,7 +23,7 @@ type Fetch = typeof fetch
 
 async function call<T>(fetcher: Fetch, path: string, init: RequestInit & { actor?: Actor | null }, failMessage: string): Promise<T> {
   const headers = new Headers(init.headers)
-  if (init.actor) headers.set(DEMO_USER_HEADER, init.actor.demoKey)
+  if (init.actor?.demoKey) headers.set(DEMO_USER_HEADER, init.actor.demoKey)
   if (init.body !== undefined) headers.set('content-type', 'application/json')
   let response: Response
   try {

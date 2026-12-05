@@ -12,9 +12,9 @@ describe('validateLoginId', () => {
   it('20자 초과는 거절', () => {
     expect(validateLoginId('a1'.repeat(11)).ok).toBe(false)
   })
-  it('영문만·숫자만은 거절', () => {
-    expect(validateLoginId('abcdefgh')).toMatchObject({ ok: false, message: '영문과 숫자를 둘 다 섞어 주세요.' })
-    expect(validateLoginId('12345678')).toMatchObject({ ok: false, message: '영문과 숫자를 둘 다 섞어 주세요.' })
+  it('영문만은 통과, 숫자만은 거절', () => {
+    expect(validateLoginId('CafeOwner')).toEqual({ ok: true, loginId: 'cafeowner' })
+    expect(validateLoginId('12345678')).toMatchObject({ ok: false, message: expect.stringContaining('숫자만으로는') })
   })
   it('한글·기호·공백은 거절', () => {
     expect(validateLoginId('카페cafe1234').ok).toBe(false)

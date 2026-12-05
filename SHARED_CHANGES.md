@@ -2,6 +2,12 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-05 · feature/auth — 아이디 규칙 변경, 커뮤니티를 로그인 계정과 연결
+- 아이디 규칙: 영문 또는 영문·숫자 8~20자 (영문만 가능, 숫자만은 불가)
+- 커뮤니티(사용자 요청): `currentUser.ts`의 `getCurrentUser`가 로그인 세션을 먼저 본다 (로그인했으면 체험 사용자 헤더 무시).
+  `/api/community/session`이 `account: true`를 돌려주면 화면은 체험 상태 선택 대신 '내 아이디로 참여 중'을 보여 준다.
+  `Actor.demoKey`는 선택 항목. 로그인하지 않았으면 예전처럼 체험 사용자 A/B
+
 ## 2026-12-05 · feature/auth — 로그인(아이디)과 계정 저장(Neon DB)
 - 새 기능 폴더: `src/lib/auth`(아이디 규칙·동기화 키·서버 세션/DB), `src/components/auth`(로그인 화면·AccountSync·로그아웃),
   `src/app/login`, `src/app/api/auth/{check-id,signup,login,logout,session,data}`, `scripts/auth/migrate.mjs` (자세히: `src/components/auth/README.md`)

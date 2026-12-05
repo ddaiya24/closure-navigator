@@ -1,4 +1,5 @@
 import 'server-only'
+import { getSessionUser } from '@/lib/auth/server/session'
 import { requireDb } from '@/lib/shared/db/client'
 import { DEMO_USERS, DEMO_USER_HEADER, isDemoKey, type DemoKey } from '../demoUsers'
 
@@ -16,6 +17,8 @@ export interface CurrentUser {
   /** users.id (uuid) */
   id: string
   name: string
+  /** 로그인한 계정이면 true, 체험 사용자면 false (2026-12-05) */
+  account: boolean
 }
 
 export { DEMO_USER_HEADER }
@@ -36,7 +39,7 @@ function resolveDemoUser(key: DemoKey): Promise<CurrentUser> {
         ;[row] = await find()
       }
       if (!row) throw new Error(`체험 사용자(${demo.name})를 만들지 못했습니다.`)
-      return { id: String(row.id), name: String(row.nickname) }
+      return { id: String(row.id), name: String(row.nickname), account: false }
     })().catch((error: unknown) => {
       resolved.delete(key) // 다음 요청에서 다시 시도
       throw error
@@ -46,8 +49,13 @@ function resolveDemoUser(key: DemoKey): Promise<CurrentUser> {
   return pending
 }
 
-/** 로그인(체험 사용자 선택)하지 않았으면 null */
+/**
+ * 로그인했으면 그 계정 (2026-12-05, 공통 로그인 연결: 쿠키 세션으로 서버가 확인 — 이때 체험 사용자 헤더는 무시한다).
+ * 로그인하지 않았으면 체험 사용자(x-demo-user), 그것도 없으면 null
+ */
 export async function getCurrentUser(request: Request): Promise<CurrentUser | null> {
+  const account = await getSessionUser()
+  if (account) return { id: account.id, name: account.loginId, account: true }
   const key = request.headers.get(DEMO_USER_HEADER)
   if (!isDemoKey(key)) return null
   return resolveDemoUser(key)
