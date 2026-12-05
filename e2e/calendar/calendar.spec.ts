@@ -1,5 +1,10 @@
 import { test,expect } from '@playwright/test'
 
+test.beforeEach(async ({ request }) => {
+  const response = await request.get('/calendar/integration-test')
+  test.skip(response.status() === 404, '이 테스트는 개발 전용 연동 화면을 사용합니다.')
+})
+
 test('React calendar CRUD, importance, D-day, reload and two-page synchronization',async({page,context})=>{
   const errors:string[]=[];page.on('pageerror',error=>errors.push(error.message))
   await page.goto('/calendar')

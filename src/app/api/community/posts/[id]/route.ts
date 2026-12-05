@@ -28,7 +28,7 @@ export async function GET(request: Request, { params }: Context) {
 export async function PATCH(request: Request, { params }: Context) {
   return handle(request, async () => {
     const { id } = await params
-    const user = await requireUser(request)
+    const user = await requireUser()
     const { changes, category } = parseUpdateBody(await readJson(request))
     if (category !== undefined) {
       const current = await getPost(id)
@@ -42,7 +42,7 @@ export async function PATCH(request: Request, { params }: Context) {
 export async function DELETE(request: Request, { params }: Context) {
   return handle(request, async () => {
     const { id } = await params
-    const user = await requireUser(request)
+    const user = await requireUser()
     await deletePost(id, user.id)
     return new Response(null, { status: 204 })
   })

@@ -1,12 +1,11 @@
-import { DEMO_USER_HEADER } from '../demoUsers'
 import { CommunityError } from '../types'
 import type { Comment, Post, PostInput } from '../types'
 import { LIMITS } from '../db/schema'
-import type { Actor, CommunitySession, CommunityStore, PostDetailData, PostOrigin } from './types'
+import type { CommunitySession, CommunityStore, PostDetailData, PostOrigin } from './types'
 
 /**
  * DB 모드 저장소 — 서버 API(/api/community/*)를 부른다 (2026-12-03).
- * - 체험 사용자는 x-demo-user 헤더로 보낸다 (서버의 getCurrentUser가 작성자를 정한다)
+ * - 서버가 로그인 세션 쿠키로 작성자를 확인한다
  * - 오류 문장: 400·401·403·404·429는 서버가 준 이유 그대로, 서버 오류(5xx)는 동작별 안내, 네트워크 오류는 연결 확인 안내
  * - 글·댓글을 바꾸면 구독자에게 알리고, 창으로 돌아오면(focus) 다시 읽게 알린다 (다른 사용자의 글 반영)
  */
@@ -21,9 +20,8 @@ const LIMITS_IMAGES = 1
 
 type Fetch = typeof fetch
 
-async function call<T>(fetcher: Fetch, path: string, init: RequestInit & { actor?: Actor | null }, failMessage: string): Promise<T> {
+async function call<T>(fetcher: Fetch, path: string, init: RequestInit, failMessage: string): Promise<T> {
   const headers = new Headers(init.headers)
-  if (init.actor?.demoKey) headers.set(DEMO_USER_HEADER, init.actor.demoKey)
   if (init.body !== undefined) headers.set('content-type', 'application/json')
   let response: Response
   try {
@@ -45,10 +43,8 @@ async function call<T>(fetcher: Fetch, path: string, init: RequestInit & { actor
   return data as T
 }
 
-/** 화면의 체험 사용자 값으로 지금 모드와 사용자(DB 모드면 users.id)를 서버에 묻는다 */
-export async function fetchCommunitySession(demoKey: string | null, fetcher: Fetch = fetch): Promise<CommunitySession> {
-  const headers: HeadersInit = demoKey ? { [DEMO_USER_HEADER]: demoKey } : {}
-  return call<CommunitySession>(fetcher, `${BASE}/session`, { headers }, '커뮤니티에 연결하지 못했어요. 잠시 후 새로고침해 주세요.')
+export function fetchCommunitySession(fetcher: Fetch = fetch): Promise<CommunitySession> {
+  return call<CommunitySession>(fetcher, `${BASE}/session`, {}, '커뮤니티에 연결하지 못했어요. 잠시 후 새로고침해 주세요.')
 }
 
 export function createApiStore(fetcher: Fetch = fetch): CommunityStore {
@@ -84,33 +80,33 @@ export function createApiStore(fetcher: Fetch = fetch): CommunityStore {
       return call<PostDetailData>(fetcher, `${BASE}/posts/${encodeURIComponent(id)}${query}`, {}, '글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.')
     },
 
-    async createPost(actor, input, origin?: PostOrigin) {
+    async createPost(_actor, input, origin?: PostOrigin) {
       const payload = JSON.parse(body(input)) as Record<string, unknown>
       if (origin) Object.assign(payload, { source: origin.source, ...(origin.disposalDraftId ? { disposalDraftId: origin.disposalDraftId } : {}) })
-      const post = await call<Post>(fetcher, `${BASE}/posts`, { method: 'POST', actor, body: JSON.stringify(payload) }, '글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
+      const post = await call<Post>(fetcher, `${BASE}/posts`, { method: 'POST', body: JSON.stringify(payload) }, '글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
       notify()
       return post
     },
 
-    async updatePost(actor, id, input) {
-      const post = await call<Post>(fetcher, `${BASE}/posts/${encodeURIComponent(id)}`, { method: 'PATCH', actor, body: body(input) }, '글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
+    async updatePost(_actor, id, input) {
+      const post = await call<Post>(fetcher, `${BASE}/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: body(input) }, '글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
       notify()
       return post
     },
 
-    async deletePost(actor, id) {
-      await call<void>(fetcher, `${BASE}/posts/${encodeURIComponent(id)}`, { method: 'DELETE', actor }, '글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.')
+    async deletePost(_actor, id) {
+      await call<void>(fetcher, `${BASE}/posts/${encodeURIComponent(id)}`, { method: 'DELETE' }, '글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.')
       notify()
     },
 
-    async closePost(actor, id) {
-      const post = await call<Post>(fetcher, `${BASE}/posts/${encodeURIComponent(id)}/status`, { method: 'PATCH', actor, body: JSON.stringify({ status: 'done' }) }, '거래 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.')
+    async closePost(_actor, id) {
+      const post = await call<Post>(fetcher, `${BASE}/posts/${encodeURIComponent(id)}/status`, { method: 'PATCH', body: JSON.stringify({ status: 'done' }) }, '거래 상태를 바꾸지 못했어요. 잠시 후 다시 시도해 주세요.')
       notify()
       return post
     },
 
-    async createComment(actor, postId, text) {
-      const comment = await call<Comment>(fetcher, `${BASE}/posts/${encodeURIComponent(postId)}/comments`, { method: 'POST', actor, body: JSON.stringify({ body: text }) }, '댓글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
+    async createComment(_actor, postId, text) {
+      const comment = await call<Comment>(fetcher, `${BASE}/posts/${encodeURIComponent(postId)}/comments`, { method: 'POST', body: JSON.stringify({ body: text }) }, '댓글을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.')
       notify()
       return comment
     },

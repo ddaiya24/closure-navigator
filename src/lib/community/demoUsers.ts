@@ -11,9 +11,6 @@ export const DEMO_USERS = {
 
 export type DemoKey = keyof typeof DEMO_USERS
 
-/** 요청 헤더 이름 — 화면이 고른 체험 사용자를 서버에 알린다 */
-export const DEMO_USER_HEADER = 'x-demo-user'
-
 export function isDemoKey(value: unknown): value is DemoKey {
   return value === 'demo-a' || value === 'demo-b'
 }

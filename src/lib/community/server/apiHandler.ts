@@ -2,13 +2,13 @@ import 'server-only'
 import { DbNotConfiguredError, isDbConfigured } from '@/lib/shared/db/client'
 import { CommunityError } from '../types'
 import { CommunityValidationError } from '../db/validation'
-import { getCurrentUser, type CurrentUser } from './currentUser'
+import { getCurrentUser } from './currentUser'
 import { PostRateLimitError } from './repository'
 
 /**
  * 커뮤니티 API 라우트 공통 처리 (서버 전용, 2026-12-03).
  * 응답 형식: 성공은 JSON, 실패는 { error: 사용자에게 보일 문장, issues?: [{ field, message }] }
- * - 400 검증 실패(issues에 항목별 이유) · 401 체험 사용자 미선택 · 403 남의 글·댓글 · 404 없는 글
+ * - 400 검증 실패(issues에 항목별 이유) · 401 로그인 필요 · 403 남의 글·댓글 · 404 없는 글
  * - 413 본문이 너무 큼 · 429 글을 너무 자주 올림(Retry-After 헤더) · 503 DB 미설정(mode: 'local' → 화면은 로컬 체험 모드)
  * - 그 밖의 오류(쿼리·연결 오류 등)는 서버 로그에만 남기고 화면에는 일반 문장만 보낸다
  */
@@ -32,10 +32,10 @@ export async function readJson(request: Request): Promise<unknown> {
   }
 }
 
-/** 로그인(체험 사용자 선택)이 필요한 동작 */
-export async function requireUser(request: Request): Promise<CurrentUser> {
-  const user = await getCurrentUser(request)
-  if (!user) throw new CommunityError('로그인이 필요합니다. 화면 위에서 체험 사용자를 선택해주세요.', 401)
+/** 로그인한 계정만 커뮤니티 데이터를 변경할 수 있다. */
+export async function requireUser() {
+  const user = await getCurrentUser()
+  if (!user) throw new CommunityError('로그인 후 이용해 주세요.', 401)
   return user
 }
 

@@ -1,4 +1,10 @@
 import {test,expect} from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.goto('/community')
+  await expect(page.getByText('이 브라우저에 저장된 예시 게시글을 볼 수 있어요.')).toBeVisible()
+  test.skip(await page.getByLabel('체험 상태').count() === 0, '이 테스트는 개발 전용 로컬 체험 사용자를 사용합니다.')
+})
 test('write, filter, body search, detail, Q&A answer, owner edit/delete and trade close',async({page})=>{
  const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message))
  await page.goto('/community');await page.getByRole('link',{name:'글쓰기'}).click();await expect(page.getByRole('button',{name:'등록',exact:true})).toBeDisabled()
