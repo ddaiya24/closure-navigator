@@ -7,7 +7,6 @@ import { AccountSync } from '@/components/auth/AccountSync'
 import { useAuthSession } from '@/components/auth/authSession'
 import { logout } from '@/components/auth/logout'
 import { ROUTES } from '@/lib/shared/routes'
-import { UNAVAILABLE_MESSAGE } from './appMenu'
 import { AppToastContext } from './hooks/useAppToast'
 import { useToast } from './hooks/useToast'
 import { MobileTabBar } from './MobileTabBar'
@@ -27,7 +26,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toast = useToast()
   // 홈과 로그인 화면은 메뉴 없이 (로그인 전 화면, 2026-12-05)
   const withNav = pathname !== ROUTES.home && pathname !== ROUTES.login
-  const showUnavailable = () => toast.show(UNAVAILABLE_MESSAGE)
   const router = useRouter()
   const auth = useAuthSession()
   const user = auth.status === 'ready' ? auth.user : null
@@ -45,9 +43,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     <AppToastContext.Provider value={toast.show}>
       {withNav ? (
         <>
-          <Sidebar pathname={pathname} onUnavailable={showUnavailable} userLabel={user?.loginId ?? null} onLogout={onLogout} />
+          <Sidebar pathname={pathname} userLabel={user?.loginId ?? null} onLogout={onLogout} />
           <div className="pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-[92px]">{children}</div>
-          <MobileTabBar pathname={pathname} onUnavailable={showUnavailable} userLabel={user?.loginId ?? null} onLogout={onLogout} />
+          <MobileTabBar pathname={pathname} userLabel={user?.loginId ?? null} onLogout={onLogout} />
         </>
       ) : (
         children

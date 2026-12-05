@@ -1,6 +1,6 @@
 'use client'
 
-import { Feather, LogOut, Settings } from 'lucide-react'
+import { Feather, LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { isActiveNav } from '@/lib/shared/navigation'
 import { ROUTES } from '@/lib/shared/routes'
@@ -17,12 +17,10 @@ import { useSlidingIndicator } from './motion'
  */
 export function Sidebar({
   pathname,
-  onUnavailable,
   userLabel = null,
   onLogout,
 }: {
   pathname: string
-  onUnavailable: () => void
   /** 로그인한 아이디 (로그인하지 않았으면 null → 로그아웃 버튼 없음, 2026-12-05) */
   userLabel?: string | null
   onLogout?: () => void
@@ -89,7 +87,7 @@ export function Sidebar({
           aria-label={`로그아웃 (${userLabel})`}
           title={`${userLabel} · 로그아웃`}
           onClick={onLogout}
-          className="app-focus group mb-3 flex flex-col items-center gap-1 rounded-[var(--radius-box)] text-ink-soft hover:text-brand-700"
+          className="app-focus group flex flex-col items-center gap-1 rounded-[var(--radius-box)] text-ink-soft hover:text-brand-700"
         >
           <span className="flex size-10 items-center justify-center rounded-full transition-colors group-hover:bg-brand-50">
             <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
@@ -97,18 +95,6 @@ export function Sidebar({
           <span className="text-[11px] leading-tight font-medium">로그아웃</span>
         </button>
       )}
-      <button
-        type="button"
-        aria-label="설정"
-        title="설정"
-        onClick={onUnavailable}
-        className="app-focus group flex flex-col items-center gap-1 rounded-[var(--radius-box)] text-ink-soft hover:text-brand-700"
-      >
-        <span className="flex size-10 items-center justify-center rounded-full transition-colors group-hover:bg-brand-50">
-          <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        <span className="text-[11px] leading-tight font-medium">설정</span>
-      </button>
     </aside>
   )
 }
