@@ -1,4 +1,4 @@
-import { CalendarPlus, ChevronDown, ClipboardCheck, Scale } from 'lucide-react'
+import { ClipboardCheck, Scale } from 'lucide-react'
 import type { FinanceController } from './hooks/useFinance'
 import { TaxChecklist } from './TaxChecklist'
 import { Card } from './ui/Card'
@@ -7,7 +7,7 @@ import { RevealGroup } from '@/components/shared/motion'
 const TAX_TYPE_LABEL = { general: '일반과세자', simplified: '간이과세자', exempt: '면세사업자', unknown: '과세유형 모름' } as const
 
 export function TaxGuide({ finance }: { finance: FinanceController }) {
-  const { taxFilings, calendarEvents, state, actions } = finance
+  const { taxFilings, state, actions } = finance
   const { profile, checklist } = state
   const doneCount = taxFilings.filter((f) => checklist[f.id]).length
   const progress = taxFilings.length ? doneCount / taxFilings.length : 0
@@ -39,19 +39,6 @@ export function TaxGuide({ finance }: { finance: FinanceController }) {
       </div>
 
       <TaxChecklist filings={taxFilings} checklist={checklist} onToggle={actions.toggleChecklist} />
-
-      <details className="group rounded-[var(--radius-card)] border border-line bg-card p-5">
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-ink">
-          <span className="flex items-center gap-2">
-            <CalendarPlus size={16} className="text-brand-600" /> 캘린더 연동 데이터 미리보기
-          </span>
-          <ChevronDown size={16} className="text-ink-muted transition-transform group-open:rotate-180" />
-        </summary>
-        <p className="mt-2 text-xs text-ink-muted">캘린더 모듈에 전달되는 CalendarEvent[] 형식이에요. (날짜를 단정할 수 없는 일정은 date: null)</p>
-        <pre className="mt-3 max-h-72 overflow-auto rounded-xl bg-brand-900 p-4 text-xs leading-relaxed text-brand-100">
-          {JSON.stringify(calendarEvents, null, 2)}
-        </pre>
-      </details>
     </RevealGroup>
   )
 }
