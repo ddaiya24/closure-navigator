@@ -2,6 +2,38 @@
 
 `src/shared`를 수정할 때마다 아래에 날짜·브랜치·변경 내용을 추가한다. (최신 항목이 위)
 
+## 2026-12-05 · feature/auth — 아이디 규칙 변경, 커뮤니티를 로그인 계정과 연결
+- 아이디 규칙: 영문 또는 영문·숫자 8~20자 (영문만 가능, 숫자만은 불가)
+- 커뮤니티(사용자 요청): `currentUser.ts`의 `getCurrentUser`가 로그인 세션을 먼저 본다 (로그인했으면 체험 사용자 헤더 무시).
+  `/api/community/session`이 `account: true`를 돌려주면 화면은 체험 상태 선택 대신 '내 아이디로 참여 중'을 보여 준다.
+  `Actor.demoKey`는 선택 항목. 로그인하지 않았으면 예전처럼 체험 사용자 A/B
+
+## 2026-12-05 · feature/auth — 로그인(아이디)과 계정 저장(Neon DB)
+- 새 기능 폴더: `src/lib/auth`(아이디 규칙·동기화 키·서버 세션/DB), `src/components/auth`(로그인 화면·AccountSync·로그아웃),
+  `src/app/login`, `src/app/api/auth/{check-id,signup,login,logout,session,data}`, `scripts/auth/migrate.mjs` (자세히: `src/components/auth/README.md`)
+- DB(Neon): `users.login_id` 열 + `lower(login_id)` 고유 색인, 새 테이블 `auth_sessions`·`user_data` (기존 행·커뮤니티 테이블은 그대로)
+- `src/lib/shared/routes.ts`: `ROUTES.login = '/login'`
+- `src/app/page.tsx`: '내 폐업 계획 시작하기'가 `/dashboard` 대신 `/login`으로 (로그인했으면 /login이 대시보드로 보냄)
+- `src/components/shared/AppShell.tsx`: `/login`도 메뉴 없이, 모든 페이지에 `<AccountSync />`, 로그아웃 처리(토스트 안내)
+- `Sidebar.tsx`·`MobileTabBar.tsx`: 로그인했을 때만 로그아웃 버튼 (`userLabel`·`onLogout` 속성, 없으면 이전과 같음)
+- `PageHero.tsx`: `feature`를 선택 항목으로 — 비우면 오른쪽 원에 깃털 로고 (로그인 화면)
+- 각 기능의 저장 방식은 그대로다. 새 저장 키를 계정에 저장하려면 `src/lib/auth/syncKeys.ts`의 `SYNCED_KEYS`에 더한다
+
+## 2026-12-05 · feature/support-confirm — 머리 띠 겹침, 데모 초기화, 지원제도 → 재무·대시보드 연동
+- `src/app/globals.css` (`.page-hero`): 좁은 화면(≤640px)과 태블릿 폭에서 상징 그림이 설명·버튼과 겹치던 문제 수정
+  - `.page-hero`에 `container-type: inline-size`, `.page-hero__text`·`.page-hero__actions`에 머리 띠 폭(cqw) 기준 오른쪽 여백
+    (본문 폭 1120px 바깥 여백이 충분한 넓은 화면에서는 0)
+  - ≤640px: 원 176px·그림 72px(scale 0.5)로 오른쪽 아래 구석에, 설명·버튼만 오른쪽 76px 비움 (제목은 전체 폭)
+- `src/lib/shared/demo/loadDemoScenario.ts`: '가상 사례 불러오기' 때 지원제도 확정 기록(`closure-navigator:support-confirmed:v1`)도 지움
+- `src/app/finance/page.tsx`: `FinancePage` 대신 `FinanceWithSupport`(@/components/support)를 그림 → 확정된 지원제도 예상 금액이
+  재무의 `subsidies`(지급 확정)로 들어가 남는 돈에 더해짐 (재무 담당 동의, 사용자 결정). 재무 `IntegrationPanel.tsx`에 안내 문구 추가
+- 대시보드 `useFinanceSnapshot(subsidies)`·`DashboardPage.tsx`: 예상 정산 잔액도 같은 지원금으로 계산 (재무 화면과 같은 값)
+
+## 2026-12-05 · feature/support-confirm — 화면 머리 띠 기능 심볼을 홈 카드 아이콘과 같게
+- `src/components/shared/FeatureSymbol.tsx`: 6개 기능 심볼을 홈 기능 카드 아이콘(`src/components/landing/FeatureIcon.tsx`)이
+  멈춘 뒤 모양·색과 똑같이 다시 그림 (120×120 viewBox, 머리 띠에서는 144px). 움직임은 없음.
+  `tone` 속성을 없애고 `size` 속성(기본 144)을 둠 → `PageHero.tsx`에서 `tone="hero"` 제거
+
 ## 2026-12-03 · feature/motion — 공통 페이지 전환과 상호작용 효과
 - 새 파일 `src/app/template.tsx`: 페이지가 바뀔 때 본문만 0.35초 동안 12px 떠오르며 나타남 (사이드바 고정, 홈·대시보드 제외, 주소가 key)
 - `src/app/motion.css` 추가 규칙: `.motion-page`, 머리 띠(`.page-hero__*`·로드맵 `.rm-header`) 순차 등장, 모든 `button`·`.hero-button` 누름(scale 0.97)과

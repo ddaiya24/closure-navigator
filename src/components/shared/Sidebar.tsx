@@ -1,6 +1,6 @@
 'use client'
 
-import { Feather, Settings } from 'lucide-react'
+import { Feather, LogOut } from 'lucide-react'
 import Link from 'next/link'
 import { isActiveNav } from '@/lib/shared/navigation'
 import { ROUTES } from '@/lib/shared/routes'
@@ -15,7 +15,16 @@ import { useSlidingIndicator } from './motion'
  *   초록 원은 하나만 그려 다른 메뉴로 갈 때 0.3초 동안 미끄러진다 (2026-12-03, 스크립트 전에는 메뉴마다 원래 원)
  * - 메뉴 이름이 아이콘 아래 늘 보이고, 마우스를 올리면 같은 이름이 말풍선(title)으로도 뜬다
  */
-export function Sidebar({ pathname, onUnavailable }: { pathname: string; onUnavailable: () => void }) {
+export function Sidebar({
+  pathname,
+  userLabel = null,
+  onLogout,
+}: {
+  pathname: string
+  /** 로그인한 아이디 (로그인하지 않았으면 null → 로그아웃 버튼 없음, 2026-12-05) */
+  userLabel?: string | null
+  onLogout?: () => void
+}) {
   const activeHref = APP_MENU.find(({ href }) => isActiveNav(pathname, href))?.href ?? ''
   const navRef = useSlidingIndicator<HTMLElement>([activeHref])
   return (
@@ -72,18 +81,20 @@ export function Sidebar({ pathname, onUnavailable }: { pathname: string; onUnava
         </ul>
       </nav>
 
-      <button
-        type="button"
-        aria-label="설정"
-        title="설정"
-        onClick={onUnavailable}
-        className="app-focus group flex flex-col items-center gap-1 rounded-[var(--radius-box)] text-ink-soft hover:text-brand-700"
-      >
-        <span className="flex size-10 items-center justify-center rounded-full transition-colors group-hover:bg-brand-50">
-          <Settings size={20} strokeWidth={1.75} aria-hidden="true" />
-        </span>
-        <span className="text-[11px] leading-tight font-medium">설정</span>
-      </button>
+      {userLabel && onLogout && (
+        <button
+          type="button"
+          aria-label={`로그아웃 (${userLabel})`}
+          title={`${userLabel} · 로그아웃`}
+          onClick={onLogout}
+          className="app-focus group flex flex-col items-center gap-1 rounded-[var(--radius-box)] text-ink-soft hover:text-brand-700"
+        >
+          <span className="flex size-10 items-center justify-center rounded-full transition-colors group-hover:bg-brand-50">
+            <LogOut size={20} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+          <span className="text-[11px] leading-tight font-medium">로그아웃</span>
+        </button>
+      )}
     </aside>
   )
 }

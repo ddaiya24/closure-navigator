@@ -104,7 +104,11 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
             )}
           </div>
           {integrations.subsidies.length === 0 ? (
-            <p className="text-xs text-ink-muted">연동된 지원제도가 없어요.</p>
+            <p className="text-xs text-ink-muted">
+              {externalIntegrations.subsidies
+                ? '지원제도 화면에서 확정한 지원제도가 없어요. 확정하면 여기에 지급 확정 금액으로 들어와요.'
+                : '연동된 지원제도가 없어요.'}
+            </p>
           ) : (
             <>
               <ul className="divide-y divide-line text-[13px]">
@@ -125,6 +129,13 @@ export function IntegrationPanel({ finance }: { finance: FinanceController }) {
                 <br />
                 신청 가능·심사 중 {formatMoney(subsidy.potential, unit)}은 현금으로 합산하지 않아요. 수령액이 이미 보유 현금에
                 포함되어 있다면 중복되지 않도록 주의해 주세요.
+                {/* 지원제도 화면에서 넘어온 금액 안내 (2026-12-05) */}
+                {externalIntegrations.subsidies && (
+                  <>
+                    <br />
+                    지원제도 화면에서 확정한 지원제도예요. 공고의 최대 금액 기준이라 실제 받는 금액은 더 적을 수 있어요.
+                  </>
+                )}
               </p>
             </>
           )}

@@ -215,3 +215,13 @@ export interface PriceEstimate {
 - `npm run build` — 타입 검사 + 프로덕션 빌드, `npm run typecheck`, `npm run lint`
 - `npm test` — 테스트 1회 실행 (`npm run test:watch`로 감시 모드)
 - 커밋 전에 `npm run typecheck`, `npm test`, `npm run build`가 통과하는지 확인한다.
+
+## 폐업 내비게이터 — 로그인·계정 저장 (`feature/auth`, 2026-12-05)
+
+- 홈 '내 폐업 계획 시작하기' → `/login` (회원가입: 영문 또는 영문·숫자 8~20자 아이디(숫자만 불가), 로그인: 아이디만 — 비밀번호 없음, 체험용)
+- 폴더: `src/lib/auth`(규칙·동기화 키, `server/`는 DB·세션 전용), `src/components/auth`, `src/app/login`, `src/app/api/auth`, `scripts/auth`
+- 각 기능은 localStorage에 그대로 저장하고, `AccountSync`가 `SYNCED_KEYS`의 값을 Neon `user_data`에 맞춘다.
+  **새 저장 키를 계정에 저장하려면 `src/lib/auth/syncKeys.ts`의 `SYNCED_KEYS`에 더한다**
+- 세션은 httpOnly 쿠키 `fc_session`(DB에는 SHA-256만). 사용자는 항상 서버에서 세션으로 정하고 요청 본문의 사용자 값은 믿지 않는다
+- 자세한 내용: `src/components/auth/README.md`
+

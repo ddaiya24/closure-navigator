@@ -20,7 +20,7 @@ import {
 import { daysBetween, todayString } from '@/lib/shared/deadline'
 import type { Diagnosis } from '@/lib/shared/diagnosis'
 import { ROUTES } from '@/lib/shared/routes'
-import type { StructuredProgramEntry } from '@/lib/support'
+import { toSubsidyRecords, type StructuredProgramEntry } from '@/lib/support'
 import { CommunityCard, DisposalCard, ScheduleCard } from './ActivityCards'
 import { DashboardSkeleton } from './DashboardSkeleton'
 import {
@@ -50,7 +50,9 @@ export function DashboardPage({ structured }: { structured?: readonly Structured
   const hydrated = useHydrated()
   const { diagnosis } = useDiagnosis()
   const support = useSupportOverview(structured)
-  const finance = useFinanceSnapshot()
+  // 재무 화면과 같게: '확정된 지원제도' 예상 금액을 지급 확정 지원금으로 넣어 계산한다 (2026-12-05)
+  const subsidies = useMemo(() => (support.estimate ? toSubsidyRecords(support.estimate) : undefined), [support.estimate])
+  const finance = useFinanceSnapshot(subsidies)
   const personal = usePersonalSchedules()
   const disposalSession = useDisposalSession()
   const posts = useRecentPosts(RECENT_POST_LIMIT)

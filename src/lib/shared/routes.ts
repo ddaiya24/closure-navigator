@@ -5,6 +5,8 @@
  */
 export const ROUTES = {
   home: '/',
+  // 로그인·회원가입 (2026-12-05). 홈의 '내 폐업 계획 시작하기'가 여기로 온다
+  login: '/login',
   // 기능 전체 현황을 한 화면에 모은 대시보드 (2026-11-30)
   dashboard: '/dashboard',
   roadmap: '/roadmap',

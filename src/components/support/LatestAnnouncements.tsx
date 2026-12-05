@@ -24,6 +24,7 @@ function period(a: Announcement): string {
 }
 
 const VERDICT_TEXT = { eligible: '받을 수 있음', check: '확인 필요', ineligible: '해당 없음' } as const
+const CONFIRMED_TEXT = '확정됨'
 
 interface LatestAnnouncementsProps {
   today: string
@@ -125,7 +126,7 @@ function AnnouncementVerdict({ program, match }: { program?: SupportProgram; mat
   return (
     <div className="sp-announcement__verdict">
       <p className="sp-program__meta">
-        <span className={`sp-tag sp-tag--${match.verdict}`}>{VERDICT_TEXT[match.verdict]}</span>
+        <span className={`sp-tag sp-tag--${match.verdict}`}>{match.confirmedByUser ? CONFIRMED_TEXT : VERDICT_TEXT[match.verdict]}</span>
         {program.origin === 'ai-structured' && <span className="sp-tag sp-tag--review">자동 정리</span>}
         {program.origin === 'manual' && <span className="sp-muted sp-small">{program.name}</span>}
       </p>

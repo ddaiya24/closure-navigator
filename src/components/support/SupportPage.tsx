@@ -10,6 +10,7 @@ import type { ProgramMatch, SupportProgram } from '@/lib/support/data/types'
 import { estimateMatches, type SupportEstimate } from '@/lib/support/logic/estimate'
 import { planExtraQuestions } from '@/lib/support/logic/extraQuestions'
 import { formatWon } from '@/lib/support/logic/format'
+import { applyConfirmed } from '@/lib/support/logic/confirmed'
 import { getRecruitStatus, matchAll } from '@/lib/support/logic/match'
 import type { StructuredProgramEntry } from '@/lib/support/logic/structuredPrograms'
 import { ExtraQuestions } from './ExtraQuestions'
@@ -17,6 +18,7 @@ import { LatestAnnouncements } from './LatestAnnouncements'
 import { ProgramCard } from './ProgramCard'
 import { useHydrated } from './hooks/useHydrated'
 import { useSupportChecklist } from './hooks/useSupportChecklist'
+import { useSupportConfirmed } from './hooks/useSupportConfirmed'
 import { useSupportExtraInfo } from './hooks/useSupportExtraInfo'
 import { useSupportPrograms } from './hooks/useSupportPrograms'
 import { useSyncSupportExports } from './hooks/useSyncSupportExports'
@@ -63,18 +65,20 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
   const { diagnosis } = useDiagnosis()
   const { extraInfo, update } = useSupportExtraInfo()
   const { checklist, toggle } = useSupportChecklist()
+  const { confirmed, setConfirmed } = useSupportConfirmed()
   const today = todayString()
   const { programs, latestLinks, announcementPrograms } = useSupportPrograms(structured)
   const programsById = useMemo(() => new Map<string, SupportProgram>(programs.map((p) => [p.id, p])), [programs])
 
+  // 사용자가 '지원제도 확정'을 누른 제도는 '확인 필요'에서 '확정된 지원제도'(eligible)로 옮긴다
   const groups = useMemo(
-    () => (diagnosis ? matchAll(programs, diagnosis, extraInfo, today) : null),
-    [programs, diagnosis, extraInfo, today],
+    () => (diagnosis ? applyConfirmed(matchAll(programs, diagnosis, extraInfo, today), confirmed) : null),
+    [programs, diagnosis, extraInfo, today, confirmed],
   )
   const plan = useMemo(() => (groups ? planExtraQuestions(groups.check, extraInfo) : null), [groups, extraInfo])
   const closedCount = programs.filter((p) => getRecruitStatus(p, today) === 'closed').length
 
-  /** 예상 수령액: 받을 수 있는 지원만 / 확인 필요까지 포함 */
+  /** 예상 수령액: 확정된 지원만 / 확인 필요까지 포함 */
   const estimates = useMemo(
     () =>
       diagnosis && groups
@@ -87,7 +91,7 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
   )
 
   // 재무 시뮬레이터·캘린더가 읽는 사본(예상 수령액, 신청 마감일)을 갱신한다
-  useSyncSupportExports(diagnosis, extraInfo, programs)
+  useSyncSupportExports(diagnosis, extraInfo, programs, confirmed)
 
   if (!diagnosis || !groups || !plan || !estimates) {
     return (
@@ -116,6 +120,7 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
           latestLinks={latestLinks[program.id] ?? []}
           checked={checklist[program.id] ?? []}
           onToggleDocument={(item) => toggle(program.id, item)}
+          onConfirmChange={(value) => setConfirmed(program.id, value)}
         />
       )
     })
@@ -125,7 +130,7 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
       <section className="sp-card sp-summary" aria-label="요약">
         <div className="sp-summary__counts">
           <p className="sp-count sp-count--eligible">
-            <span className="sp-count__label">받을 수 있는 지원</span>
+            <span className="sp-count__label">확정된 지원제도</span>
             <span className="sp-count__value">
               <CountUp value={groups.eligible.length} countKey="support.eligible" format={(n) => `${n}개`} />
             </span>
@@ -146,7 +151,11 @@ function SupportResults({ structured }: { structured?: readonly StructuredProgra
 
       <ExtraQuestions plan={plan} extraInfo={extraInfo} onChange={update} />
 
-      <ResultGroup id="eligible" title="받을 수 있음" empty="조건을 모두 만족하는 지원은 아직 없어요.">
+      <ResultGroup
+        id="eligible"
+        title="확정된 지원제도"
+        empty="아직 확정된 지원이 없어요. 확인 필요 지원을 살펴보고 '지원제도 확정'을 눌러 주세요."
+      >
         {renderCards(groups.eligible)}
       </ResultGroup>
       <ResultGroup id="check" title="확인 필요" empty="확인이 필요한 지원이 없어요.">

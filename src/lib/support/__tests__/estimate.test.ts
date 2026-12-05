@@ -104,6 +104,12 @@ describe('getExpectedSupport', () => {
     expect(getExpectedSupport(diagnosis(), {}, TODAY).total).toBe(0)
   })
 
+  it("사용자가 확정한 '확인 필요' 제도는 합계에 들어간다", () => {
+    const programs = [program('a', { maxAmount: 1_000_000 }, { unmappedConditions: ['직접 확인할 조건'] })]
+    expect(getExpectedSupport(diagnosis(), {}, TODAY, programs).total).toBe(0)
+    expect(getExpectedSupport(diagnosis(), {}, TODAY, programs, ['a']).total).toBe(1_000_000)
+  })
+
   it("estimateMatches로 '확인 필요'까지 포함해 계산할 수 있다 (화면 안내용)", () => {
     const groups = matchAll(SUPPORT_PROGRAMS, diagnosis(), {}, TODAY)
     const withCheck = estimateMatches([...groups.eligible, ...groups.check], SUPPORT_PROGRAMS, diagnosis(), {})

@@ -1,11 +1,18 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { schedules, subscribeSchedules, type PersonalSchedule } from '@/lib/calendar'
 import { previewCommunity, subscribe as subscribeCommunity } from '@/lib/community/local'
 import type { Post } from '@/lib/community/types'
 import { loadSession, subscribeDisposal, type DisposalSession } from '@/lib/disposal'
-import { calculateFinance, createLocalStorageRepository, type FinanceState, type FinanceSummary } from '@/lib/finance'
+import {
+  calculateFinance,
+  createLocalStorageRepository,
+  type FinanceState,
+  type FinanceSummary,
+  type IntegrationData,
+  type SubsidyRecord,
+} from '@/lib/finance'
 // 재무 모듈의 공개 API(@/lib/finance)에는 현금 흐름 계산이 아직 없다. 재무 화면(useCashFlow)과 같은 함수를 읽기만 한다.
 // 재무 담당이 공개 API에 내보내면 그쪽 import로 바꾼다 (README '재무 현금 흐름' 참고).
 import { buildCashFlowEvents, simulateCashFlow, startBalanceOf, todayInSeoul } from '@/lib/finance/utils/cashFlow'
@@ -40,21 +47,25 @@ export interface FinanceSnapshot {
   balances: number[]
 }
 
-function toSnapshot(state: FinanceState): FinanceSnapshot {
-  // 재무 화면(/finance)은 외부 연동 props 없이 저장된 연동값을 쓰므로 같은 값으로 계산한다
-  const summary = calculateFinance(state.profile, state.inputs, state.integrations)
+function toSnapshot(state: FinanceState, subsidies?: SubsidyRecord[]): FinanceSnapshot {
+  // 재무 화면(/finance)과 같은 값으로 계산한다: 지원제도에서 넘긴 지원금이 있으면 저장된 연동값보다 우선 (useFinance와 같은 규칙, 2026-12-05)
+  const integrations: IntegrationData = { ...state.integrations, subsidies: subsidies ?? state.integrations.subsidies }
+  const summary = calculateFinance(state.profile, state.inputs, integrations)
   const entered =
     [...summary.assetItems, ...summary.expenseItems].some((line) => line.status !== 'empty') ||
     summary.remainingLoan !== null
   const asOfDate = state.inputs.cashFlow?.asOfDate ?? todayInSeoul()
-  const events = buildCashFlowEvents(summary, state.inputs, { asOfDate, integrations: state.integrations })
+  const events = buildCashFlowEvents(summary, state.inputs, { asOfDate, integrations })
   const simulation = simulateCashFlow(events, startBalanceOf(summary), asOfDate)
   return { summary, entered, balances: simulation.points.map((point) => point.balance) }
 }
 
-/** 재무·세금 시뮬레이터에 저장된 값으로 계산한 정산 요약. 저장값이 없으면 null */
-export function useFinanceSnapshot(): Loadable<FinanceSnapshot | null> {
-  const [snapshot, setSnapshot] = useState<Loadable<FinanceSnapshot | null>>('loading')
+/**
+ * 재무·세금 시뮬레이터에 저장된 값으로 계산한 정산 요약. 저장값이 없으면 null
+ * @param subsidies 지원제도에서 넘긴 지원금 (재무 화면 /finance와 같은 값, FinanceWithSupport). 없으면 저장된 연동값
+ */
+export function useFinanceSnapshot(subsidies?: SubsidyRecord[]): Loadable<FinanceSnapshot | null> {
+  const [state, setState] = useState<Loadable<FinanceState | null>>('loading')
   useEffect(() => {
     let alive = true
     const repository = createLocalStorageRepository()
@@ -62,10 +73,10 @@ export function useFinanceSnapshot(): Loadable<FinanceSnapshot | null> {
       repository
         .load()
         .then((state) => {
-          if (alive) setSnapshot(state ? toSnapshot(state) : null)
+          if (alive) setState(state)
         })
         .catch(() => {
-          if (alive) setSnapshot(null)
+          if (alive) setState(null)
         })
     load()
     // 재무 저장소는 변경 알림이 없어서, 다른 탭에서 저장소가 바뀌면 다시 읽는다
@@ -75,7 +86,7 @@ export function useFinanceSnapshot(): Loadable<FinanceSnapshot | null> {
       window.removeEventListener('storage', load)
     }
   }, [])
-  return snapshot
+  return useMemo(() => (state === 'loading' || state === null ? state : toSnapshot(state, subsidies)), [state, subsidies])
 }
 
 /** 캘린더에서 직접 추가한 개인 일정 (로드맵 할 일은 useRoadmapView로 따로 만든다) */

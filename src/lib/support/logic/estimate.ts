@@ -7,6 +7,7 @@ import { todayString } from '@/lib/shared/deadline'
 import { SUPPORT_PROGRAMS } from '../data/programs'
 import type { ProgramMatch, SupportExtraInfo, SupportProgram } from '../data/types'
 import { readFieldValue } from './fieldValue'
+import { applyConfirmed } from './confirmed'
 import { matchAll } from './match'
 
 /**
@@ -92,7 +93,7 @@ export function estimateMatches(
 }
 
 /**
- * 받을 수 있는 지원(판정 'eligible')의 예상 수령액.
+ * 받을 수 있는 지원(판정 'eligible' + 사용자가 확정한 제도)의 예상 수령액.
  * 재무·세금 시뮬레이터가 쓰는 공개 함수다. 서버·브라우저 어디서나 부를 수 있다.
  *
  * const estimate = getExpectedSupport(diagnosis, extraInfo)
@@ -100,13 +101,15 @@ export function estimateMatches(
  *
  * @param today 오늘 (YYYY-MM-DD). 모집이 끝난 사업은 뺀다. 기본값은 기기의 오늘 날짜
  * @param programs 판정할 제도 (기본값: 주요 지원제도 데이터)
+ * @param confirmedIds 사용자가 '지원제도 확정'을 누른 제도 id (store/confirmedStore의 getConfirmed)
  */
 export function getExpectedSupport(
   diagnosis: Diagnosis,
   extraInfo: SupportExtraInfo = {},
   today: string = todayString(),
   programs: readonly SupportProgram[] = SUPPORT_PROGRAMS,
+  confirmedIds: readonly string[] = [],
 ): SupportEstimate {
-  const groups = matchAll(programs, diagnosis, extraInfo, today)
+  const groups = applyConfirmed(matchAll(programs, diagnosis, extraInfo, today), confirmedIds)
   return estimateMatches(groups.eligible, programs, diagnosis, extraInfo)
 }

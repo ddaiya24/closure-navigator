@@ -65,6 +65,19 @@ export {
   subscribeExtraInfo,
   updateExtraInfo,
 } from './store/extraInfoStore'
+// 재무 시뮬레이터 지원금 목록 (2026-12-05)
+export { toSubsidyRecords } from './logic/toSubsidyRecords'
+// 사용자가 확정한 지원제도 (2026-12-05)
+export { applyConfirmed, originalMatch } from './logic/confirmed'
+export {
+  EMPTY_CONFIRMED,
+  SUPPORT_CONFIRMED_STORAGE_KEY,
+  getConfirmed,
+  setConfirmedIn,
+  setSupportConfirmed,
+  subscribeConfirmed,
+  type SupportConfirmed,
+} from './store/confirmedStore'
 export {
   estimateMatches,
   estimateProgram,
